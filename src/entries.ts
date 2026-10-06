@@ -1,0 +1,66 @@
+export interface JournalEntry {
+  id: string;
+  createdAt: string;
+  text: string;
+}
+
+const STORAGE_KEY = "voice-journal.entries";
+
+function isJournalEntry(value: unknown): value is JournalEntry {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.id === "string" &&
+    typeof candidate.createdAt === "string" &&
+    typeof candidate.text === "string"
+  );
+}
+
+/** Returns saved entries, newest first. Missing or corrupted data gives an empty list. */
+export function loadEntries(storage: Storage): JournalEntry[] {
+  let raw: string | null;
+  try {
+    raw = storage.getItem(STORAGE_KEY);
+  } catch {
+    return [];
+  }
+  if (raw === null) {
+    return [];
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed
+      .filter(isJournalEntry)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Saves a new entry and returns it. Throws if the text is blank or the
+ * browser refuses to store it (for example, private browsing with storage full).
+ */
+export function addEntry(
+  storage: Storage,
+  text: string,
+  now: Date = new Date(),
+): JournalEntry {
+  const trimmedText = text.trim();
+  if (trimmedText === "") {
+    throw new Error("Entry is empty");
+  }
+  const entry: JournalEntry = {
+    id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
+    createdAt: now.toISOString(),
+    text: trimmedText,
+  };
+  const entries = [entry, ...loadEntries(storage)];
+  storage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  return entry;
+}

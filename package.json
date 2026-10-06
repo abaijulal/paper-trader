@@ -1,0 +1,19 @@
+{
+  "name": "voice-journal",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.9.9",
+    "typescript": "~5.4.5",
+    "vite": "^4.5.14",
+    "vitest": "^0.34.6"
+  }
+}

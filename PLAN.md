@@ -10,13 +10,16 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 
 ## Done
 
+- 2026-10-06: First screen built: record button with live speech-to-text (browser built-in), editable entry box, Save, and a "Past entries" list stored on the device. Typing and saving checked in the browser (survives reload); 4 tests pass. Voice recording not yet tried by Advait.
+
 ## Next
 
-1. Recording screen: tap record, talk, see the transcript, save the entry to a list that survives closing the app.
-2. AI response for each entry: short summary, a rating for the day, and a reply. Needs a small server function so the AI key is never in the app.
-3. Host it on a free service (likely Vercel) so it opens from a link on an iPhone and can be added to the home screen. Needs a newer Node than the installed 16.
-4. Pull structured details out of each entry (sleep, gym, food, mood, productivity).
-5. Pattern finding across a week or more of entries.
+1. Try voice recording on the Mac (Chrome or Safari, http://localhost:5173) and fix anything that is off.
+2. Pick a name for the app ("Voice Journal" is a placeholder).
+3. AI response for each entry: short summary, a rating for the day, and a reply. Needs a small server function so the AI key is never in the app.
+4. Host it on a free service (likely Vercel) so it opens from a link on an iPhone and can be added to the home screen. Needs a newer Node than the installed 16.
+5. Pull structured details out of each entry (sleep, gym, food, mood, productivity).
+6. Pattern finding across a week or more of entries.
 
 ## Decisions
 

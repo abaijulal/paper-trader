@@ -1,0 +1,8 @@
+node_modules
+dist
+.claude
+.claude-sessions
+.githooks
+CLAUDE.md
+PLAN.md
+package-lock.json

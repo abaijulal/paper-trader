@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#f6f4ef" />
+    <title>Voice Journal</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="today">
+        <p class="today-date" id="today-date"></p>
+        <h1>How was your day?</h1>
+      </header>
+
+      <section class="recorder" aria-label="New entry">
+        <button
+          type="button"
+          class="record-button"
+          id="record-button"
+          aria-pressed="false"
+        >
+          <span class="record-icon" aria-hidden="true"></span>
+          <span class="record-label" id="record-label">Tap to record</span>
+        </button>
+        <p class="hint" id="recorder-hint">
+          Talk for a minute: what you did, how you slept, gym, food, how you
+          feel.
+        </p>
+        <p class="error" id="recorder-error" role="alert" hidden></p>
+
+        <label class="transcript-label" for="transcript">Your entry</label>
+        <textarea
+          id="transcript"
+          rows="6"
+          placeholder="Your words show up here as you talk. You can also type or fix anything."
+        ></textarea>
+        <p class="interim" id="interim" aria-live="polite"></p>
+
+        <button type="button" class="save-button" id="save-button" disabled>
+          Save entry
+        </button>
+        <p class="status" id="save-status" role="status"></p>
+      </section>
+
+      <section class="history" aria-labelledby="history-heading">
+        <h2 id="history-heading">Past entries</h2>
+        <p class="empty" id="empty-history">
+          No entries yet. Record your first one above.
+        </p>
+        <ul class="entry-list" id="entry-list"></ul>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
