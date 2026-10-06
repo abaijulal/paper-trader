@@ -31,9 +31,9 @@ If the **Project** section below is still empty, this is the first session. Befo
 
 <!-- Fill this in during the first session, and keep it current. -->
 
-- **Vision:** (not yet discussed)
-- **Platform:** (not yet chosen)
-- **Current milestone:** (not yet set)
+- **Vision:** A voice journal. At the end of the day Advait talks for a minute about how it went; AI gives a quick summary, rates the day, and responds. Over weeks, it finds patterns across entries (sleep, gym, food, mood, productivity) that they would not notice on their own.
+- **Platform:** Web app (Vite + TypeScript), used on their iPhone via Safari "Add to Home Screen"; classmates open it from a link. A small server function will hold the AI key. Native iOS was set aside because Xcode is not installed and macOS 14.3 is too old for current Xcode.
+- **Current milestone:** Record a voice entry about the day and get back a short AI summary, a rating, and a response. First step: the recording screen (record, see the transcript, save it to a list that survives reopening the app).
 
 ## Keeping PLAN.md
 
@@ -51,7 +51,7 @@ Keep entries short and dated. Do not invent progress or reasons the student did 
 
 <!-- Update this section after discussing with the student. It persists across sessions. -->
 
-- **Collaboration style:** (not yet chosen)
+- **Collaboration style:** Guided, for now (chosen 2026-10-06). Claude writes most of the code; involve Advait in key decisions and offer small parts for them to try.
 - **Standing corrections:** (none yet)
 
 ## Working Together
