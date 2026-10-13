@@ -6,6 +6,8 @@ export interface JournalEntry {
   text: string;
   /** The AI's response; missing until it arrives (or if it failed). */
   reflection?: Reflection;
+  /** Ids of quick tags from tags.ts, such as "gym". */
+  tags?: string[];
 }
 
 const STORAGE_KEY = "voice-journal.entries";
@@ -20,7 +22,10 @@ function isJournalEntry(value: unknown): value is JournalEntry {
     typeof candidate.createdAt === "string" &&
     typeof candidate.text === "string" &&
     (candidate.reflection === undefined ||
-      parseReflection(candidate.reflection) !== null)
+      parseReflection(candidate.reflection) !== null) &&
+    (candidate.tags === undefined ||
+      (Array.isArray(candidate.tags) &&
+        candidate.tags.every((tag) => typeof tag === "string")))
   );
 }
 
@@ -56,6 +61,7 @@ export function addEntry(
   storage: Storage,
   text: string,
   now: Date = new Date(),
+  tags: string[] = [],
 ): JournalEntry {
   const trimmedText = text.trim();
   if (trimmedText === "") {
@@ -66,6 +72,9 @@ export function addEntry(
     createdAt: now.toISOString(),
     text: trimmedText,
   };
+  if (tags.length > 0) {
+    entry.tags = [...new Set(tags)];
+  }
   const entries = [entry, ...loadEntries(storage)];
   storage.setItem(STORAGE_KEY, JSON.stringify(entries));
   return entry;

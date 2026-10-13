@@ -15,7 +15,7 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 
 ## Next
 
-1. Weekly log on its own page: Mon–Sun, one row per day with its rating and summary, tap a day to read the full entry, skipped days shown as empty.
+1. Advait tries the new screens (built 2026-10-13): Week log + recap, mood Calendar, Ask, quick tags, streak, daily reminder.
 2. **Reminder for Advait: connect the real AI.** Get a Gemini key at https://aistudio.google.com/apikey, paste it after `GEMINI_API_KEY=` in `.env` (never in chat or code), restart `npm run dev`. Until then every response is a labeled sample.
 3. Try voice recording on the Mac (Chrome or Safari, http://localhost:5173) and fix anything that is off.
 4. Pick a name for the app ("Voice Journal" is a placeholder).
@@ -34,6 +34,9 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 - **2026-10-13: AI response and weekly log come next.** Advait put these ahead of trying voice and naming the app.
 - **2026-10-13: Gemini for the AI, sample responses for now.** Advait asked to use a Gemini key rather than a Claude one. The key lives in `.env` and is used only by the `/api/reflect` server route (in the dev server now, Vercel later), never in the browser. Advait chose to hold off on the key, so with no key the route returns a made-up response labeled "Sample · AI not connected".
 - **2026-10-13: AI response shown as a card under the entry.** Advait picked this over a separate result screen. The entry is saved before the AI is asked, so a failed AI call never loses an entry; failures show a "Try again" button.
+- **2026-10-13: Six features at once, as four tabs.** Advait asked for the weekly log, streak + nudge, quick tags, Ask your journal, weekly recap, and mood calendar, keeping the redesigned UI and adding animations. Claude put them on a bottom tab bar (Today, Week, Calendar, Ask) with hash links (#week etc.) instead of separate HTML pages, so the app stays one small bundle. Animations respect the phone's Reduce Motion setting.
+- **2026-10-13: Reminders through the phone's calendar.** iPhone web apps can't send daily notifications without a push server, so "Add to calendar" downloads a repeating calendar event, and an in-app banner nudges after 6 PM if there's no entry yet. Real push notifications could come after hosting.
+- **2026-10-13: Weekly recap computed on the phone, not by AI.** Average, best day, top tag, and a tag pattern ("Days tagged Gym averaged 8.0, vs 5.0") are simple math, so they work without a key and cost nothing.
 - **2026-10-13: Redesign, dark only.** Advait found the first design ugly and liked the dark scheme with the periwinkle accent. Claude made it dark-only (even when the phone is in light mode), with Fraunces/Inter fonts, a glowing record button, and ratings colored green/amber/red.
 
 ## Problems

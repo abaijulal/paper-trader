@@ -1,11 +1,16 @@
-import { request } from "node:https";
+import {
+  ApiError,
+  type ApiResult,
+  callGemini,
+  geminiText,
+  hasApiKey,
+  readJsonObject,
+  respond,
+} from "./gemini";
 import { parseReflection, type Reflection } from "../src/reflection";
 
 /** Longest entry sent to the AI; about ten minutes of talking. */
 export const MAX_ENTRY_LENGTH = 8000;
-
-const GEMINI_MODEL = "gemini-flash-latest";
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 const INSTRUCTIONS = `You read someone's end-of-day voice journal entry. It was spoken aloud and transcribed, so expect run-on sentences and a few misheard words.
 
@@ -14,37 +19,14 @@ Respond like a warm, honest friend who listened:
 - summary: one or two sentences, in the second person ("You..."), covering the main things that happened.
 - reply: two or three sentences reacting to their day. Be specific to what they said. Encourage what went well, and if something clearly hurt the day (little sleep, skipped meals, stress), mention one small, practical thing to try. No therapy language, no lists, no emojis.`;
 
-export interface ApiResult {
-  status: number;
-  body: Reflection | { error: string };
-}
-
-class ReflectError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
-
 /** Pulls the entry text out of a request body, rejecting anything missing, blank, or too long. */
 export function readEntryText(rawBody: string): string {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawBody);
-  } catch {
-    throw new ReflectError("Request body must be JSON.", 400);
-  }
-  const text =
-    typeof parsed === "object" && parsed !== null
-      ? (parsed as Record<string, unknown>).text
-      : undefined;
+  const { text } = readJsonObject(rawBody);
   if (typeof text !== "string" || text.trim() === "") {
-    throw new ReflectError("The entry is empty.", 400);
+    throw new ApiError("The entry is empty.", 400);
   }
   if (text.length > MAX_ENTRY_LENGTH) {
-    throw new ReflectError(
+    throw new ApiError(
       "This entry is too long for the AI. Try a shorter one.",
       400,
     );
@@ -73,11 +55,9 @@ export function buildGeminiRequest(entryText: string): object {
 
 /** Finds the reflection inside Gemini's response, or throws if it isn't there. */
 export function readGeminiReflection(geminiResponse: unknown): Reflection {
-  const candidates = (geminiResponse as { candidates?: unknown })?.candidates;
-  const firstCandidate = Array.isArray(candidates) ? candidates[0] : undefined;
-  const text = firstCandidate?.content?.parts?.[0]?.text;
-  if (typeof text !== "string") {
-    throw new ReflectError(
+  const text = geminiText(geminiResponse);
+  if (text === null) {
+    throw new ApiError(
       "The AI didn't respond to this entry. Try rewording it.",
       502,
     );
@@ -89,68 +69,12 @@ export function readGeminiReflection(geminiResponse: unknown): Reflection {
     reflection = null;
   }
   if (reflection === null) {
-    throw new ReflectError(
+    throw new ApiError(
       "The AI sent back something unexpected. Try again.",
       502,
     );
   }
   return reflection;
-}
-
-/** Posts JSON over HTTPS. Uses node:https rather than fetch because Node 16 has no fetch. */
-function postJson(
-  url: string,
-  headers: Record<string, string>,
-  body: object,
-): Promise<{ status: number; body: unknown }> {
-  return new Promise((resolve, reject) => {
-    const outgoing = request(
-      url,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...headers },
-        timeout: 30_000,
-      },
-      (response) => {
-        const chunks: Buffer[] = [];
-        response.on("data", (chunk: Buffer) => chunks.push(chunk));
-        response.on("end", () => {
-          const text = Buffer.concat(chunks).toString("utf8");
-          let parsed: unknown = null;
-          try {
-            parsed = JSON.parse(text);
-          } catch {
-            // Leave parsed as null; the status code still tells the caller what happened.
-          }
-          resolve({ status: response.statusCode ?? 500, body: parsed });
-        });
-      },
-    );
-    outgoing.on("timeout", () =>
-      outgoing.destroy(new Error("Gemini timed out")),
-    );
-    outgoing.on("error", reject);
-    outgoing.end(JSON.stringify(body));
-  });
-}
-
-function geminiFailure(status: number): ReflectError {
-  if (status === 429) {
-    return new ReflectError(
-      "The AI is busy right now. Wait a minute and try again.",
-      503,
-    );
-  }
-  if (status === 400 || status === 401 || status === 403) {
-    return new ReflectError(
-      "The AI service rejected the app's key. Check GEMINI_API_KEY in .env.",
-      500,
-    );
-  }
-  return new ReflectError(
-    "The AI service had a problem. Try again in a minute.",
-    502,
-  );
 }
 
 const UPBEAT_WORDS = [
@@ -215,34 +139,17 @@ export function sampleReflection(entryText: string): Reflection {
 }
 
 /** Handles one POST /api/reflect request. Never throws; errors become a status and message. */
-export async function handleReflectRequest(
+export function handleReflectRequest(
   rawBody: string,
   apiKey: string | undefined,
 ): Promise<ApiResult> {
-  try {
+  return respond(async () => {
     const entryText = readEntryText(rawBody);
-    if (apiKey === undefined || apiKey.trim() === "") {
-      return { status: 200, body: sampleReflection(entryText) };
+    if (!hasApiKey(apiKey)) {
+      return sampleReflection(entryText);
     }
-    const gemini = await postJson(
-      GEMINI_URL,
-      { "x-goog-api-key": apiKey.trim() },
-      buildGeminiRequest(entryText),
+    return readGeminiReflection(
+      await callGemini(apiKey, buildGeminiRequest(entryText)),
     );
-    if (gemini.status !== 200) {
-      // Log only the status: the response could echo the entry, which is private.
-      console.error(`Gemini request failed with status ${gemini.status}`);
-      throw geminiFailure(gemini.status);
-    }
-    return { status: 200, body: readGeminiReflection(gemini.body) };
-  } catch (error) {
-    if (error instanceof ReflectError) {
-      return { status: error.status, body: { error: error.message } };
-    }
-    console.error("Couldn't reach Gemini:", (error as Error).message);
-    return {
-      status: 502,
-      body: { error: "Couldn't reach the AI service. Try again in a minute." },
-    };
-  }
+  });
 }
