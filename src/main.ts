@@ -1,5 +1,12 @@
 import "./style.css";
-import { addEntry, loadEntries, type JournalEntry } from "./entries";
+import {
+  addEntry,
+  loadEntries,
+  saveReflection,
+  type JournalEntry,
+} from "./entries";
+import type { Reflection } from "./reflection";
+import { fetchReflection } from "./reflectionApi";
 import { isDictationSupported, startDictation, type Dictation } from "./speech";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -21,9 +28,25 @@ const saveButton = element<HTMLButtonElement>("save-button");
 const saveStatus = element<HTMLParagraphElement>("save-status");
 const emptyHistory = element<HTMLParagraphElement>("empty-history");
 const entryList = element<HTMLUListElement>("entry-list");
+const reflectionSection = element<HTMLElement>("reflection");
+const reflectionLoading = element<HTMLParagraphElement>("reflection-loading");
+const reflectionFailed = element<HTMLDivElement>("reflection-failed");
+const reflectionError = element<HTMLParagraphElement>("reflection-error");
+const reflectionRetry = element<HTMLButtonElement>("reflection-retry");
+const reflectionCard = element<HTMLElement>("reflection-card");
+const reflectionRating = element<HTMLSpanElement>("reflection-rating");
+const reflectionRatingBox = element<HTMLParagraphElement>(
+  "reflection-rating-box",
+);
+const reflectionSample = element<HTMLParagraphElement>("reflection-sample");
+const reflectionDate = element<HTMLTimeElement>("reflection-date");
+const reflectionSummary = element<HTMLParagraphElement>("reflection-summary");
+const reflectionReply = element<HTMLQuoteElement>("reflection-reply");
 
 let activeDictation: Dictation | null = null;
 let statusTimer: number | undefined;
+/** The entry the AI is responding to, kept so "Try again" knows what to resend. */
+let reflectingOn: JournalEntry | null = null;
 
 todayDate.textContent = new Date().toLocaleDateString(undefined, {
   weekday: "long",
@@ -90,6 +113,14 @@ function stopRecording(): void {
   activeDictation?.stop();
 }
 
+/** Picks the color class for a rating: green for good days, amber for okay, red for rough. */
+function ratingClass(rating: number): string {
+  if (rating >= 7) {
+    return "rating-high";
+  }
+  return rating >= 4 ? "rating-mid" : "rating-low";
+}
+
 function formatEntryDate(isoDate: string): string {
   return new Date(isoDate).toLocaleString(undefined, {
     weekday: "short",
@@ -111,16 +142,82 @@ function renderEntries(entries: JournalEntry[]): void {
       date.textContent = formatEntryDate(entry.createdAt);
       const text = document.createElement("p");
       text.textContent = entry.text;
+      if (entry.reflection !== undefined) {
+        const rating = document.createElement("span");
+        rating.className = `entry-rating ${ratingClass(entry.reflection.rating)}`;
+        rating.textContent = `${entry.reflection.rating}/10`;
+        item.append(rating);
+      }
       item.append(date, text);
       return item;
     }),
   );
 }
 
+type ReflectionState =
+  | { kind: "loading" }
+  | { kind: "failed"; message: string }
+  | { kind: "ready"; entry: JournalEntry; reflection: Reflection };
+
+function showReflection(state: ReflectionState): void {
+  reflectionSection.hidden = false;
+  reflectionLoading.hidden = state.kind !== "loading";
+  reflectionFailed.hidden = state.kind !== "failed";
+  reflectionCard.hidden = state.kind !== "ready";
+  if (state.kind === "failed") {
+    reflectionError.textContent = state.message;
+  }
+  if (state.kind === "ready") {
+    reflectionRating.textContent = String(state.reflection.rating);
+    reflectionRatingBox.className = `rating ${ratingClass(state.reflection.rating)}`;
+    reflectionSample.hidden = state.reflection.isSample !== true;
+    reflectionDate.dateTime = state.entry.createdAt;
+    reflectionDate.textContent = formatEntryDate(state.entry.createdAt);
+    reflectionSummary.textContent = state.reflection.summary;
+    reflectionReply.textContent = state.reflection.reply;
+  }
+}
+
+async function reflectOn(entry: JournalEntry): Promise<void> {
+  reflectingOn = entry;
+  showReflection({ kind: "loading" });
+  let reflection: Reflection;
+  try {
+    reflection = await fetchReflection(entry.text);
+  } catch (error) {
+    showReflection({ kind: "failed", message: (error as Error).message });
+    return;
+  }
+  try {
+    saveReflection(localStorage, entry.id, reflection);
+  } catch {
+    // The response is still worth showing even if it couldn't be stored.
+  }
+  showReflection({ kind: "ready", entry, reflection });
+  renderEntries(loadEntries(localStorage));
+}
+
+function isToday(isoDate: string): boolean {
+  return new Date(isoDate).toDateString() === new Date().toDateString();
+}
+
+/** After reopening the app, show today's response again if there is one. */
+function showTodaysReflection(entries: JournalEntry[]): void {
+  const newest = entries[0];
+  if (newest?.reflection !== undefined && isToday(newest.createdAt)) {
+    showReflection({
+      kind: "ready",
+      entry: newest,
+      reflection: newest.reflection,
+    });
+  }
+}
+
 function saveCurrentEntry(): void {
   stopRecording();
+  let entry: JournalEntry;
   try {
-    addEntry(localStorage, transcript.value);
+    entry = addEntry(localStorage, transcript.value);
   } catch {
     showError(
       "Couldn't save this entry. Your browser may be blocking storage (private browsing?).",
@@ -132,6 +229,7 @@ function saveCurrentEntry(): void {
   updateSaveButton();
   renderEntries(loadEntries(localStorage));
   showStatus("Saved ✓");
+  void reflectOn(entry);
 }
 
 if (isDictationSupported()) {
@@ -151,5 +249,12 @@ if (isDictationSupported()) {
 
 transcript.addEventListener("input", updateSaveButton);
 saveButton.addEventListener("click", saveCurrentEntry);
+reflectionRetry.addEventListener("click", () => {
+  if (reflectingOn !== null) {
+    void reflectOn(reflectingOn);
+  }
+});
 
-renderEntries(loadEntries(localStorage));
+const savedEntries = loadEntries(localStorage);
+renderEntries(savedEntries);
+showTodaysReflection(savedEntries);

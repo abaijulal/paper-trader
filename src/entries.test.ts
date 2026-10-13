@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addEntry, loadEntries } from "./entries";
+import { addEntry, loadEntries, saveReflection } from "./entries";
 
 /** A stand-in for the browser's localStorage so tests run outside a browser. */
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {
@@ -56,5 +56,19 @@ describe("journal entries", () => {
       "voice-journal.entries": "{not json",
     });
     expect(loadEntries(storage)).toEqual([]);
+  });
+
+  it("keeps the AI response with its entry after reloading", () => {
+    const storage = createMemoryStorage();
+    const entry = addEntry(storage, "Gym, then homework all night.");
+    saveReflection(storage, entry.id, {
+      rating: 7,
+      summary: "You worked out and studied.",
+      reply: "Solid day.",
+    });
+
+    const [reloaded] = loadEntries(storage);
+    expect(reloaded.text).toBe("Gym, then homework all night.");
+    expect(reloaded.reflection?.rating).toBe(7);
   });
 });

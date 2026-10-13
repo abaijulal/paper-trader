@@ -11,11 +11,12 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 ## Done
 
 - 2026-10-06: First screen built: record button with live speech-to-text (browser built-in), editable entry box, Save, and a "Past entries" list stored on the device. Typing and saving checked in the browser (survives reload); 4 tests pass. Voice recording not yet tried by Advait.
+- 2026-10-13: AI response card (rating, summary, reply) after each save, through a `/api/reflect` server route. Sample responses until the Gemini key is added. Redesigned dark UI, which Advait said to keep. 11 tests pass.
 
 ## Next
 
-1. AI response for each entry: short summary, a rating for the day, and a reply. Needs a small server function so the AI key is never in the app.
-2. Weekly log on its own page: the week's entries day by day, so you can look back over how the week went.
+1. Weekly log on its own page: Mon–Sun, one row per day with its rating and summary, tap a day to read the full entry, skipped days shown as empty.
+2. **Reminder for Advait: connect the real AI.** Get a Gemini key at https://aistudio.google.com/apikey, paste it after `GEMINI_API_KEY=` in `.env` (never in chat or code), restart `npm run dev`. Until then every response is a labeled sample.
 3. Try voice recording on the Mac (Chrome or Safari, http://localhost:5173) and fix anything that is off.
 4. Pick a name for the app ("Voice Journal" is a placeholder).
 5. Host it on a free service (likely Vercel) so it opens from a link on an iPhone and can be added to the home screen. Needs a newer Node than the installed 16.
@@ -31,5 +32,8 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 - **2026-10-06: Collaboration style: Guided, for now.**
 - **2026-10-13: Collaboration style: Conversational.** The CS 124 starter dropped Guided; Advait chose Conversational (Claude codes, Advait steers and reviews).
 - **2026-10-13: AI response and weekly log come next.** Advait put these ahead of trying voice and naming the app.
+- **2026-10-13: Gemini for the AI, sample responses for now.** Advait asked to use a Gemini key rather than a Claude one. The key lives in `.env` and is used only by the `/api/reflect` server route (in the dev server now, Vercel later), never in the browser. Advait chose to hold off on the key, so with no key the route returns a made-up response labeled "Sample · AI not connected".
+- **2026-10-13: AI response shown as a card under the entry.** Advait picked this over a separate result screen. The entry is saved before the AI is asked, so a failed AI call never loses an entry; failures show a "Try again" button.
+- **2026-10-13: Redesign, dark only.** Advait found the first design ugly and liked the dark scheme with the periwinkle accent. Claude made it dark-only (even when the phone is in light mode), with Fraunces/Inter fonts, a glowing record button, and ratings colored green/amber/red.
 
 ## Problems

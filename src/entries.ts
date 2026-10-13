@@ -1,7 +1,11 @@
+import { parseReflection, type Reflection } from "./reflection";
+
 export interface JournalEntry {
   id: string;
   createdAt: string;
   text: string;
+  /** The AI's response; missing until it arrives (or if it failed). */
+  reflection?: Reflection;
 }
 
 const STORAGE_KEY = "voice-journal.entries";
@@ -14,7 +18,9 @@ function isJournalEntry(value: unknown): value is JournalEntry {
   return (
     typeof candidate.id === "string" &&
     typeof candidate.createdAt === "string" &&
-    typeof candidate.text === "string"
+    typeof candidate.text === "string" &&
+    (candidate.reflection === undefined ||
+      parseReflection(candidate.reflection) !== null)
   );
 }
 
@@ -63,4 +69,16 @@ export function addEntry(
   const entries = [entry, ...loadEntries(storage)];
   storage.setItem(STORAGE_KEY, JSON.stringify(entries));
   return entry;
+}
+
+/** Attaches the AI's reflection to a saved entry. Throws if storage refuses the write. */
+export function saveReflection(
+  storage: Storage,
+  entryId: string,
+  reflection: Reflection,
+): void {
+  const entries = loadEntries(storage).map((entry) =>
+    entry.id === entryId ? { ...entry, reflection } : entry,
+  );
+  storage.setItem(STORAGE_KEY, JSON.stringify(entries));
 }

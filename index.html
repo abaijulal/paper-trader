@@ -4,14 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#f6f4ef" />
+    <meta name="theme-color" content="#0f0f17" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
     <title>Voice Journal</title>
   </head>
   <body>
     <main class="app">
       <header class="today">
         <p class="today-date" id="today-date"></p>
-        <h1>How was your day?</h1>
+        <h1>How was <em>your day?</em></h1>
       </header>
 
       <section class="recorder" aria-label="New entry">
@@ -30,7 +40,7 @@
         </p>
         <p class="error" id="recorder-error" role="alert" hidden></p>
 
-        <label class="transcript-label" for="transcript">Your entry</label>
+        <label class="transcript-label" for="transcript">Today's entry</label>
         <textarea
           id="transcript"
           rows="6"
@@ -42,6 +52,45 @@
           Save entry
         </button>
         <p class="status" id="save-status" role="status"></p>
+      </section>
+
+      <section
+        class="reflection"
+        id="reflection"
+        aria-label="AI response"
+        aria-live="polite"
+        hidden
+      >
+        <p class="reflection-loading" id="reflection-loading">
+          Thinking about your day…
+        </p>
+        <div class="reflection-failed" id="reflection-failed" hidden>
+          <p class="error" id="reflection-error"></p>
+          <button type="button" class="retry-button" id="reflection-retry">
+            Try again
+          </button>
+        </div>
+        <article class="reflection-card" id="reflection-card" hidden>
+          <div class="reflection-header">
+            <p class="rating" id="reflection-rating-box">
+              <span id="reflection-rating"></span
+              ><span class="rating-scale">/10</span>
+            </p>
+            <div class="reflection-meta">
+              <p class="sample-badge" id="reflection-sample" hidden>
+                Sample · AI not connected
+              </p>
+              <time id="reflection-date"></time>
+            </div>
+          </div>
+          <h3>Summary</h3>
+          <p id="reflection-summary"></p>
+          <h3>From your journal</h3>
+          <blockquote
+            class="reflection-reply"
+            id="reflection-reply"
+          ></blockquote>
+        </article>
       </section>
 
       <section class="history" aria-labelledby="history-heading">
