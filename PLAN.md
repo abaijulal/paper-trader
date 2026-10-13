@@ -14,12 +14,13 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 
 ## Next
 
-1. Try voice recording on the Mac (Chrome or Safari, http://localhost:5173) and fix anything that is off.
-2. Pick a name for the app ("Voice Journal" is a placeholder).
-3. AI response for each entry: short summary, a rating for the day, and a reply. Needs a small server function so the AI key is never in the app.
-4. Host it on a free service (likely Vercel) so it opens from a link on an iPhone and can be added to the home screen. Needs a newer Node than the installed 16.
-5. Pull structured details out of each entry (sleep, gym, food, mood, productivity).
-6. Pattern finding across a week or more of entries.
+1. AI response for each entry: short summary, a rating for the day, and a reply. Needs a small server function so the AI key is never in the app.
+2. Weekly log on its own page: the week's entries day by day, so you can look back over how the week went.
+3. Try voice recording on the Mac (Chrome or Safari, http://localhost:5173) and fix anything that is off.
+4. Pick a name for the app ("Voice Journal" is a placeholder).
+5. Host it on a free service (likely Vercel) so it opens from a link on an iPhone and can be added to the home screen. Needs a newer Node than the installed 16.
+6. Pull structured details out of each entry (sleep, gym, food, mood, productivity).
+7. Pattern finding across a week or more of entries.
 
 ## Decisions
 
@@ -28,5 +29,7 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 - **2026-10-06: Vite + plain TypeScript.** Small, mainstream, and works on the installed Node 16. No UI framework yet; the app is a couple of screens.
 - **2026-10-06: Entries stay on the device first.** Journal entries are personal, so they are stored in the browser on the phone, not on a server, until there is a reason to sync.
 - **2026-10-06: Collaboration style: Guided, for now.**
+- **2026-10-13: Collaboration style: Conversational.** The CS 124 starter dropped Guided; Advait chose Conversational (Claude codes, Advait steers and reviews).
+- **2026-10-13: AI response and weekly log come next.** Advait put these ahead of trying voice and naming the app.
 
 ## Problems
