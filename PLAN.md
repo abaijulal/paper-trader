@@ -16,12 +16,13 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 ## Next
 
 1. Advait tries the new screens (built 2026-10-13): Week log + recap, mood Calendar, Ask, quick tags, streak, daily reminder.
-2. **Reminder for Advait: connect the real AI.** Get a Gemini key at https://aistudio.google.com/apikey, paste it after `GEMINI_API_KEY=` in `.env` (never in chat or code), restart `npm run dev`. Until then every response is a labeled sample.
-3. Try voice recording on the Mac (Chrome or Safari, http://localhost:5173) and fix anything that is off.
-4. Pick a name for the app ("Voice Journal" is a placeholder).
-5. Host it on a free service (likely Vercel) so it opens from a link on an iPhone and can be added to the home screen. Needs a newer Node than the installed 16.
-6. Pull structured details out of each entry (sleep, gym, food, mood, productivity).
-7. Pattern finding across a week or more of entries.
+2. Finish the improvements saved on the `wip-improvements` branch (2026-10-13): edit/delete entries, a bar chart of the week's ratings, a month summary and swipe on the calendar, Ask history, custom tags (☕ Cafe, 🎵 Music, 🚌 Commute, 📝 Applied), longest streak with a celebration at 7/30/100 days. Data logic and tests are done; the screens are not wired up. Bring them in one at a time, checking the app after each, and keep the current UI.
+3. **Reminder for Advait: connect the real AI.** Get a Gemini key at https://aistudio.google.com/apikey, paste it after `GEMINI_API_KEY=` in `.env` (never in chat or code), restart `npm run dev`. Until then every response is a labeled sample.
+4. Try voice recording on the Mac (Chrome or Safari, http://localhost:5173) and fix anything that is off.
+5. Pick a name for the app ("Voice Journal" is a placeholder).
+6. Host it on a free service (likely Vercel) so it opens from a link on an iPhone and can be added to the home screen. Needs a newer Node than the installed 16.
+7. Pull structured details out of each entry (sleep, gym, food, mood, productivity).
+8. Pattern finding across a week or more of entries.
 
 ## Decisions
 
@@ -40,3 +41,5 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 - **2026-10-13: Redesign, dark only.** Advait found the first design ugly and liked the dark scheme with the periwinkle accent. Claude made it dark-only (even when the phone is in light mode), with Fraunces/Inter fonts, a glowing record button, and ratings colored green/amber/red.
 
 ## Problems
+
+- **2026-10-13: App stopped loading mid-change.** While improvements were half-built, `tags.ts` no longer exported `TAGS` but the Today screen still imported it, so the page failed to load in the running dev server. Advait asked to go back; the work was stashed (main restored) and later saved on the `wip-improvements` branch. Lesson: bring changes in one at a time and keep the app loading between steps.
