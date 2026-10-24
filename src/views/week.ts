@@ -8,7 +8,14 @@ import {
 import { loadEntries } from "../entries";
 import { entryCard } from "../entryCard";
 import { findTag, tagName } from "../tags";
-import { countUp, create, element, ratingChip, staggerIn } from "../ui";
+import {
+  countUp,
+  create,
+  element,
+  ratingChip,
+  ratingClass,
+  staggerIn,
+} from "../ui";
 
 const SNIPPET_LENGTH = 90;
 
@@ -24,6 +31,7 @@ const recapInsight = element<HTMLParagraphElement>("recap-insight");
 const recapShare = element<HTMLButtonElement>("recap-share");
 const recapStatus = element<HTMLParagraphElement>("recap-status");
 const dayList = element<HTMLUListElement>("day-list");
+const weekChart = element<HTMLDivElement>("week-chart");
 
 let weekStart = startOfWeek(new Date());
 let shareText = "";
@@ -91,6 +99,42 @@ function dayRow(day: Day, today: Date): HTMLLIElement {
   return row;
 }
 
+/** Seven bars, one per day, as tall as the day's rating; skipped or unrated days get a stub. */
+function renderChart(days: Day[]): void {
+  const bars = days.map((day) => {
+    const column = create("div", "chart-column");
+    const bar = create("div", "chart-bar");
+    if (day.rating === null) {
+      bar.classList.add("is-empty");
+    } else {
+      bar.classList.add(ratingClass(day.rating));
+      bar.style.height = `${day.rating * 10}%`;
+    }
+    const track = create("div", "chart-track");
+    track.append(bar);
+    column.append(
+      track,
+      create(
+        "span",
+        "chart-label",
+        day.date.toLocaleDateString(undefined, { weekday: "narrow" }),
+      ),
+    );
+    return column;
+  });
+  staggerIn(bars);
+  weekChart.replaceChildren(...bars);
+  weekChart.setAttribute(
+    "aria-label",
+    `Ratings this week: ${days
+      .map(
+        (day) =>
+          `${day.date.toLocaleDateString(undefined, { weekday: "long" })} ${day.rating === null ? "no rating" : `${day.rating} out of 10`}`,
+      )
+      .join(", ")}`,
+  );
+}
+
 async function shareRecap(): Promise<void> {
   try {
     if (navigator.share !== undefined) {
@@ -137,6 +181,7 @@ export function showWeek(): void {
   recapShare.disabled = recap.daysJournaled === 0;
   shareText = recapShareText(recap);
 
+  renderChart(recap.days);
   const rows = recap.days.map((day) => dayRow(day, today));
   staggerIn(rows);
   dayList.replaceChildren(...rows);
