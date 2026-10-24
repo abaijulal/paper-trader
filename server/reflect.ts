@@ -17,7 +17,8 @@ const INSTRUCTIONS = `You read someone's end-of-day voice journal entry. It was 
 Respond like a warm, honest friend who listened:
 - rating: a whole number from 1 to 10 for how the day went, judged by what they said (5 is an ordinary day).
 - summary: one or two sentences, in the second person ("You..."), covering the main things that happened.
-- reply: two or three sentences reacting to their day. Be specific to what they said. Encourage what went well, and if something clearly hurt the day (little sleep, skipped meals, stress), mention one small, practical thing to try. No therapy language, no lists, no emojis.`;
+- reply: two or three sentences reacting to their day. Be specific to what they said. Encourage what went well, and if something clearly hurt the day (little sleep, skipped meals, stress), mention one small, practical thing to try. No therapy language, no lists, no emojis.
+- factors: what the entry says about each of these, or null if it doesn't say: sleepHours (hours slept last night, a number), gym (worked out or exercised), ateWell (ate well vs. skipped meals or junk food), social (spent time with friends or family), productive (got work or school done), stressed (felt stressed, anxious, or overwhelmed).`;
 
 /** Pulls the entry text out of a request body, rejecting anything missing, blank, or too long. */
 export function readEntryText(rawBody: string): string {
@@ -46,6 +47,17 @@ export function buildGeminiRequest(entryText: string): object {
           rating: { type: "INTEGER" },
           summary: { type: "STRING" },
           reply: { type: "STRING" },
+          factors: {
+            type: "OBJECT",
+            properties: {
+              sleepHours: { type: "NUMBER", nullable: true },
+              gym: { type: "BOOLEAN", nullable: true },
+              ateWell: { type: "BOOLEAN", nullable: true },
+              social: { type: "BOOLEAN", nullable: true },
+              productive: { type: "BOOLEAN", nullable: true },
+              stressed: { type: "BOOLEAN", nullable: true },
+            },
+          },
         },
         required: ["rating", "summary", "reply"],
       },

@@ -1469,3 +1469,34 @@ input[type="time"] {
   display: inline-block;
   margin-top: 10px;
 }
+
+/* ---------- Patterns ---------- */
+
+.patterns {
+  margin-top: 16px;
+}
+
+.patterns-intro {
+  margin-bottom: 12px;
+}
+
+.pattern-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pattern {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.2);
+  border-left: 3px solid var(--accent);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+  animation: slide-in 0.4s ease-out both;
+  animation-delay: calc(var(--stagger, 0) * 80ms);
+}

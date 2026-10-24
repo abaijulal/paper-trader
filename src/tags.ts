@@ -57,13 +57,15 @@ function browserStorage(): Storage | null {
   }
 }
 
+/** The tags you made, or none where there is no browser storage. */
+export function loadCustomTagsSafely(): Tag[] {
+  const storage = browserStorage();
+  return storage === null ? [] : loadCustomTags(storage);
+}
+
 /** Built-in tags followed by the ones you made. */
 export function allTags(): Tag[] {
-  const storage = browserStorage();
-  return [
-    ...DEFAULT_TAGS,
-    ...(storage === null ? [] : loadCustomTags(storage)),
-  ];
+  return [...DEFAULT_TAGS, ...loadCustomTagsSafely()];
 }
 
 /**

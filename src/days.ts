@@ -240,7 +240,7 @@ export function weekRecap(entries: JournalEntry[], weekStart: Date): WeekRecap {
     if (journaled.length === 0) {
       insight = "No entries this week yet. Record one today to get started.";
     } else if (journaled.length < 4) {
-      insight = "Journal on a few more days to start seeing patterns.";
+      insight = "Journal on a few more days this week to see how it compares.";
     } else {
       insight =
         "A steady week. Tag your days so the app can spot what makes the good ones good.";

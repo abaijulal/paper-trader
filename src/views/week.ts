@@ -7,6 +7,7 @@ import {
 } from "../days";
 import { loadEntries } from "../entries";
 import { entryCard } from "../entryCard";
+import { findPatterns, MIN_DAYS_PER_SIDE, ratedDayCount } from "../patterns";
 import { findTag, tagName } from "../tags";
 import {
   countUp,
@@ -32,6 +33,11 @@ const recapShare = element<HTMLButtonElement>("recap-share");
 const recapStatus = element<HTMLParagraphElement>("recap-status");
 const dayList = element<HTMLUListElement>("day-list");
 const weekChart = element<HTMLDivElement>("week-chart");
+const patternList = element<HTMLUListElement>("pattern-list");
+const patternsEmpty = element<HTMLParagraphElement>("patterns-empty");
+
+/** Rated days needed before any comparison can have enough days on both sides. */
+const DAYS_FOR_PATTERNS = MIN_DAYS_PER_SIDE * 2;
 
 let weekStart = startOfWeek(new Date());
 let shareText = "";
@@ -135,6 +141,22 @@ function renderChart(days: Day[]): void {
   );
 }
 
+function renderPatterns(): void {
+  const entries = loadEntries(localStorage);
+  const patterns = findPatterns(entries);
+  const items = patterns.map((pattern) =>
+    create("li", "pattern", pattern.text),
+  );
+  staggerIn(items);
+  patternList.replaceChildren(...items);
+  patternsEmpty.hidden = patterns.length > 0;
+  const rated = ratedDayCount(entries);
+  patternsEmpty.textContent =
+    rated < DAYS_FOR_PATTERNS
+      ? `Patterns show up after about a week of entries. ${rated} rated ${rated === 1 ? "day" : "days"} so far.`
+      : "No clear patterns yet. Mention sleep, gym, food, and stress, or tag your days, and they'll show up here.";
+}
+
 async function shareRecap(): Promise<void> {
   try {
     if (navigator.share !== undefined) {
@@ -182,6 +204,7 @@ export function showWeek(): void {
   shareText = recapShareText(recap);
 
   renderChart(recap.days);
+  renderPatterns();
   const rows = recap.days.map((day) => dayRow(day, today));
   staggerIn(rows);
   dayList.replaceChildren(...rows);
