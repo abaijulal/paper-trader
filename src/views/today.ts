@@ -2,7 +2,10 @@ import { fetchReflection } from "../api";
 import { currentStreak, dayKey } from "../days";
 import {
   addEntry,
+  createBackup,
+  importEntries,
   loadEntries,
+  parseBackup,
   saveReflection,
   type JournalEntry,
 } from "../entries";
@@ -61,6 +64,10 @@ const reflectionSummary = element<HTMLParagraphElement>("reflection-summary");
 const reflectionReply = element<HTMLQuoteElement>("reflection-reply");
 const reminderTime = element<HTMLInputElement>("reminder-time");
 const reminderButton = element<HTMLButtonElement>("reminder-button");
+const exportButton = element<HTMLButtonElement>("export-button");
+const importButton = element<HTMLButtonElement>("import-button");
+const importFile = element<HTMLInputElement>("import-file");
+const backupStatus = element<HTMLParagraphElement>("backup-status");
 
 let activeDictation: Dictation | null = null;
 let statusTimer: number | undefined;
@@ -278,16 +285,62 @@ function saveCurrentEntry(): void {
   void reflectOn(entry);
 }
 
-function downloadReminder(): void {
-  const calendar = dailyReminderCalendar(reminderTime.value, new Date());
+function downloadFile(contents: string, type: string, fileName: string): void {
   const link = create("a");
-  link.href = URL.createObjectURL(
-    new Blob([calendar], { type: "text/calendar" }),
-  );
-  link.download = "journal-reminder.ics";
+  link.href = URL.createObjectURL(new Blob([contents], { type }));
+  link.download = fileName;
   link.click();
   URL.revokeObjectURL(link.href);
+}
+
+function downloadReminder(): void {
+  downloadFile(
+    dailyReminderCalendar(reminderTime.value, new Date()),
+    "text/calendar",
+    "journal-reminder.ics",
+  );
   showStatus("Reminder file saved. Open it to add it to your calendar.");
+}
+
+function showBackupStatus(message: string, isError = false): void {
+  backupStatus.textContent = message;
+  backupStatus.classList.toggle("is-error", isError);
+}
+
+function countOf(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function exportBackup(): void {
+  const entries = loadEntries(localStorage);
+  if (entries.length === 0) {
+    showBackupStatus("Nothing to back up yet. Save an entry first.", true);
+    return;
+  }
+  downloadFile(
+    createBackup(entries),
+    "application/json",
+    `journal-backup-${dayKey(new Date())}.json`,
+  );
+  showBackupStatus(`Exported ${countOf(entries.length, "entry", "entries")} ✓`);
+}
+
+async function importBackup(file: File): Promise<void> {
+  try {
+    const imported = parseBackup(await file.text());
+    const { added, alreadyHere } = importEntries(localStorage, imported);
+    const already =
+      alreadyHere === 0 ? "" : ` (${alreadyHere} were already here)`;
+    showBackupStatus(
+      `Imported ${countOf(added, "new entry", "new entries")}${already} ✓`,
+    );
+    showToday();
+  } catch (error) {
+    showBackupStatus((error as Error).message, true);
+  } finally {
+    // Clear the picker so choosing the same file again still triggers an import.
+    importFile.value = "";
+  }
 }
 
 export function initToday(): void {
@@ -320,6 +373,14 @@ export function initToday(): void {
     }
   });
   reminderButton.addEventListener("click", downloadReminder);
+  exportButton.addEventListener("click", exportBackup);
+  importButton.addEventListener("click", () => importFile.click());
+  importFile.addEventListener("change", () => {
+    const file = importFile.files?.[0];
+    if (file !== undefined) {
+      void importBackup(file);
+    }
+  });
 
   renderTagPicker();
   showTodaysReflection(loadEntries(localStorage));

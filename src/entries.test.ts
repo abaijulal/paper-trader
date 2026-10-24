@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { addEntry, loadEntries, saveReflection } from "./entries";
+import {
+  addEntry,
+  createBackup,
+  importEntries,
+  loadEntries,
+  parseBackup,
+  saveReflection,
+} from "./entries";
 
 /** A stand-in for the browser's localStorage so tests run outside a browser. */
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {
@@ -70,5 +77,46 @@ describe("journal entries", () => {
     const [reloaded] = loadEntries(storage);
     expect(reloaded.text).toBe("Gym, then homework all night.");
     expect(reloaded.reflection?.rating).toBe(7);
+  });
+});
+
+describe("backup", () => {
+  it("restores every entry into an empty app", () => {
+    const original = createMemoryStorage();
+    addEntry(original, "Gym day.", new Date("2026-10-12T22:00:00Z"), ["gym"]);
+    const second = addEntry(original, "Homework day.");
+    saveReflection(original, second.id, {
+      rating: 6,
+      summary: "You studied.",
+      reply: "Nice.",
+    });
+    const backupFile = createBackup(loadEntries(original));
+
+    const restored = createMemoryStorage();
+    expect(importEntries(restored, parseBackup(backupFile))).toEqual({
+      added: 2,
+      alreadyHere: 0,
+    });
+    expect(loadEntries(restored)).toEqual(loadEntries(original));
+  });
+
+  it("doesn't duplicate entries when the same backup is imported twice", () => {
+    const storage = createMemoryStorage();
+    addEntry(storage, "Only entry.");
+    const backupFile = createBackup(loadEntries(storage));
+    expect(importEntries(storage, parseBackup(backupFile))).toEqual({
+      added: 0,
+      alreadyHere: 1,
+    });
+    expect(loadEntries(storage)).toHaveLength(1);
+  });
+
+  it("rejects a file that isn't a backup", () => {
+    expect(() => parseBackup("not json")).toThrow(
+      "That file isn't a journal backup.",
+    );
+    expect(() => parseBackup(JSON.stringify({ entries: [] }))).toThrow(
+      "That file isn't a journal backup.",
+    );
   });
 });

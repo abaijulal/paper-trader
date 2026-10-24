@@ -131,6 +131,29 @@
           </div>
         </section>
 
+        <section class="backup card" aria-labelledby="backup-heading">
+          <h2 class="small-heading" id="backup-heading">Backup</h2>
+          <p class="muted">
+            Your entries live only on this device. Export a backup file now and
+            then (save it to iCloud Drive), and import it to bring them back.
+          </p>
+          <div class="reminder-row">
+            <button type="button" class="ghost-button" id="export-button">
+              Export
+            </button>
+            <button type="button" class="ghost-button" id="import-button">
+              Import
+            </button>
+            <input
+              type="file"
+              id="import-file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+          <p class="status" id="backup-status" role="status"></p>
+        </section>
+
         <section class="history" aria-labelledby="history-heading">
           <div class="section-header">
             <h2 id="history-heading">Recent entries</h2>

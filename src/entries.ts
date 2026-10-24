@@ -91,3 +91,66 @@ export function saveReflection(
   );
   storage.setItem(STORAGE_KEY, JSON.stringify(entries));
 }
+
+const BACKUP_APP_NAME = "voice-journal";
+const BACKUP_VERSION = 1;
+
+/** A backup file's contents: every entry, plus enough labeling to recognize the file later. */
+export function createBackup(
+  entries: JournalEntry[],
+  now: Date = new Date(),
+): string {
+  return JSON.stringify(
+    {
+      app: BACKUP_APP_NAME,
+      version: BACKUP_VERSION,
+      exportedAt: now.toISOString(),
+      entries,
+    },
+    null,
+    2,
+  );
+}
+
+/** Reads entries out of a backup file. Throws with a readable message if it isn't one. */
+export function parseBackup(fileText: string): JournalEntry[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(fileText);
+  } catch {
+    throw new Error("That file isn't a journal backup.");
+  }
+  const backup = parsed as Record<string, unknown> | null;
+  if (
+    typeof backup !== "object" ||
+    backup === null ||
+    backup.app !== BACKUP_APP_NAME ||
+    !Array.isArray(backup.entries)
+  ) {
+    throw new Error("That file isn't a journal backup.");
+  }
+  if (typeof backup.version !== "number" || backup.version > BACKUP_VERSION) {
+    throw new Error(
+      "This backup is from a newer version of the app. Update the app first.",
+    );
+  }
+  return backup.entries.filter(isJournalEntry);
+}
+
+/**
+ * Adds backed-up entries to the journal. Entries already here are kept as
+ * they are, so importing the same file twice changes nothing.
+ */
+export function importEntries(
+  storage: Storage,
+  imported: JournalEntry[],
+): { added: number; alreadyHere: number } {
+  const existing = loadEntries(storage);
+  const existingIds = new Set(existing.map((entry) => entry.id));
+  const newEntries = imported.filter((entry) => !existingIds.has(entry.id));
+  storage.setItem(STORAGE_KEY, JSON.stringify([...existing, ...newEntries]));
+  return {
+    added: newEntries.length,
+    alreadyHere: imported.length - newEntries.length,
+  };
+}

@@ -680,8 +680,21 @@ textarea:focus {
   animation: bump 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.reminder {
+.reminder,
+.backup {
   margin-top: 20px;
+}
+
+.backup .ghost-button {
+  flex: 1;
+}
+
+.backup .status {
+  text-align: left;
+}
+
+.backup .status.is-error {
+  color: var(--error);
 }
 
 .reminder-row {
