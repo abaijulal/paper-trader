@@ -1434,3 +1434,16 @@ input[type="time"] {
     transform: scaleY(1);
   }
 }
+
+/* ---------- Month summary ---------- */
+
+.month-summary {
+  margin: 16px 0 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.calendar {
+  touch-action: pan-y;
+}

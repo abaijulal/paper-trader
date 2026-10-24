@@ -1,4 +1,11 @@
-import { dayKey, dayOf, groupByDay, monthCells, startOfDay } from "../days";
+import {
+  dayKey,
+  dayOf,
+  groupByDay,
+  monthCells,
+  monthSummary,
+  startOfDay,
+} from "../days";
 import { type JournalEntry, loadEntries } from "../entries";
 import { entryCard } from "../entryCard";
 import { create, element, ratingClass, staggerIn } from "../ui";
@@ -8,6 +15,11 @@ const previousButton = element<HTMLButtonElement>("month-previous");
 const nextButton = element<HTMLButtonElement>("month-next");
 const grid = element<HTMLDivElement>("calendar-grid");
 const dayDetail = element<HTMLElement>("day-detail");
+const calendarCard = element<HTMLDivElement>("calendar-card");
+const summary = element<HTMLParagraphElement>("month-summary");
+
+/** How far a finger must move sideways before it counts as a swipe. */
+const SWIPE_DISTANCE_PX = 50;
 
 let shownMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let selectedKey = dayKey(new Date());
@@ -36,8 +48,10 @@ function renderDayDetail(date: Date, entries: JournalEntry[]): void {
 }
 
 export function showCalendar(): void {
-  const byDay = groupByDay(loadEntries(localStorage));
+  const entries = loadEntries(localStorage);
+  const byDay = groupByDay(entries);
   const today = startOfDay(new Date());
+  renderSummary(entries);
   heading.textContent = shownMonth.toLocaleDateString(undefined, {
     month: "long",
     year: "numeric",
@@ -106,7 +120,28 @@ function findSelectedDate(): Date | null {
   return new Date(year, month - 1, day);
 }
 
+function renderSummary(entries: JournalEntry[]): void {
+  const stats = monthSummary(
+    entries,
+    shownMonth.getFullYear(),
+    shownMonth.getMonth(),
+  );
+  if (stats.daysJournaled === 0) {
+    summary.textContent = "No entries this month.";
+    return;
+  }
+  const parts = [`${stats.daysJournaled} of ${stats.daysSoFar} days`];
+  if (stats.averageRating !== null) {
+    parts.unshift(`avg ${stats.averageRating.toFixed(1)}`);
+  }
+  parts.push(`best streak ${stats.bestStreak}`);
+  summary.textContent = parts.join(" · ");
+}
+
 function moveMonth(change: number): void {
+  if (change > 0 && nextButton.disabled) {
+    return;
+  }
   shownMonth = new Date(
     shownMonth.getFullYear(),
     shownMonth.getMonth() + change,
@@ -118,4 +153,27 @@ function moveMonth(change: number): void {
 export function initCalendar(): void {
   previousButton.addEventListener("click", () => moveMonth(-1));
   nextButton.addEventListener("click", () => moveMonth(1));
+
+  // Swipe left for the next month, right for the previous one.
+  let touchStart: { x: number; y: number } | null = null;
+  calendarCard.addEventListener(
+    "touchstart",
+    (event) => {
+      const touch = event.touches[0];
+      touchStart = { x: touch.clientX, y: touch.clientY };
+    },
+    { passive: true },
+  );
+  calendarCard.addEventListener("touchend", (event) => {
+    if (touchStart === null) {
+      return;
+    }
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchStart.x;
+    const dy = touch.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) >= SWIPE_DISTANCE_PX && Math.abs(dx) > Math.abs(dy)) {
+      moveMonth(dx < 0 ? 1 : -1);
+    }
+  });
 }
