@@ -1,5 +1,11 @@
 import { fetchReflection } from "../api";
-import { currentStreak, dayKey } from "../days";
+import { celebrate, MILESTONE_MESSAGES } from "../celebrate";
+import {
+  currentStreak,
+  dayKey,
+  longestStreak,
+  reachedMilestone,
+} from "../days";
 import {
   addEntry,
   createBackup,
@@ -241,14 +247,32 @@ function renderRecentEntries(entries: JournalEntry[]): void {
   entryList.replaceChildren(...items);
 }
 
-function renderStreakAndNudge(entries: JournalEntry[]): void {
+function streakLabel(days: number, best: number): string {
+  if (best > days) {
+    return `${days}-day streak · best ${best}`;
+  }
+  return days >= 3 ? `${days}-day streak · your best!` : `${days}-day streak`;
+}
+
+/**
+ * Updates the streak pill and evening nudge. `justSaved` is true right after
+ * saving an entry, the only time a milestone is celebrated (not on every open).
+ */
+function renderStreakAndNudge(
+  entries: JournalEntry[],
+  justSaved = false,
+): void {
   const days = currentStreak(entries);
   streak.hidden = days === 0;
-  streakText.textContent = `${days}-day streak`;
+  streakText.textContent = streakLabel(days, longestStreak(entries));
   if (days > shownStreak && shownStreak > 0) {
     streak.classList.remove("bump");
     void streak.offsetWidth;
     streak.classList.add("bump");
+  }
+  const milestone = justSaved ? reachedMilestone(shownStreak, days) : null;
+  if (milestone !== null) {
+    celebrate(MILESTONE_MESSAGES[milestone]);
   }
   shownStreak = days;
 
@@ -351,7 +375,7 @@ function saveCurrentEntry(): void {
   updateSaveButton();
   const entries = loadEntries(localStorage);
   renderRecentEntries(entries);
-  renderStreakAndNudge(entries);
+  renderStreakAndNudge(entries, true);
   showStatus("Saved ✓");
   void reflectOn(entry);
 }
@@ -462,6 +486,8 @@ export function initToday(): void {
   });
 
   renderTagPicker();
+  // Browsers can restore typed text after a reload, so match Save to what's there.
+  updateSaveButton();
   showTodaysReflection(loadEntries(localStorage));
 }
 

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   currentStreak,
   dayKey,
+  longestStreak,
   monthCells,
+  monthSummary,
+  reachedMilestone,
   startOfWeek,
   weekRecap,
 } from "./days";
@@ -43,6 +46,24 @@ describe("streaks", () => {
   it("is zero with no entries", () => {
     expect(currentStreak([])).toBe(0);
   });
+
+  it("remembers the longest streak even after it breaks", () => {
+    const history = [
+      entryOn(1),
+      entryOn(2),
+      entryOn(3),
+      entryOn(4),
+      entryOn(8),
+      entryOn(9),
+    ];
+    expect(longestStreak(history)).toBe(4);
+  });
+
+  it("celebrates a milestone only when it is first reached", () => {
+    expect(reachedMilestone(6, 7)).toBe(7);
+    expect(reachedMilestone(7, 8)).toBeNull();
+    expect(reachedMilestone(29, 30)).toBe(30);
+  });
 });
 
 describe("weeks and months", () => {
@@ -57,6 +78,23 @@ describe("weeks and months", () => {
     expect(cells.slice(0, 3)).toEqual([null, null, null]);
     expect(cells[3]?.getDate()).toBe(1);
     expect(cells.length % 7).toBe(0);
+  });
+});
+
+describe("month summary", () => {
+  it("counts days journaled so far this month and the best streak", () => {
+    const summary = monthSummary(
+      [entryOn(9, 6), entryOn(10, 8), entryOn(12, 7)],
+      2026,
+      9,
+      new Date(2026, 9, 13),
+    );
+    expect(summary).toEqual({
+      daysJournaled: 3,
+      daysSoFar: 13,
+      averageRating: 7,
+      bestStreak: 2,
+    });
   });
 });
 

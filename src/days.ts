@@ -96,6 +96,68 @@ export function currentStreak(
   return streak;
 }
 
+/** The longest run of consecutive journaled days among these entries. */
+export function longestStreak(entries: JournalEntry[]): number {
+  const days = [
+    ...new Set(entries.map((entry) => dayKey(new Date(entry.createdAt)))),
+  ].sort();
+  let longest = 0;
+  let run = 0;
+  let previous: Date | null = null;
+  for (const key of days) {
+    const [year, month, day] = key.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    run =
+      previous !== null && dayKey(addDays(previous, 1)) === key ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    previous = date;
+  }
+  return longest;
+}
+
+export const STREAK_MILESTONES = [7, 30, 100];
+
+/** The milestone just reached when a streak grows, if any (so it's celebrated once). */
+export function reachedMilestone(
+  previousStreak: number,
+  newStreak: number,
+): number | null {
+  return (
+    STREAK_MILESTONES.find(
+      (milestone) => previousStreak < milestone && newStreak >= milestone,
+    ) ?? null
+  );
+}
+
+export interface MonthSummary {
+  daysJournaled: number;
+  /** Days in the month up to today, so a month in progress isn't judged on days still to come. */
+  daysSoFar: number;
+  averageRating: number | null;
+  bestStreak: number;
+}
+
+export function monthSummary(
+  entries: JournalEntry[],
+  year: number,
+  month: number,
+  today: Date = new Date(),
+): MonthSummary {
+  const inMonth = entries.filter((entry) => {
+    const date = new Date(entry.createdAt);
+    return date.getFullYear() === year && date.getMonth() === month;
+  });
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const isCurrentMonth =
+    today.getFullYear() === year && today.getMonth() === month;
+  return {
+    daysJournaled: groupByDay(inMonth).size,
+    daysSoFar: isCurrentMonth ? today.getDate() : daysInMonth,
+    averageRating: averageRating(inMonth),
+    bestStreak: longestStreak(inMonth),
+  };
+}
+
 /** Calendar cells for a month, Monday first, with nulls for the blanks before day 1 and after the last day. */
 export function monthCells(year: number, month: number): (Date | null)[] {
   const leadingBlanks = (new Date(year, month, 1).getDay() + 6) % 7;
