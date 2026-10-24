@@ -22,6 +22,8 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 - 2026-10-24: Month summary under the calendar and swipe to change months.
 - 2026-10-24: Past questions kept on the Ask tab, with a two-tap Clear.
 - 2026-10-24: Pattern finding: a Patterns card on the Week tab compares days (sleep 7+ hours, gym, ate well, friends, productive, stressed, custom tags) over the last 60 days, e.g. "On days you worked out, you averaged 8.0, vs 4.8 otherwise."
+- 2026-10-24: First-run welcome screen (shown once, only with no entries).
+- 2026-10-24: App icon and web manifest, so Add to Home Screen gets an icon and opens full screen.
   (Everything from 2026-10-13 on was checked by Claude in the browser but not yet tried by Advait.)
 
 ## Next
@@ -31,8 +33,9 @@ Plan agreed 2026-10-23. One feature per step: build, check the app still loads, 
 1. **Put it on the phone (in progress).** Host on Vercel, AI routes as Vercel functions (`api/`), real Gemini key. Done when: Advait opens a link on their iPhone, adds it to the Home Screen, records tonight's entry, and gets a real AI reply with no "Sample" label. Advait's part: install Node 22 LTS, get a Gemini key, make a free Vercel account.
 2. ~~Export / Import backup~~ and ~~everything from the `wip-improvements` branch~~: done 2026-10-24 (see Done). The branch is kept for history but fully brought into main.
 3. ~~Pattern finding~~: done 2026-10-24. Next for it: once the real AI is on, check its readings of sleep/gym/food on real entries, and consider "next day" patterns (sleep tonight → tomorrow's rating).
-5. **Polish for classmates' feedback:** a real name and app icon, a short first-run screen, and loading/error states checked on a slow connection.
-6. Still to try: the Week, Calendar, and Ask screens built 2026-10-13, and voice recording on the Mac.
+4. **Polish:** icon, first-run screen, and slow/offline states done 2026-10-24. Left: a real name for the app (Advait's choice; "Voice Journal" / "Journal" are placeholders in `index.html` and `public/manifest.webmanifest`).
+5. **Advait tries everything built since 2026-10-13**, one quick check each (see the list in the last session).
+6. Ideas for later: real push reminders once hosted; "next day" patterns; voice recording check on the iPhone.
 
 ## Decisions
 
@@ -49,6 +52,7 @@ Plan agreed 2026-10-23. One feature per step: build, check the app still loads, 
 - **2026-10-13: Reminders through the phone's calendar.** iPhone web apps can't send daily notifications without a push server, so "Add to calendar" downloads a repeating calendar event, and an in-app banner nudges after 6 PM if there's no entry yet. Real push notifications could come after hosting.
 - **2026-10-13: Weekly recap computed on the phone, not by AI.** Average, best day, top tag, and a tag pattern ("Days tagged Gym averaged 8.0, vs 5.0") are simple math, so they work without a key and cost nothing.
 - **2026-10-24: Patterns are counted on the phone; the AI only reads each entry.** Each entry's sleep/gym/food/social/productive/stress is read by the AI (stored with its response) or, until the key is in, by simple word matching; tags count too. The comparison itself is plain math, so it's free, works offline, and can't invent a pattern. A pattern needs 2+ rated days on each side and a gap of 1+ point. Alternative considered: asking the AI for patterns directly, rejected because it can make up connections from too few days.
+- **2026-10-24: Honest privacy wording.** The welcome and backup text had implied entries never leave the device. They are stored only on the device, but each reply sends that entry to Google's Gemini, and Ask sends recent entries. Gemini's free tier may use what it's sent to improve Google's products, so the app now says where text goes instead of promising privacy. If Advait wants stronger privacy later, the paid Gemini tier doesn't use data that way.
 - **2026-10-13: Redesign, dark only.** Advait found the first design ugly and liked the dark scheme with the periwinkle accent. Claude made it dark-only (even when the phone is in light mode), with Fraunces/Inter fonts, a glowing record button, and ratings colored green/amber/red.
 
 ## Problems
