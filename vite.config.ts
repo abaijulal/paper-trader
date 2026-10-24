@@ -1,16 +1,11 @@
 import type { IncomingMessage } from "node:http";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { handleAskRequest } from "./server/ask";
-import type { ApiResult } from "./server/gemini";
 import { handleReflectRequest } from "./server/reflect";
+import { MAX_BODY_BYTES, type RouteHandler } from "./server/webHandler";
 
-/** Big enough for a question sent with a few months of entries. */
-const MAX_BODY_BYTES = 2 * 1024 * 1024;
-
-const API_ROUTES: Record<
-  string,
-  (rawBody: string, apiKey: string | undefined) => Promise<ApiResult>
-> = {
+/** The same routes Vercel serves from api/, run inside the dev server. */
+const API_ROUTES: Record<string, RouteHandler> = {
   "/api/reflect": handleReflectRequest,
   "/api/ask": handleAskRequest,
 };

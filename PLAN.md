@@ -15,14 +15,14 @@ It is for Advait first: their days are cafe, gym, calorie tracking, homework, ex
 
 ## Next
 
-1. Advait tries the new screens (built 2026-10-13): Week log + recap, mood Calendar, Ask, quick tags, streak, daily reminder.
-2. Finish the improvements saved on the `wip-improvements` branch (2026-10-13): edit/delete entries, a bar chart of the week's ratings, a month summary and swipe on the calendar, Ask history, custom tags (☕ Cafe, 🎵 Music, 🚌 Commute, 📝 Applied), longest streak with a celebration at 7/30/100 days. Data logic and tests are done; the screens are not wired up. Bring them in one at a time, checking the app after each, and keep the current UI.
-3. **Reminder for Advait: connect the real AI.** Get a Gemini key at https://aistudio.google.com/apikey, paste it after `GEMINI_API_KEY=` in `.env` (never in chat or code), restart `npm run dev`. Until then every response is a labeled sample.
-4. Try voice recording on the Mac (Chrome or Safari, http://localhost:5173) and fix anything that is off.
-5. Pick a name for the app ("Voice Journal" is a placeholder).
-6. Host it on a free service (likely Vercel) so it opens from a link on an iPhone and can be added to the home screen. Needs a newer Node than the installed 16.
-7. Pull structured details out of each entry (sleep, gym, food, mood, productivity).
-8. Pattern finding across a week or more of entries.
+Plan agreed 2026-10-23. One feature per step: build, check the app still loads, Advait tries it (about a minute), commit. Risky changes go on a branch first.
+
+1. **Put it on the phone (in progress).** Host on Vercel, AI routes as Vercel functions (`api/`), real Gemini key. Done when: Advait opens a link on their iPhone, adds it to the Home Screen, records tonight's entry, and gets a real AI reply with no "Sample" label. Advait's part: install Node 22 LTS, get a Gemini key, make a free Vercel account.
+2. **Protect entries: Export / Import backup.** Safari can clear a site's data after about a week without a visit. Done when: export, clear the app, import, and every entry comes back.
+3. **Bring back the `wip-improvements` branch one feature at a time**, keeping the current UI: (a) edit/delete entries, (b) custom tags (☕ Cafe, 🎵 Music, 🚌 Commute, 📝 Applied), (c) longest streak + confetti at 7/30/100 days, (d) week rating bar chart, (e) month summary + swipe on the calendar, (f) Ask history.
+4. **Pattern finding (the original vision).** The AI pulls sleep, gym, meals, and stress out of each entry; the Week tab shows patterns like "after 7+ hours of sleep, your day averaged 7.8 vs 5.9." Done when: after a week of real entries, it shows a pattern Advait didn't already know.
+5. **Polish for classmates' feedback:** a real name and app icon, a short first-run screen, and loading/error states checked on a slow connection.
+6. Still to try: the Week, Calendar, and Ask screens built 2026-10-13, and voice recording on the Mac.
 
 ## Decisions
 
