@@ -21,6 +21,36 @@
     <title>Voice Journal</title>
   </head>
   <body>
+    <div class="welcome" id="welcome" hidden>
+      <section
+        class="welcome-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="welcome-heading"
+      >
+        <p class="today-date">Welcome</p>
+        <h1 id="welcome-heading">Your day, <em>out loud.</em></h1>
+        <ul class="welcome-steps">
+          <li>
+            <span aria-hidden="true">🎙️</span>Each night, talk for a minute
+            about how your day went.
+          </li>
+          <li>
+            <span aria-hidden="true">✨</span>Get back a rating, a short
+            summary, and a reply.
+          </li>
+          <li>
+            <span aria-hidden="true">📈</span>After a week or so, see what your
+            good days have in common.
+          </li>
+        </ul>
+        <p class="muted welcome-privacy">Your entries stay on this device.</p>
+        <button type="button" class="save-button" id="welcome-start">
+          Start my first entry
+        </button>
+      </section>
+    </div>
+
     <main class="app">
       <!-- ============ Today ============ -->
       <section class="view" id="view-today" aria-labelledby="today-heading">

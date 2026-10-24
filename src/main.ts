@@ -3,6 +3,7 @@ import { initAsk, showAsk } from "./views/ask";
 import { initCalendar, showCalendar } from "./views/calendar";
 import { initToday, showToday } from "./views/today";
 import { initWeek, showWeek } from "./views/week";
+import { initWelcome } from "./welcome";
 
 /** Each screen, and how to redraw it when it's opened (entries may have changed elsewhere). */
 const VIEWS: Record<string, () => void> = {
@@ -42,3 +43,4 @@ initCalendar();
 initAsk();
 window.addEventListener("hashchange", showCurrentView);
 showCurrentView();
+initWelcome();

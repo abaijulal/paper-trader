@@ -1500,3 +1500,86 @@ input[type="time"] {
   animation: slide-in 0.4s ease-out both;
   animation-delay: calc(var(--stagger, 0) * 80ms);
 }
+
+/* ---------- First-run welcome ---------- */
+
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background:
+    radial-gradient(
+      ellipse 80% 50% at 50% 0%,
+      rgba(91, 108, 240, 0.35),
+      transparent 70%
+    ),
+    rgba(15, 15, 23, 0.96);
+  animation: fade-in 0.4s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.welcome-card {
+  width: min(100%, 440px);
+  text-align: center;
+  animation: rise 0.5s ease-out 0.1s both;
+}
+
+.welcome-card h1 {
+  margin-bottom: 28px;
+}
+
+.welcome-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.welcome-steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  animation: slide-in 0.4s ease-out both;
+}
+
+.welcome-steps li:nth-child(1) {
+  animation-delay: 0.25s;
+}
+
+.welcome-steps li:nth-child(2) {
+  animation-delay: 0.35s;
+}
+
+.welcome-steps li:nth-child(3) {
+  animation-delay: 0.45s;
+}
+
+.welcome-steps span {
+  font-size: 24px;
+}
+
+.welcome-privacy {
+  margin-bottom: 20px;
+}
+
+.welcome .save-button {
+  width: 100%;
+}
