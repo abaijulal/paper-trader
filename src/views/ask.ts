@@ -134,7 +134,7 @@ export function showAsk(): void {
   const count = loadEntries(localStorage).length;
   hasEntries = count > 0;
   note.textContent = hasEntries
-    ? `Answers come from your ${count} ${count === 1 ? "entry" : "entries"}.`
+    ? `Answers come from your ${count} ${count === 1 ? "entry" : "entries"}, which are sent to the AI to answer.`
     : "Write a few entries first, then ask about them here.";
   updateAskButton();
   renderHistory();
