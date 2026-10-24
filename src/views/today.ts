@@ -10,6 +10,14 @@ import {
   type JournalEntry,
 } from "../entries";
 import { entryCard } from "../entryCard";
+import {
+  addCustomTag,
+  allTags,
+  loadCustomTags,
+  removeCustomTag,
+  TAG_IDEAS,
+  tagName,
+} from "../tags";
 import type { Reflection } from "../reflection";
 import { dailyReminderCalendar } from "../reminder";
 import {
@@ -43,6 +51,15 @@ const recorderError = element<HTMLParagraphElement>("recorder-error");
 const transcript = element<HTMLTextAreaElement>("transcript");
 const interim = element<HTMLParagraphElement>("interim");
 const tagPicker = element<HTMLDivElement>("tag-picker");
+const tagManager = element<HTMLDivElement>("tag-manager");
+const newTagEmoji = element<HTMLInputElement>("new-tag-emoji");
+const newTagLabel = element<HTMLInputElement>("new-tag-label");
+const newTagAdd = element<HTMLButtonElement>("new-tag-add");
+const newTagError = element<HTMLParagraphElement>("new-tag-error");
+const tagIdeasHeading = element<HTMLParagraphElement>("tag-ideas-heading");
+const tagIdeas = element<HTMLDivElement>("tag-ideas");
+const customTagsHeading = element<HTMLParagraphElement>("custom-tags-heading");
+const customTagList = element<HTMLUListElement>("custom-tag-list");
 const saveButton = element<HTMLButtonElement>("save-button");
 const saveStatus = element<HTMLParagraphElement>("save-status");
 const emptyHistory = element<HTMLParagraphElement>("empty-history");
@@ -139,7 +156,76 @@ function stopRecording(): void {
 }
 
 function renderTagPicker(): void {
-  tagPicker.replaceChildren(...tagChips(selectedTags));
+  const addChip = create(
+    "button",
+    "tag-chip add-tag-chip",
+    tagManager.hidden ? "＋ Add tag" : "Done",
+  );
+  addChip.type = "button";
+  addChip.setAttribute("aria-expanded", String(!tagManager.hidden));
+  addChip.setAttribute("aria-controls", "tag-manager");
+  addChip.addEventListener("click", () => {
+    tagManager.hidden = !tagManager.hidden;
+    renderTagPicker();
+    if (!tagManager.hidden) {
+      renderTagManager();
+      newTagLabel.focus();
+    }
+  });
+  tagPicker.replaceChildren(...tagChips(selectedTags), addChip);
+}
+
+function addTag(emoji: string, label: string): void {
+  try {
+    const tag = addCustomTag(localStorage, emoji, label);
+    selectedTags.add(tag.id);
+  } catch (error) {
+    newTagError.textContent = (error as Error).message;
+    newTagError.hidden = false;
+    return;
+  }
+  newTagError.hidden = true;
+  newTagEmoji.value = "";
+  newTagLabel.value = "";
+  renderTagPicker();
+  renderTagManager();
+}
+
+function renderTagManager(): void {
+  const takenLabels = new Set(allTags().map((tag) => tag.label.toLowerCase()));
+  const ideas = TAG_IDEAS.filter(
+    (idea) => !takenLabels.has(idea.label.toLowerCase()),
+  ).map((idea) => {
+    const chip = create("button", "tag-chip", `＋ ${idea.emoji} ${idea.label}`);
+    chip.type = "button";
+    chip.addEventListener("click", () => addTag(idea.emoji, idea.label));
+    return chip;
+  });
+  tagIdeasHeading.hidden = ideas.length === 0;
+  tagIdeas.replaceChildren(...ideas);
+
+  const custom = loadCustomTags(localStorage);
+  customTagsHeading.hidden = custom.length === 0;
+  customTagList.replaceChildren(
+    ...custom.map((tag) => {
+      const item = create("li", "tag", tagName(tag));
+      const remove = create("button", "remove-tag", "×");
+      remove.type = "button";
+      remove.setAttribute("aria-label", `Remove the ${tag.label} tag`);
+      remove.addEventListener("click", () => {
+        try {
+          removeCustomTag(localStorage, tag.id);
+        } catch {
+          return;
+        }
+        selectedTags.delete(tag.id);
+        renderTagPicker();
+        renderTagManager();
+      });
+      item.append(remove);
+      return item;
+    }),
+  );
 }
 
 function renderRecentEntries(entries: JournalEntry[]): void {
@@ -358,6 +444,14 @@ export function initToday(): void {
     }
   });
   reminderButton.addEventListener("click", downloadReminder);
+  newTagAdd.addEventListener("click", () =>
+    addTag(newTagEmoji.value, newTagLabel.value),
+  );
+  newTagLabel.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      addTag(newTagEmoji.value, newTagLabel.value);
+    }
+  });
   exportButton.addEventListener("click", exportBackup);
   importButton.addEventListener("click", () => importFile.click());
   importFile.addEventListener("change", () => {

@@ -68,6 +68,39 @@
             role="group"
             aria-labelledby="tag-picker-label"
           ></div>
+          <div class="tag-manager" id="tag-manager" hidden>
+            <p class="field-label">New tag</p>
+            <div class="tag-form">
+              <label class="visually-hidden" for="new-tag-emoji">Emoji</label>
+              <input
+                id="new-tag-emoji"
+                class="emoji-input"
+                maxlength="4"
+                placeholder="🏷️"
+              />
+              <label class="visually-hidden" for="new-tag-label"
+                >Tag name</label
+              >
+              <input
+                id="new-tag-label"
+                class="tag-name-input"
+                maxlength="20"
+                placeholder="Tag name"
+              />
+              <button type="button" class="ghost-button" id="new-tag-add">
+                Add
+              </button>
+            </div>
+            <p class="error" id="new-tag-error" hidden></p>
+            <p class="muted tag-manager-heading" id="tag-ideas-heading">
+              Ideas
+            </p>
+            <div class="tag-picker" id="tag-ideas"></div>
+            <p class="muted tag-manager-heading" id="custom-tags-heading">
+              Your tags
+            </p>
+            <ul class="custom-tag-list" id="custom-tag-list"></ul>
+          </div>
 
           <button type="button" class="save-button" id="save-button" disabled>
             Save entry

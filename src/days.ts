@@ -1,5 +1,5 @@
 import type { JournalEntry } from "./entries";
-import { findTag, TAGS, tagName } from "./tags";
+import { allTags, findTag, tagName } from "./tags";
 
 /** One calendar day and the entries written on it. */
 export interface Day {
@@ -131,7 +131,7 @@ function mean(values: number[]): number {
 /** Finds the tag whose days were rated most differently from the rest, if the gap is at least a point. */
 function tagInsight(ratedDays: Day[]): string | null {
   let best: { text: string; gap: number } | null = null;
-  for (const tag of TAGS) {
+  for (const tag of allTags()) {
     const withTag = ratedDays.filter((day) => dayHasTag(day, tag.id));
     const withoutTag = ratedDays.filter((day) => !dayHasTag(day, tag.id));
     if (withTag.length < 2 || withoutTag.length < 1) {
@@ -165,7 +165,7 @@ export function weekRecap(entries: JournalEntry[], weekStart: Date): WeekRecap {
 
   let topTag: string | null = null;
   let topTagDays = 0;
-  for (const tag of TAGS) {
+  for (const tag of allTags()) {
     const count = journaled.filter((day) => dayHasTag(day, tag.id)).length;
     if (count > topTagDays) {
       topTag = tag.id;

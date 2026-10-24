@@ -1218,3 +1218,93 @@ input[type="time"] {
 .edit-actions .save-button {
   flex: 1;
 }
+
+/* ---------- Custom tags ---------- */
+
+.add-tag-chip {
+  border-style: dashed;
+  color: var(--accent);
+}
+
+.tag-manager {
+  margin: -8px 0 20px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  animation: rise 0.25s ease-out;
+}
+
+.tag-form {
+  display: flex;
+  gap: 8px;
+}
+
+.tag-form input {
+  font: inherit;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0 12px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.tag-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.emoji-input {
+  width: 56px;
+  text-align: center;
+}
+
+.tag-name-input {
+  flex: 1;
+}
+
+.tag-manager .error {
+  margin: 8px 0 0;
+}
+
+.tag-manager-heading {
+  margin: 14px 0 8px;
+  font-size: 13px;
+}
+
+.tag-manager .tag-picker {
+  margin-bottom: 0;
+}
+
+.custom-tag-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.custom-tag-list .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 2px;
+}
+
+.remove-tag {
+  font: inherit;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.remove-tag:hover {
+  color: var(--error);
+}

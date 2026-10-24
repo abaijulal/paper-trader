@@ -1,6 +1,6 @@
 /** Small DOM helpers shared by every screen. */
 
-import { findTag, TAGS, tagName } from "./tags";
+import { allTags, findTag, tagName } from "./tags";
 
 export function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -108,7 +108,7 @@ export function tagList(tagIds: string[] | undefined): HTMLUListElement | null {
 
 /** Toggle chips for every tag. Tapping one adds it to or removes it from `selected`. */
 export function tagChips(selected: Set<string>): HTMLButtonElement[] {
-  return TAGS.map((tag) => {
+  return allTags().map((tag) => {
     const chip = create("button", "tag-chip", tagName(tag));
     chip.type = "button";
     chip.setAttribute("aria-pressed", String(selected.has(tag.id)));
