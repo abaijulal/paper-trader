@@ -1158,3 +1158,63 @@ input[type="time"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Edit / delete ---------- */
+
+.entry-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.link-button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.link-button:hover {
+  color: var(--text);
+  background: var(--surface-strong);
+}
+
+.link-button.is-danger:hover,
+.link-button.is-confirming {
+  color: var(--error);
+}
+
+.link-button.is-confirming {
+  background: rgba(255, 138, 138, 0.12);
+  animation: bump 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.entry-detail.is-editing {
+  display: flex;
+  flex-direction: column;
+  animation: rise 0.25s ease-out;
+}
+
+.entry-detail.is-editing textarea {
+  margin-bottom: 12px;
+}
+
+.edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-actions .save-button {
+  flex: 1;
+}

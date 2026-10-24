@@ -9,6 +9,7 @@ import {
   saveReflection,
   type JournalEntry,
 } from "../entries";
+import { entryCard } from "../entryCard";
 import type { Reflection } from "../reflection";
 import { dailyReminderCalendar } from "../reminder";
 import {
@@ -16,16 +17,14 @@ import {
   startDictation,
   type Dictation,
 } from "../speech";
-import { TAGS, tagName } from "../tags";
 import {
   countUp,
   create,
   element,
   formatDateTime,
-  ratingChip,
   ratingClass,
   staggerIn,
-  tagList,
+  tagChips,
 } from "../ui";
 
 const RECENT_ENTRY_COUNT = 5;
@@ -140,40 +139,16 @@ function stopRecording(): void {
 }
 
 function renderTagPicker(): void {
-  tagPicker.replaceChildren(
-    ...TAGS.map((tag) => {
-      const chip = create("button", "tag-chip", tagName(tag));
-      chip.type = "button";
-      chip.setAttribute("aria-pressed", String(selectedTags.has(tag.id)));
-      chip.addEventListener("click", () => {
-        if (selectedTags.has(tag.id)) {
-          selectedTags.delete(tag.id);
-        } else {
-          selectedTags.add(tag.id);
-        }
-        chip.setAttribute("aria-pressed", String(selectedTags.has(tag.id)));
-      });
-      return chip;
-    }),
-  );
+  tagPicker.replaceChildren(...tagChips(selectedTags));
 }
 
 function renderRecentEntries(entries: JournalEntry[]): void {
   emptyHistory.hidden = entries.length > 0;
   const items = entries.slice(0, RECENT_ENTRY_COUNT).map((entry) => {
     const item = create("li", "entry");
-    const header = create("div", "entry-detail-header");
-    const date = create("time", "entry-time", formatDateTime(entry.createdAt));
-    date.dateTime = entry.createdAt;
-    header.append(date);
-    if (entry.reflection !== undefined) {
-      header.append(ratingChip(entry.reflection.rating));
-    }
-    item.append(header, create("p", "entry-text", entry.text));
-    const tags = tagList(entry.tags);
-    if (tags !== null) {
-      item.append(tags);
-    }
+    item.append(
+      entryCard(entry, { showDate: true, onChange: refreshAfterEntryChange }),
+    );
     return item;
   });
   staggerIn(items);
@@ -246,7 +221,7 @@ async function reflectOn(entry: JournalEntry): Promise<void> {
 }
 
 /** After reopening the app, show today's response again if there is one. */
-function showTodaysReflection(entries: JournalEntry[]): void {
+function showTodaysReflection(entries: JournalEntry[]): boolean {
   const newest = entries[0];
   if (
     newest?.reflection !== undefined &&
@@ -257,6 +232,16 @@ function showTodaysReflection(entries: JournalEntry[]): void {
       entry: newest,
       reflection: newest.reflection,
     });
+    return true;
+  }
+  return false;
+}
+
+/** After an entry is edited or deleted, redraw so the response card never shows stale text. */
+function refreshAfterEntryChange(): void {
+  showToday();
+  if (!showTodaysReflection(loadEntries(localStorage))) {
+    reflectionSection.hidden = true;
   }
 }
 

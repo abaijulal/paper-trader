@@ -6,15 +6,9 @@ import {
   weekRecap,
 } from "../days";
 import { loadEntries } from "../entries";
+import { entryCard } from "../entryCard";
 import { findTag, tagName } from "../tags";
-import {
-  countUp,
-  create,
-  element,
-  entryDetail,
-  ratingChip,
-  staggerIn,
-} from "../ui";
+import { countUp, create, element, ratingChip, staggerIn } from "../ui";
 
 const SNIPPET_LENGTH = 90;
 
@@ -89,7 +83,9 @@ function dayRow(day: Day, today: Date): HTMLLIElement {
   );
   details.append(summary);
   const expanded = create("div", "day-entries");
-  expanded.append(...day.entries.map(entryDetail));
+  expanded.append(
+    ...day.entries.map((entry) => entryCard(entry, { onChange: showWeek })),
+  );
   details.append(expanded);
   row.append(details);
   return row;

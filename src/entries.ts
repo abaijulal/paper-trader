@@ -154,3 +154,43 @@ export function importEntries(
     alreadyHere: imported.length - newEntries.length,
   };
 }
+
+/**
+ * Replaces an entry's text and tags, keeping when it was written. Throws if
+ * the new text is blank, the entry doesn't exist, or storage refuses the write.
+ */
+export function updateEntry(
+  storage: Storage,
+  entryId: string,
+  text: string,
+  tags: string[],
+): JournalEntry {
+  const trimmedText = text.trim();
+  if (trimmedText === "") {
+    throw new Error("Entry is empty");
+  }
+  let updated: JournalEntry | null = null;
+  const entries = loadEntries(storage).map((entry) => {
+    if (entry.id !== entryId) {
+      return entry;
+    }
+    const changed: JournalEntry = { ...entry, text: trimmedText };
+    delete changed.tags;
+    if (tags.length > 0) {
+      changed.tags = [...new Set(tags)];
+    }
+    updated = changed;
+    return changed;
+  });
+  if (updated === null) {
+    throw new Error("Entry not found");
+  }
+  storage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  return updated;
+}
+
+/** Removes an entry for good. Throws if storage refuses the write. */
+export function deleteEntry(storage: Storage, entryId: string): void {
+  const entries = loadEntries(storage).filter((entry) => entry.id !== entryId);
+  storage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}

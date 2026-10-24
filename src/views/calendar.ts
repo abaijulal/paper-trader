@@ -1,6 +1,7 @@
 import { dayKey, dayOf, groupByDay, monthCells, startOfDay } from "../days";
 import { type JournalEntry, loadEntries } from "../entries";
-import { create, element, entryDetail, ratingClass, staggerIn } from "../ui";
+import { entryCard } from "../entryCard";
+import { create, element, ratingClass, staggerIn } from "../ui";
 
 const heading = element<HTMLHeadingElement>("calendar-heading");
 const previousButton = element<HTMLButtonElement>("month-previous");
@@ -28,7 +29,10 @@ function renderDayDetail(date: Date, entries: JournalEntry[]): void {
     );
     return;
   }
-  dayDetail.replaceChildren(title, ...entries.map(entryDetail));
+  dayDetail.replaceChildren(
+    title,
+    ...entries.map((entry) => entryCard(entry, { onChange: showCalendar })),
+  );
 }
 
 export function showCalendar(): void {

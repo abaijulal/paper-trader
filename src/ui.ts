@@ -1,7 +1,6 @@
 /** Small DOM helpers shared by every screen. */
 
-import type { JournalEntry } from "./entries";
-import { findTag, tagName } from "./tags";
+import { findTag, TAGS, tagName } from "./tags";
 
 export function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -107,27 +106,20 @@ export function tagList(tagIds: string[] | undefined): HTMLUListElement | null {
   return list;
 }
 
-/** A full entry: time, rating, tags, the AI's summary and reply, and what was said. */
-export function entryDetail(entry: JournalEntry): HTMLElement {
-  const article = create("article", "entry-detail");
-  const header = create("div", "entry-detail-header");
-  const time = create("time", "entry-time", formatTime(entry.createdAt));
-  time.dateTime = entry.createdAt;
-  header.append(time);
-  if (entry.reflection !== undefined) {
-    header.append(ratingChip(entry.reflection.rating));
-  }
-  article.append(header);
-  const tags = tagList(entry.tags);
-  if (tags !== null) {
-    article.append(tags);
-  }
-  if (entry.reflection !== undefined) {
-    article.append(
-      create("p", "entry-summary", entry.reflection.summary),
-      create("blockquote", "entry-reply", entry.reflection.reply),
-    );
-  }
-  article.append(create("p", "entry-text", entry.text));
-  return article;
+/** Toggle chips for every tag. Tapping one adds it to or removes it from `selected`. */
+export function tagChips(selected: Set<string>): HTMLButtonElement[] {
+  return TAGS.map((tag) => {
+    const chip = create("button", "tag-chip", tagName(tag));
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(selected.has(tag.id)));
+    chip.addEventListener("click", () => {
+      if (selected.has(tag.id)) {
+        selected.delete(tag.id);
+      } else {
+        selected.add(tag.id);
+      }
+      chip.setAttribute("aria-pressed", String(selected.has(tag.id)));
+    });
+    return chip;
+  });
 }

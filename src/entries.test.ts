@@ -2,30 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   addEntry,
   createBackup,
+  deleteEntry,
   importEntries,
   loadEntries,
   parseBackup,
   saveReflection,
+  updateEntry,
 } from "./entries";
-
-/** A stand-in for the browser's localStorage so tests run outside a browser. */
-function createMemoryStorage(initial: Record<string, string> = {}): Storage {
-  const data = new Map(Object.entries(initial));
-  return {
-    get length() {
-      return data.size;
-    },
-    clear: () => data.clear(),
-    getItem: (key) => data.get(key) ?? null,
-    key: (index) => [...data.keys()][index] ?? null,
-    removeItem: (key) => {
-      data.delete(key);
-    },
-    setItem: (key, value) => {
-      data.set(key, value);
-    },
-  };
-}
+import { createMemoryStorage } from "./testStorage";
 
 describe("journal entries", () => {
   it("starts with no entries", () => {
@@ -77,6 +61,38 @@ describe("journal entries", () => {
     const [reloaded] = loadEntries(storage);
     expect(reloaded.text).toBe("Gym, then homework all night.");
     expect(reloaded.reflection?.rating).toBe(7);
+  });
+});
+
+describe("editing and deleting", () => {
+  it("edits an entry's text and tags but keeps its date", () => {
+    const storage = createMemoryStorage();
+    const entry = addEntry(storage, "Gym, homwork.", new Date(), ["gym"]);
+    updateEntry(storage, entry.id, "Gym, homework.", ["gym", "productive"]);
+
+    const [reloaded] = loadEntries(storage);
+    expect(reloaded.text).toBe("Gym, homework.");
+    expect(reloaded.tags).toEqual(["gym", "productive"]);
+    expect(reloaded.createdAt).toBe(entry.createdAt);
+  });
+
+  it("won't blank out an entry when editing", () => {
+    const storage = createMemoryStorage();
+    const entry = addEntry(storage, "Good day.");
+    expect(() => updateEntry(storage, entry.id, "  ", [])).toThrow();
+    expect(loadEntries(storage)[0].text).toBe("Good day.");
+  });
+
+  it("deletes only the chosen entry", () => {
+    const storage = createMemoryStorage();
+    const keep = addEntry(
+      storage,
+      "Keep me.",
+      new Date("2026-10-12T22:00:00Z"),
+    );
+    const remove = addEntry(storage, "Delete me.");
+    deleteEntry(storage, remove.id);
+    expect(loadEntries(storage).map((entry) => entry.id)).toEqual([keep.id]);
   });
 });
 
