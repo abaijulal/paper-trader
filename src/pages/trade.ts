@@ -1,5 +1,6 @@
 import { createCandleChart } from "../chartView";
 import { createFibControls } from "../fibControls";
+import { createIndicatorControls } from "../indicatorControls";
 import { createOrderTicket } from "../orderTicket";
 import {
   cell,
@@ -58,6 +59,7 @@ export function createTradePage(
   let stopPolling = () => {};
   const fib = createFibControls(chart);
   const ticket = createOrderTicket(chart, () => current);
+  const indicators = createIndicatorControls(chart);
 
   const planCell = (price: number | undefined, tone: string) =>
     price === undefined ? cell("—", "muted") : cell(formatMoney(price), tone);
@@ -134,6 +136,7 @@ export function createTradePage(
     changeText.textContent = `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)} (${formatPercent(change / data.previousClose)})`;
     changeText.className = `quote-change ${direction(change)}`;
     document.title = `${data.symbol} ${data.price.toFixed(2)} · Paper Trader`;
+    indicators.refreshLegend();
     setQuotes([quote]);
   }
 

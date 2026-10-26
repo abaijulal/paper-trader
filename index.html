@@ -187,6 +187,16 @@
                 Fit
               </button>
             </div>
+            <div class="tool-group" role="group" aria-label="Indicators">
+              <button
+                type="button"
+                id="indicators-button"
+                aria-pressed="false"
+                aria-controls="indicators-panel"
+              >
+                Indicators
+              </button>
+            </div>
             <div class="tool-group" role="group" aria-label="Drawing tools">
               <button type="button" id="fib-button" aria-pressed="false">
                 Fib retracement
@@ -212,6 +222,26 @@
             </div>
             <span class="tool-hint" id="tool-hint" role="status"></span>
           </div>
+          <section
+            class="fib-panel indicators-panel"
+            id="indicators-panel"
+            aria-labelledby="indicators-heading"
+            hidden
+          >
+            <div class="card-header">
+              <h3 id="indicators-heading">Indicators</h3>
+              <button
+                type="button"
+                class="icon-button"
+                id="indicators-close"
+                aria-label="Close indicators"
+              >
+                ×
+              </button>
+            </div>
+            <div class="indicator-list" id="indicator-list"></div>
+          </section>
+          <ul class="indicator-legend" id="indicator-legend"></ul>
           <section
             class="fib-panel"
             id="fib-panel"

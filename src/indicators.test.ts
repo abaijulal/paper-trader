@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ema, lastValue, macd, recentCross, rsi, sma } from "./indicators";
+import {
+  bollinger,
+  ema,
+  lastValue,
+  macd,
+  recentCross,
+  rsi,
+  sma,
+  vwap,
+} from "./indicators";
 
 describe("moving averages", () => {
   it("averages the last few values", () => {
@@ -49,5 +58,27 @@ describe("MACD and crosses", () => {
       barsAgo: 1,
     });
     expect(recentCross([1, 1, 1], [2, 2, 2], 2)).toBeNull();
+  });
+});
+
+describe("Bollinger Bands and VWAP", () => {
+  it("has no width when price doesn't move, and widens when it does", () => {
+    const calm = bollinger(Array.from({ length: 20 }, () => 50));
+    expect(lastValue(calm.upper)).toBe(50);
+    const choppy = bollinger(
+      Array.from({ length: 20 }, (_, index) => (index % 2 ? 48 : 52)),
+    );
+    expect(lastValue(choppy.upper)).toBe(54);
+    expect(lastValue(choppy.lower)).toBe(46);
+  });
+
+  it("weights each bar's price by its volume and restarts each day", () => {
+    const day = 86400;
+    const values = vwap([
+      { time: 0, high: 10, low: 10, close: 10, volume: 100 },
+      { time: 60, high: 20, low: 20, close: 20, volume: 300 },
+      { time: day, high: 30, low: 30, close: 30, volume: 50 },
+    ]);
+    expect(values).toEqual([10, 17.5, 30]);
   });
 });

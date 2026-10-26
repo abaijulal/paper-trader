@@ -6,6 +6,11 @@ import {
   type IPriceLine,
   type UTCTimestamp,
 } from "lightweight-charts";
+import {
+  createIndicatorLayer,
+  type IndicatorId,
+  type LegendEntry,
+} from "./chartIndicators";
 import { type FibDrawing, fibonacciLevels } from "./fibonacci";
 import type { Candle } from "./marketApi";
 
@@ -80,6 +85,9 @@ export function createCandleChart(container: HTMLElement) {
   let fibLines: IPriceLine[] = [];
   let markerLine: IPriceLine | null = null;
   let lastTime = 0;
+  /** Every candle shown, oldest first, so indicators can be recalculated. */
+  let history: Candle[] = [];
+  const indicators = createIndicatorLayer(chart, candles, volume);
   let pendingPick: ((price: number | null) => void) | null = null;
   let fib: FibDrawing | null = null;
   let onFibDragged: (drawing: FibDrawing, finished: boolean) => void = () => {};
@@ -227,7 +235,9 @@ export function createCandleChart(container: HTMLElement) {
     show(data: Candle[]) {
       candles.setData(data.map(toBar));
       volume.setData(data.map(toVolume));
+      history = [...data];
       lastTime = data[data.length - 1]?.time ?? 0;
+      indicators.setCandles(history);
       chart.timeScale().fitContent();
     },
 
@@ -237,9 +247,25 @@ export function createCandleChart(container: HTMLElement) {
         if (candle.time >= lastTime) {
           candles.update(toBar(candle));
           volume.update(toVolume(candle));
+          if (candle.time === lastTime && history.length > 0) {
+            history[history.length - 1] = candle;
+          } else {
+            history.push(candle);
+          }
           lastTime = candle.time;
         }
       }
+      indicators.setCandles(history);
+    },
+
+    /** Shows the chosen indicators (moving averages, bands, RSI, MACD…). */
+    setIndicators(ids: IndicatorId[]) {
+      indicators.setEnabled(ids);
+    },
+
+    /** Each shown indicator's latest value, for a legend. */
+    indicatorLegend(): LegendEntry[] {
+      return indicators.legend();
     },
 
     /** Zooms in (factor below 1) or out (above 1), keeping the newest candle in view. */

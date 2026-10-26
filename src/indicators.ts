@@ -111,3 +111,59 @@ export function recentCross(
 
 export const lastValue = <T>(values: Array<T | null>): T | null =>
   values.length ? values[values.length - 1] : null;
+
+export interface Bands {
+  upper: Array<number | null>;
+  middle: Array<number | null>;
+  lower: Array<number | null>;
+}
+
+/** Bollinger Bands: a 20-period average with lines 2 standard deviations above and below. */
+export function bollinger(closes: number[], period = 20, width = 2): Bands {
+  const middle = sma(closes, period);
+  const upper: Array<number | null> = [];
+  const lower: Array<number | null> = [];
+  closes.forEach((_, index) => {
+    const mean = middle[index];
+    if (mean === null) {
+      upper.push(null);
+      lower.push(null);
+      return;
+    }
+    const window = closes.slice(index - period + 1, index + 1);
+    const deviation = Math.sqrt(
+      window.reduce((sum, value) => sum + (value - mean) ** 2, 0) / period,
+    );
+    upper.push(mean + width * deviation);
+    lower.push(mean - width * deviation);
+  });
+  return { upper, middle, lower };
+}
+
+export interface PriceBar {
+  /** Seconds, in the exchange's local time. */
+  time: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+/** Volume-weighted average price, restarting each trading day (for intraday candles). */
+export function vwap(bars: PriceBar[]): Array<number | null> {
+  let day = -1;
+  let priceVolume = 0;
+  let totalVolume = 0;
+  return bars.map((bar) => {
+    const barDay = Math.floor(bar.time / 86400);
+    if (barDay !== day) {
+      day = barDay;
+      priceVolume = 0;
+      totalVolume = 0;
+    }
+    const typical = (bar.high + bar.low + bar.close) / 3;
+    priceVolume += typical * bar.volume;
+    totalVolume += bar.volume;
+    return totalVolume > 0 ? priceVolume / totalVolume : null;
+  });
+}
