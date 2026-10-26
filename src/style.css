@@ -736,13 +736,6 @@ h1 {
 
 /* ---------- Trade ---------- */
 
-.tab-title {
-  margin: 0;
-  padding: 8px 4px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .tool-hint {
   margin-left: 6px;
   color: var(--warn);
@@ -1176,7 +1169,7 @@ h1 {
 
 .breakdowns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   max-width: 1300px;
   margin-bottom: 16px;
@@ -1582,4 +1575,153 @@ h1 {
   .sentiment-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Fill notices ---------- */
+
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  max-width: 380px;
+}
+
+.toast {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--muted);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+  animation: toast-in 0.25s ease-out;
+}
+
+.toast.up {
+  border-left-color: var(--up);
+}
+
+.toast.down {
+  border-left-color: var(--down);
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Order ticket: limit orders, exit plans, setups ---------- */
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.segmented button {
+  padding: 6px;
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ticket-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ticket-row label,
+.ticket-plan label {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.ticket-row label[hidden] {
+  display: none;
+}
+
+.ticket-row .quantity-input,
+.ticket-plan .quantity-input {
+  font-size: 14px;
+}
+
+.ticket-plan {
+  margin: 2px 0 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.ticket-plan summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ticket-plan[open] summary {
+  margin-bottom: 8px;
+}
+
+.plan-math {
+  margin: -2px 0 8px;
+  font-size: 12px;
+  min-height: 1em;
+}
+
+.plan-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.plan-tip {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.ghost-button.small {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.tabs button {
+  padding: 8px 12px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+
+.tabs button[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.setup-tip {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+td.trade-why {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  color: var(--muted);
 }

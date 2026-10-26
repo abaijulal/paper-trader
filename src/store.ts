@@ -1,5 +1,6 @@
 import { addSnapshot, type Snapshot } from "./equityHistory";
 import type { Quote } from "./marketApi";
+import { type OrderEvent, processOrders } from "./orders";
 import {
   type Account,
   equity,
@@ -30,6 +31,28 @@ export const store = {
 };
 
 const listeners = new Set<() => void>();
+const orderListeners = new Set<(event: OrderEvent) => void>();
+
+/** Runs `listener` for each automatic fill (limit order, stop, or target). */
+export function onOrderEvent(listener: (event: OrderEvent) => void): void {
+  orderListeners.add(listener);
+}
+
+/** Fills any orders the new prices reached; returns whether the account changed. */
+function fillReachedOrders(): boolean {
+  const { account, events } = processOrders(
+    store.account,
+    store.prices,
+    Date.now(),
+  );
+  if (account === store.account) return false;
+  store.account = account;
+  saveAccount(localStorage, account);
+  events.forEach((event) =>
+    orderListeners.forEach((listener) => listener(event)),
+  );
+  return true;
+}
 
 /** Runs `listener` whenever the account or a price changes. */
 export function onStoreChange(listener: () => void): void {
@@ -66,7 +89,7 @@ export function setQuotes(quotes: Quote[]): void {
     store.quotes[quote.symbol] = quote;
     store.prices[quote.symbol] = quote.price;
   }
-  changed(false);
+  changed(fillReachedOrders());
 }
 
 /** Stores the latest mark (fair price) of option contracts, by contract symbol. */

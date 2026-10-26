@@ -20,14 +20,18 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-10-26: Analysis page: stats from closed trades (win rate, realized P&L, profit factor, average win/loss, hold time of winners vs losers, same-day share, best/worst) and breakdowns by type, symbol, and time of entry in New York. An AI coach button sends the closed trades to Gemini, which describes the strategies used, patterns (helping/hurting), and habits to try; the result is saved. Stats checked by Claude with real trades; AI part waits on a Gemini key (the `.env` key is empty). 61 tests pass.
 - 2026-10-26: Ideas page: editable watchlist (plus held stocks) scanned on daily candles for RSI oversold/overbought, golden/death crosses, crossing the 50-day average, MACD crosses, 52-week highs/lows, volume spikes, and big moves; each idea card explains the signal and "what could go wrong", with Open chart / Options buttons; a table shows where each stock stands. Checked by Claude with live data.
 - 2026-10-26: Sentiment page: a fear & greed gauge from four measures (VIX vs its average, S&P vs its 125-day average, sectors above their 50-day average, stocks vs bonds), live index tiles, a sector heatmap, and market headlines that Gemini can score bullish/bearish with an overall mood. Checked by Claude with live data; AI scoring waits on the Gemini key. 79 tests pass. Ideas and Sentiment not yet tried by Advait.
+- 2026-10-26: Exit plans and limit orders: the Trade ticket has Market/Limit, optional stop loss and take profit (with risk/reward shown), a Setup picker, and a one-line "Why?". Held stocks show red Stop and green Target lines on the chart that can be dragged, plus an exit-plan card to type or remove them. Stops, targets, and limit orders fill automatically at the live price on any page (a background check every 4 seconds) and pop up a notice; an Open orders tab lists and cancels limit orders.
+- 2026-10-26: Setups in Analysis: win rate and P&L by setup, share of trades with a stop, exits by stop/target/hand, average loss with vs without a stop, most-used setup; the Log shows each trade's setup and reason and marks automatic fills. The AI coach is told about setups and exit plans. Both checked by Claude with live data (a tight stop fired on its own); 93 tests pass. Not yet tried by Advait.
 
 ## Next
 
-All the pages Advait asked for on 2026-10-26 are built.
+Advait chose (2026-10-26) to stop after stops/targets and setups. Next time:
 
-1. Advait adds a Gemini key to `.env` and tries the AI coach (Analysis) and headline scoring (Sentiment).
-2. Advait tries Ideas and Sentiment.
-3. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
+1. Advait tries the new ticket: buy with a stop and target, drag the stop line, place a limit order, and see the Setup stats on Analysis after a few trades.
+2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
+3. Advait tries Ideas and Sentiment.
+4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
+5. More practice tools Advait liked from the list: indicators drawn on the chart (moving averages, RSI, MACD), bar replay of past days, short selling, an options payoff diagram.
 
 Later ideas: short selling, limit and stop orders, indicators (moving averages, RSI, MACD), watchlist, a real name, hosting on Vercel so classmates can open a link.
 
@@ -46,6 +50,9 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 
 - **2026-10-26: Ideas from chart signals, explained without AI (Claude's choice).** The explanations are fixed plain-words text per signal, so Ideas works without a key, costs nothing, and can't invent claims. Every idea says what could go wrong and the page says these are practice ideas, not advice.
 - **2026-10-26: Sentiment gauge from market data, AI only for headlines.** Modeled on CNN's Fear & Greed: four measures each scored 0–100 and averaged, so the gauge is reproducible. Gemini only scores headlines, on a button press, to save the free quota.
+
+- **2026-10-26: Stops and targets fill at the current price, not the exact stop (Claude's choice).** Like a real stop order, a fast move can fill past the stop (the test filled 1 cent below). Exit plans are for stocks only for now; options keep plain buy and sell. Orders are checked whenever prices arrive and by a background check every 4 seconds on any page, so they only fill while the app is open; if the app was closed when the price crossed, the order fills at the price when it's reopened.
+- **2026-10-26: Setups as a fixed list plus "Other"** (Breakout, Pullback / dip buy, Fib retracement bounce, RSI oversold bounce, Moving-average cross, MACD cross, Momentum / news), so Analysis can group them; the one-line reason is free text. Advait picked stops/targets and setup tags as the next practice tools because they build trading discipline and make Analysis more useful.
 
 ## Problems
 

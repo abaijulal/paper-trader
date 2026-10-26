@@ -63,6 +63,7 @@ Write for the student in plain, friendly words, as "you":
 - summary: 2-3 sentences on how their trading is going overall.
 - strategies: the 1-4 strategies their trades suggest they're using (for example momentum day trading, buying dips, scalping, swing trading, buying short-dated calls, holding through expiration). Name each and give the evidence from their trades.
 - patterns: 2-5 patterns in their wins and losses (time of day, hold time of winners vs losers, symbols, position size, stocks vs options, cutting winners early or letting losers run). Every pattern must cite numbers from the data. Mark each as helping, hurting, or neutral.
+  Trades may carry the setup they tagged, their reason for buying, whether a stop loss was set, and how they exited (stop, target, limit, expired, or by hand). When present, compare setups by results, and say whether they set stops and stick to their exit plans or close trades by hand instead.
 - tryNext: 2-3 short, specific habits to practice next, about their own behavior.
 
 Rules: Use only the data given; never invent trades or numbers. If there are few trades, say the patterns are early guesses. Don't tell them to buy or sell any specific stock.`;

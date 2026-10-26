@@ -9,6 +9,12 @@ import {
 } from "../portfolio";
 import { onStoreChange, resetAccount, store } from "../store";
 
+const TRIGGER_LABELS: Record<string, string> = {
+  stop: "Stop loss hit",
+  target: "Take profit hit",
+  limit: "Limit filled",
+};
+
 export function createLogPage(): Page {
   const symbolSelect = element<HTMLSelectElement>("log-symbol");
   const sideSelect = element<HTMLSelectElement>("log-side");
@@ -59,9 +65,12 @@ export function createLogPage(): Page {
             trade.side === "buy" ? "up" : "down",
           ),
           cell(
-            trade.note
-              ? `${tradeLabel(trade)} · ${trade.note}`
-              : tradeLabel(trade),
+            [
+              tradeLabel(trade),
+              trade.note ?? TRIGGER_LABELS[trade.trigger ?? ""],
+            ]
+              .filter(Boolean)
+              .join(" · "),
             "symbol",
           ),
           cell(
@@ -77,6 +86,14 @@ export function createLogPage(): Page {
                 formatSignedMoney(trade.realizedPnl),
                 direction(trade.realizedPnl),
               ),
+        );
+        row.append(
+          cell(
+            [trade.setup, trade.reason && `“${trade.reason}”`]
+              .filter(Boolean)
+              .join(" · ") || "—",
+            trade.setup || trade.reason ? "trade-why" : "muted",
+          ),
         );
         return row;
       }),

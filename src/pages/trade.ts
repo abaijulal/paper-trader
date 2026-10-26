@@ -1,5 +1,6 @@
 import { createCandleChart } from "../chartView";
 import { createFibControls } from "../fibControls";
+import { createOrderTicket } from "../orderTicket";
 import {
   cell,
   element,
@@ -20,14 +21,8 @@ import {
   fetchQuotes,
   type Timeframe,
 } from "../marketApi";
-import {
-  openPnl,
-  equity,
-  placeMarketOrder,
-  type Side,
-  unrealizedPnl,
-} from "../portfolio";
-import { onStoreChange, setAccount, setQuotes, store } from "../store";
+import { equity, openPnl, unrealizedPnl } from "../portfolio";
+import { onStoreChange, setQuotes, store } from "../store";
 
 const LIVE_POLL_MS = 2000;
 const HOLDINGS_POLL_MS = 10000;
@@ -62,6 +57,10 @@ export function createTradePage(
   let visible = false;
   let stopPolling = () => {};
   const fib = createFibControls(chart);
+  const ticket = createOrderTicket(chart, () => current);
+
+  const planCell = (price: number | undefined, tone: string) =>
+    price === undefined ? cell("—", "muted") : cell(formatMoney(price), tone);
 
   // ---------- Chart ----------
 
@@ -73,10 +72,8 @@ export function createTradePage(
     try {
       const data = await fetchChart(nextSymbol, nextTimeframe);
       if (version !== viewVersion) return;
-      if (data.symbol !== current?.symbol) {
-        element("order-status").textContent = "";
-        fib.loadSymbol(data.symbol);
-      }
+      const newSymbol = data.symbol !== current?.symbol;
+      if (newSymbol) fib.loadSymbol(data.symbol);
       symbol = data.symbol;
       timeframe = nextTimeframe;
       localStorage.setItem(VIEW_KEY, JSON.stringify({ symbol, timeframe }));
@@ -85,6 +82,7 @@ export function createTradePage(
       message.hidden = data.candles.length > 0;
       message.textContent = "No trades in this period yet.";
       applyQuote(data);
+      if (newSymbol) ticket.symbolChanged();
     } catch (error) {
       if (version !== viewVersion) return;
       showSearchError(`${nextSymbol}: ${(error as Error).message}`);
@@ -150,34 +148,6 @@ export function createTradePage(
       });
   }
 
-  // ---------- Orders ----------
-
-  function orderQuantity(): number {
-    return Number(element<HTMLInputElement>("order-quantity").value);
-  }
-
-  function placeOrder(side: Side) {
-    const status = element("order-status");
-    if (!current) return;
-    try {
-      const quantity = orderQuantity();
-      setAccount(
-        placeMarketOrder(
-          store.account,
-          { symbol: current.symbol, side, quantity },
-          current.price,
-          Date.now(),
-        ),
-      );
-      const verb = side === "buy" ? "Bought" : "Sold";
-      status.textContent = `${verb} ${quantity} ${current.symbol} at ${formatMoney(current.price)}.`;
-      status.className = `order-status ${side === "buy" ? "up" : "down"}`;
-    } catch (error) {
-      status.textContent = (error as Error).message;
-      status.className = "order-status error";
-    }
-  }
-
   // ---------- Account panel and positions ----------
 
   function render() {
@@ -186,14 +156,7 @@ export function createTradePage(
     const held = current ? account.positions[current.symbol] : undefined;
 
     element("order-symbol").textContent = current?.symbol ?? "";
-    const quantity = orderQuantity();
-    element("order-estimate").textContent =
-      current && quantity > 0
-        ? `≈ ${formatMoney(quantity * current.price)}`
-        : "";
-    element("order-holding").textContent = held
-      ? `You own ${held.quantity} at ${formatMoney(held.averageCost)} avg.`
-      : `Cash available: ${formatMoney(account.cash)}`;
+    ticket.render();
     chart.setCostLine(held ? held.averageCost : null);
 
     const positions = Object.values(account.positions);
@@ -221,6 +184,8 @@ export function createTradePage(
           cell(formatMoney(position.averageCost)),
           cell(formatMoney(price)),
           cell(formatMoney(position.quantity * price)),
+          planCell(position.stopLoss, "down"),
+          planCell(position.takeProfit, "up"),
           cell(
             `${formatSignedMoney(pnl)} (${formatPercent(pnl / (position.averageCost * position.quantity))})`,
             direction(pnl),
@@ -248,9 +213,6 @@ export function createTradePage(
   element("zoom-in").addEventListener("click", () => chart.zoomIn());
   element("zoom-out").addEventListener("click", () => chart.zoomOut());
   element("zoom-fit").addEventListener("click", () => chart.fit());
-  element("buy-button").addEventListener("click", () => placeOrder("buy"));
-  element("sell-button").addEventListener("click", () => placeOrder("sell"));
-  element("order-quantity").addEventListener("input", render);
   onStoreChange(render);
   renderTimeframes();
 

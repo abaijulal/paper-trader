@@ -27,6 +27,14 @@ const GRAB_DISTANCE_PX = 6;
 /** Each zoom click shows this share of the candles (or this many times more). */
 const ZOOM_STEP = 0.6;
 
+/** A draggable horizontal line for a stop, target, or limit order. */
+export interface OrderLine {
+  id: string;
+  price: number;
+  color: string;
+  title: string;
+}
+
 /** A TradingView-style candlestick chart with volume bars underneath. */
 export function createCandleChart(container: HTMLElement) {
   const chart = createChart(container, {
@@ -74,8 +82,17 @@ export function createCandleChart(container: HTMLElement) {
   let lastTime = 0;
   let pendingPick: ((price: number | null) => void) | null = null;
   let fib: FibDrawing | null = null;
-  let draggingFib: "start" | "end" | null = null;
   let onFibDragged: (drawing: FibDrawing, finished: boolean) => void = () => {};
+  /** Stop, target, and limit-order lines, which can be dragged to new prices. */
+  let orderLines: Array<OrderLine & { line: IPriceLine }> = [];
+  let onOrderLineDragged: (
+    id: string,
+    price: number,
+    finished: boolean,
+  ) => void = () => {};
+  type Handle =
+    { kind: "fib"; end: "start" | "end" } | { kind: "order"; id: string };
+  let dragging: Handle | null = null;
 
   function drawFib() {
     fibLines.forEach((line) => candles.removePriceLine(line));
@@ -97,13 +114,18 @@ export function createCandleChart(container: HTMLElement) {
     );
   }
 
-  /** Which end of the Fib (if any) is under the pointer, for dragging. */
-  function fibHandleAt(y: number): "start" | "end" | null {
-    if (!fib || !fib.visible) return null;
-    for (const handle of ["end", "start"] as const) {
-      const lineY = candles.priceToCoordinate(fib[handle]);
-      if (lineY !== null && Math.abs(lineY - y) <= GRAB_DISTANCE_PX) {
-        return handle;
+  const near = (price: number, y: number) => {
+    const lineY = candles.priceToCoordinate(price);
+    return lineY !== null && Math.abs(lineY - y) <= GRAB_DISTANCE_PX;
+  };
+
+  /** The draggable line (if any) under the pointer: order lines first, then the Fib's ends. */
+  function handleAt(y: number): Handle | null {
+    const order = orderLines.find((line) => near(line.price, y));
+    if (order) return { kind: "order", id: order.id };
+    if (fib && fib.visible) {
+      for (const end of ["end", "start"] as const) {
+        if (near(fib[end], y)) return { kind: "fib", end };
       }
     }
     return null;
@@ -113,14 +135,14 @@ export function createCandleChart(container: HTMLElement) {
     event.clientY - container.getBoundingClientRect().top;
 
   // Pointer events fire before the chart's own mouse handlers, so turning off
-  // panning here lets a drag move the Fib line instead of the chart.
+  // panning here lets a drag move a line instead of the chart.
   container.addEventListener(
     "pointerdown",
     (event) => {
       if (pendingPick) return;
-      const handle = fibHandleAt(pointerY(event));
+      const handle = handleAt(pointerY(event));
       if (!handle) return;
-      draggingFib = handle;
+      dragging = handle;
       chart.applyOptions({ handleScroll: false, handleScale: false });
       container.setPointerCapture(event.pointerId);
     },
@@ -128,21 +150,37 @@ export function createCandleChart(container: HTMLElement) {
   );
   container.addEventListener("pointermove", (event) => {
     const y = pointerY(event);
-    if (!draggingFib || !fib) {
-      container.classList.toggle("over-fib-handle", fibHandleAt(y) !== null);
+    if (!dragging) {
+      container.classList.toggle("over-fib-handle", handleAt(y) !== null);
       return;
     }
-    const price = candles.coordinateToPrice(y);
-    if (price === null) return;
-    fib = { ...fib, [draggingFib]: Math.round(price * 100) / 100 };
-    drawFib();
-    onFibDragged(fib, false);
+    const raw = candles.coordinateToPrice(y);
+    if (raw === null) return;
+    const price = Math.round(raw * 100) / 100;
+    if (dragging.kind === "fib" && fib) {
+      fib = { ...fib, [dragging.end]: price };
+      drawFib();
+      onFibDragged(fib, false);
+    } else if (dragging.kind === "order") {
+      const id = dragging.id;
+      const line = orderLines.find((candidate) => candidate.id === id);
+      if (!line) return;
+      line.price = price;
+      line.line.applyOptions({ price });
+      onOrderLineDragged(id, price, false);
+    }
   });
   const endDrag = () => {
-    if (!draggingFib || !fib) return;
-    draggingFib = null;
+    if (!dragging) return;
+    const finished = dragging;
+    dragging = null;
     chart.applyOptions({ handleScroll: true, handleScale: true });
-    onFibDragged(fib, true);
+    if (finished.kind === "fib" && fib) {
+      onFibDragged(fib, true);
+    } else if (finished.kind === "order") {
+      const line = orderLines.find((candidate) => candidate.id === finished.id);
+      if (line) onOrderLineDragged(line.id, line.price, true);
+    }
   };
   container.addEventListener("pointerup", endDrag);
   container.addEventListener("pointercancel", endDrag);
@@ -259,6 +297,39 @@ export function createCandleChart(container: HTMLElement) {
     setFib(drawing: FibDrawing | null) {
       fib = drawing;
       drawFib();
+    },
+
+    /** Draws the stop, target, and limit-order lines (skipped while one is being dragged). */
+    setOrderLines(lines: OrderLine[]) {
+      if (dragging?.kind === "order") return;
+      const unchanged =
+        lines.length === orderLines.length &&
+        lines.every(
+          (line, index) =>
+            line.id === orderLines[index].id &&
+            line.price === orderLines[index].price &&
+            line.title === orderLines[index].title,
+        );
+      if (unchanged) return;
+      orderLines.forEach((line) => candles.removePriceLine(line.line));
+      orderLines = lines.map((line) => ({
+        ...line,
+        line: candles.createPriceLine({
+          price: line.price,
+          color: line.color,
+          lineWidth: 2,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: line.title,
+        }),
+      }));
+    },
+
+    /** Called while the user drags an order line, and once more (finished) when they let go. */
+    onOrderLineDragged(
+      listener: (id: string, price: number, finished: boolean) => void,
+    ) {
+      onOrderLineDragged = listener;
     },
 
     /** Called while the user drags a Fib line, and once more (finished) when they let go. */

@@ -1,5 +1,5 @@
 import "./style.css";
-import { element, type Page } from "./dom";
+import { element, type Page, repeat } from "./dom";
 import { createAnalysisPage } from "./pages/analysis";
 import { createHomePage } from "./pages/home";
 import { createIdeasPage } from "./pages/ideas";
@@ -7,7 +7,8 @@ import { createLogPage } from "./pages/log";
 import { createOptionsPage } from "./pages/options";
 import { createSentimentPage } from "./pages/sentiment";
 import { createTradePage } from "./pages/trade";
-import { onStoreChange, store } from "./store";
+import { fetchQuotes } from "./marketApi";
+import { onOrderEvent, onStoreChange, setQuotes, store } from "./store";
 
 function showSearchError(message: string | null) {
   const error = element("search-error");
@@ -97,6 +98,34 @@ onStoreChange(() => {
   status.textContent = open ? "Market open · live" : "Market closed";
   status.dataset.state = open ? "live" : "closed";
 });
+
+/** Announces automatic fills (limit orders, stops, targets) wherever you are in the app. */
+onOrderEvent((event) => {
+  const toast = document.createElement("p");
+  toast.className = `toast ${event.tone}`;
+  toast.textContent = event.message;
+  element("toasts").append(toast);
+  setTimeout(() => toast.remove(), 8000);
+});
+
+const ORDER_WATCH_MS = 4000;
+
+/** Keeps prices fresh for every stock with an open order or exit plan, on any page, so they fill on time. */
+repeat(() => {
+  const { account } = store;
+  const watched = new Set([
+    ...account.orders.map((order) => order.symbol),
+    ...Object.values(account.positions)
+      .filter((p) => p.stopLoss !== undefined || p.takeProfit !== undefined)
+      .map((p) => p.symbol),
+  ]);
+  if (watched.size === 0) return;
+  fetchQuotes([...watched].slice(0, 20))
+    .then(setQuotes)
+    .catch(() => {
+      // The next check tries again.
+    });
+}, ORDER_WATCH_MS);
 
 window.addEventListener("hashchange", route);
 route();

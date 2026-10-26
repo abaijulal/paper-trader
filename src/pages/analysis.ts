@@ -50,6 +50,10 @@ function forAi(trade: ClosedTrade) {
     returnPercent: Number((trade.returnFraction * 100).toFixed(1)),
     openedNewYorkTime: newYorkTime.format(trade.openedAt),
     held: formatDuration(trade.holdMinutes),
+    exit: trade.exit,
+    hadStopLoss: trade.hadStop,
+    ...(trade.setup ? { setup: trade.setup } : {}),
+    ...(trade.entryReason ? { whyTheyBought: trade.entryReason } : {}),
     ...(trade.note ? { note: trade.note } : {}),
   };
 }
@@ -159,6 +163,23 @@ export function createAnalysisPage(): Page {
     renderGroups("by-kind", stats.byKind);
     renderGroups("by-symbol", stats.bySymbol);
     renderGroups("by-time", stats.byTimeOfDay);
+    renderGroups("by-setup", stats.bySetup);
+    element("setup-tip").hidden = closed.some((trade) => trade.setup);
+
+    element("stat-stop-share").textContent =
+      stats.stopShare === null ? "—" : `${Math.round(stats.stopShare * 100)}%`;
+    element("stat-exits").textContent =
+      `${stats.exits.stop} / ${stats.exits.target} / ${stats.exits["by hand"]}`;
+    const loss = (value: number | null) =>
+      value === null ? "—" : formatSignedMoney(value);
+    element("stat-stop-losses").textContent =
+      `${loss(stats.averageLossWithStop)} / ${loss(stats.averageLossWithoutStop)}`;
+    const topSetup = stats.bySetup
+      .filter((group) => group.name !== "No setup tagged")
+      .sort((a, b) => b.trades - a.trades)[0];
+    element("stat-top-setup").textContent = topSetup
+      ? `${topSetup.name} (${topSetup.trades})`
+      : "—";
   }
 
   function renderAi(closedCount: number) {

@@ -123,3 +123,51 @@ describe("helpers", () => {
     expect(formatDuration(240)).toBe("4.0 hr");
   });
 });
+
+describe("setups and exit plans", () => {
+  const tagged: Trade[] = [
+    {
+      ...trade("sell", "NVDA", 5, 95, at(15), -25),
+      stopLoss: 95,
+      trigger: "stop",
+    },
+    {
+      ...trade("buy", "NVDA", 5, 100, at(14)),
+      setup: "Breakout",
+      stopLoss: 95,
+    },
+    { ...trade("sell", "AAPL", 5, 110, at(12), 50), trigger: "target" },
+    {
+      ...trade("buy", "AAPL", 5, 100, at(11)),
+      setup: "Breakout",
+      reason: "New high on volume",
+    },
+    trade("sell", "TSLA", 5, 80, at(11), -100),
+    { ...trade("buy", "TSLA", 5, 100, at(10)), setup: "RSI oversold bounce" },
+  ];
+  const closed = closedTrades(tagged);
+  const stats = tradeStats(closed);
+
+  it("carries each buy's setup and reason to the trade it closed", () => {
+    expect(closed.find((t) => t.symbol === "AAPL")).toMatchObject({
+      setup: "Breakout",
+      entryReason: "New high on volume",
+      exit: "target",
+      hadStop: false,
+    });
+  });
+
+  it("compares setups", () => {
+    expect(stats.bySetup.map((g) => [g.name, g.trades, g.pnl])).toEqual([
+      ["Breakout", 2, 25],
+      ["RSI oversold bounce", 1, -100],
+    ]);
+  });
+
+  it("counts how trades ended and whether stops were used", () => {
+    expect(stats.exits).toMatchObject({ stop: 1, target: 1, "by hand": 1 });
+    expect(stats.stopShare).toBeCloseTo(1 / 3);
+    expect(stats.averageLossWithStop).toBe(-25);
+    expect(stats.averageLossWithoutStop).toBe(-100);
+  });
+});

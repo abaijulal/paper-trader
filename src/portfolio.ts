@@ -8,11 +8,20 @@ const STORAGE_KEY = "paper-account-v1";
 
 export type Side = "buy" | "sell";
 
-export interface Position {
+/** Where to get out automatically: sell everything if price falls to the stop or rises to the target. */
+export interface ExitPlan {
+  stopLoss?: number;
+  takeProfit?: number;
+}
+
+export interface Position extends ExitPlan {
   symbol: string;
   quantity: number;
   averageCost: number;
 }
+
+/** What filled a trade automatically; manual trades have none. */
+export type Trigger = "limit" | "stop" | "target";
 
 export interface OptionContract {
   /** The standard contract name, e.g. AAPL261030C00350000. */
@@ -45,6 +54,22 @@ export interface Trade {
   contract?: OptionContract;
   /** Set when the app made the trade itself, such as an option expiring. */
   note?: string;
+  /** The kind of setup the trader saw, chosen when buying (e.g. "Breakout"). */
+  setup?: string;
+  /** The trader's own one-line reason for the trade. */
+  reason?: string;
+  trigger?: Trigger;
+  /** The exit plan in force: set by a buy, or held by the position when it was sold. */
+  stopLoss?: number;
+  takeProfit?: number;
+}
+
+/** A limit order waiting for the price to reach `limitPrice`. */
+export interface PendingOrder extends Order {
+  id: string;
+  limitPrice: number;
+  /** Milliseconds since 1970. */
+  createdAt: number;
 }
 
 export interface Account {
@@ -54,18 +79,29 @@ export interface Account {
   options: Record<string, OptionPosition>;
   /** Newest first. */
   trades: Trade[];
+  /** Limit orders not yet filled, oldest first. */
+  orders: PendingOrder[];
 }
 
-export interface Order {
+export interface Order extends ExitPlan {
   symbol: string;
   side: Side;
   quantity: number;
+  setup?: string;
+  reason?: string;
+  trigger?: Trigger;
 }
 
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
 
 export function newAccount(): Account {
-  return { cash: STARTING_CASH, positions: {}, options: {}, trades: [] };
+  return {
+    cash: STARTING_CASH,
+    positions: {},
+    options: {},
+    trades: [],
+    orders: [],
+  };
 }
 
 const roundCents = (amount: number) => Math.round(amount * 100) / 100;
@@ -136,6 +172,15 @@ function fill(
   };
 }
 
+/** Drops keys whose value is undefined or empty, so saved trades stay small. */
+function withoutEmpty<T extends object>(fields: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(
+      ([, value]) => value !== undefined && value !== "",
+    ),
+  ) as Partial<T>;
+}
+
 /** Fills a market order at `price`, returning the updated account. Throws with a reason it can't fill. */
 export function placeMarketOrder(
   account: Account,
@@ -153,9 +198,24 @@ export function placeMarketOrder(
     1,
     { one: "share", many: "shares", of: symbol },
   );
+  const held = account.positions[symbol];
   const positions = { ...account.positions };
+  // A buy may set a new exit plan; otherwise the position keeps the one it had.
+  const plan: ExitPlan =
+    side === "buy" &&
+    (order.stopLoss !== undefined || order.takeProfit !== undefined)
+      ? withoutEmpty({ stopLoss: order.stopLoss, takeProfit: order.takeProfit })
+      : withoutEmpty({
+          stopLoss: held?.stopLoss,
+          takeProfit: held?.takeProfit,
+        });
   if (result.holding) {
-    positions[symbol] = { symbol, ...result.holding };
+    positions[symbol] = {
+      symbol,
+      quantity: result.holding.quantity,
+      averageCost: result.holding.averageCost,
+      ...plan,
+    };
   } else {
     delete positions[symbol];
   }
@@ -166,6 +226,12 @@ export function placeMarketOrder(
     side,
     quantity,
     price,
+    ...plan,
+    ...withoutEmpty({
+      setup: side === "buy" ? order.setup : undefined,
+      reason: order.reason,
+      trigger: order.trigger,
+    }),
   };
   if (result.realizedPnl !== undefined) trade.realizedPnl = result.realizedPnl;
   return {
@@ -393,8 +459,12 @@ export function loadAccount(storage: KeyValueStorage): Account {
       typeof saved.positions === "object" &&
       Array.isArray(saved.trades)
     ) {
-      // Accounts saved before options existed have no options map.
-      return { ...saved, options: saved.options ?? {} };
+      // Accounts saved before options or limit orders existed lack those fields.
+      return {
+        ...saved,
+        options: saved.options ?? {},
+        orders: saved.orders ?? [],
+      };
     }
   } catch {
     // A damaged save falls through to a fresh account rather than breaking the app.

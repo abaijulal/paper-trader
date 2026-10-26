@@ -260,15 +260,80 @@
         <aside class="side-panel">
           <section class="card" aria-labelledby="order-heading">
             <h2 id="order-heading">Trade <span id="order-symbol"></span></h2>
-            <label class="field-label" for="order-quantity">Shares</label>
-            <input
-              id="order-quantity"
-              class="quantity-input"
-              type="number"
-              min="1"
-              step="1"
-              value="10"
-            />
+            <div class="segmented" role="group" aria-label="Order type">
+              <button type="button" id="type-market" aria-pressed="true">
+                Market
+              </button>
+              <button type="button" id="type-limit" aria-pressed="false">
+                Limit
+              </button>
+            </div>
+            <div class="ticket-row">
+              <label class="field-label">
+                Shares
+                <input
+                  id="order-quantity"
+                  class="quantity-input"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="10"
+                />
+              </label>
+              <label class="field-label" id="limit-field" hidden>
+                Limit price
+                <input
+                  id="limit-price"
+                  class="quantity-input"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                />
+              </label>
+            </div>
+            <details class="ticket-plan" id="ticket-plan">
+              <summary>Exit plan &amp; setup (for buys)</summary>
+              <div class="ticket-row">
+                <label class="field-label">
+                  Stop loss
+                  <input
+                    id="ticket-stop"
+                    class="quantity-input"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Optional"
+                  />
+                </label>
+                <label class="field-label">
+                  Take profit
+                  <input
+                    id="ticket-target"
+                    class="quantity-input"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Optional"
+                  />
+                </label>
+              </div>
+              <p class="muted plan-math" id="ticket-risk"></p>
+              <label class="field-label">
+                Setup
+                <select id="ticket-setup" class="quantity-input">
+                  <option value="">Pick the setup you see</option>
+                </select>
+              </label>
+              <label class="field-label">
+                Why? (one line)
+                <input
+                  id="ticket-reason"
+                  class="quantity-input"
+                  maxlength="140"
+                  placeholder="e.g. bounced off the 61.8% Fib with volume"
+                />
+              </label>
+            </details>
             <p class="order-estimate" id="order-estimate"></p>
             <div class="order-buttons">
               <button type="button" class="buy" id="buy-button">Buy</button>
@@ -276,6 +341,55 @@
             </div>
             <p class="order-holding" id="order-holding"></p>
             <p class="order-status" id="order-status" role="status"></p>
+          </section>
+
+          <section
+            class="card"
+            id="exit-plan-card"
+            aria-labelledby="exit-plan-heading"
+            hidden
+          >
+            <h2 id="exit-plan-heading">
+              Exit plan for <span id="exit-plan-symbol"></span>
+            </h2>
+            <div class="ticket-row">
+              <label class="field-label">
+                Stop loss
+                <input
+                  id="plan-stop"
+                  class="quantity-input"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="None"
+                />
+              </label>
+              <label class="field-label">
+                Take profit
+                <input
+                  id="plan-target"
+                  class="quantity-input"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="None"
+                />
+              </label>
+            </div>
+            <p class="muted plan-math" id="plan-risk"></p>
+            <div class="plan-buttons">
+              <button type="button" class="ghost-button" id="plan-save">
+                Save plan
+              </button>
+              <button type="button" class="ghost-button" id="plan-clear">
+                Remove
+              </button>
+            </div>
+            <p class="muted plan-tip">
+              Or drag the red stop or green target line on the chart. When the
+              price reaches either one, every share is sold automatically.
+            </p>
+            <p class="order-status" id="plan-status" role="status"></p>
           </section>
 
           <section class="card" aria-labelledby="account-heading">
@@ -297,13 +411,26 @@
           </section>
         </aside>
 
-        <section class="bottom-panel" aria-labelledby="positions-heading">
-          <div class="tabs">
-            <h2 class="tab-title" id="positions-heading">
+        <section class="bottom-panel" aria-label="Positions and orders">
+          <div class="tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              id="tab-positions"
+              aria-selected="true"
+            >
               Positions <span class="count" id="positions-count"></span>
-            </h2>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-orders"
+              aria-selected="false"
+            >
+              Open orders <span class="count" id="orders-count"></span>
+            </button>
           </div>
-          <div class="tab-body">
+          <div class="tab-body" id="positions-body" role="tabpanel">
             <table>
               <thead>
                 <tr>
@@ -312,6 +439,8 @@
                   <th>Avg cost</th>
                   <th>Price</th>
                   <th>Market value</th>
+                  <th>Stop</th>
+                  <th>Target</th>
                   <th>Open P&amp;L</th>
                 </tr>
               </thead>
@@ -319,6 +448,26 @@
             </table>
             <p class="empty" id="positions-empty">
               No positions yet. Buy a stock and it shows up here.
+            </p>
+          </div>
+          <div class="tab-body" id="orders-body" role="tabpanel" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Side</th>
+                  <th>Shares</th>
+                  <th>Limit</th>
+                  <th>Price now</th>
+                  <th>Placed</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="orders-rows"></tbody>
+            </table>
+            <p class="empty" id="orders-empty">
+              No open orders. Choose Limit on the ticket to buy or sell at a
+              price you pick.
             </p>
           </div>
         </section>
@@ -496,6 +645,7 @@
                 <th>Price</th>
                 <th>Total</th>
                 <th>Realized P&amp;L</th>
+                <th>Setup / why</th>
               </tr>
             </thead>
             <tbody id="log-rows"></tbody>
@@ -569,6 +719,26 @@
               <dt>Same-day trades</dt>
               <dd id="stat-day-trades"></dd>
             </div>
+            <div>
+              <dt
+                title="Share of closed stock trades that had a stop loss when they closed"
+              >
+                Trades with a stop
+              </dt>
+              <dd id="stat-stop-share"></dd>
+            </div>
+            <div>
+              <dt>Exits: stop / target / by hand</dt>
+              <dd id="stat-exits"></dd>
+            </div>
+            <div>
+              <dt>Avg loss: with stop / without</dt>
+              <dd id="stat-stop-losses"></dd>
+            </div>
+            <div>
+              <dt>Most used setup</dt>
+              <dd id="stat-top-setup"></dd>
+            </div>
           </dl>
           <p class="muted best-worst" id="stat-best-worst"></p>
 
@@ -584,6 +754,16 @@
               <table>
                 <tbody id="by-symbol"></tbody>
               </table>
+            </section>
+            <section class="card" aria-labelledby="by-setup-heading">
+              <h2 id="by-setup-heading">By setup</h2>
+              <table>
+                <tbody id="by-setup"></tbody>
+              </table>
+              <p class="muted setup-tip" id="setup-tip">
+                Pick a setup on the Trade ticket when you buy, and this shows
+                which ones work for you.
+              </p>
             </section>
             <section class="card" aria-labelledby="by-time-heading">
               <h2 id="by-time-heading">By time you entered (New York)</h2>
@@ -734,6 +914,7 @@
         </section>
       </main>
     </div>
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -17,7 +17,17 @@ export interface ClosedTrade {
   holdMinutes: number;
   /** Set when the app closed it, such as an option expiring. */
   note?: string;
+  /** The setup tagged on the buy it closed (the oldest, if several). */
+  setup?: string;
+  /** The trader's reason on that buy. */
+  entryReason?: string;
+  /** How it was closed. */
+  exit: ExitKind;
+  /** Whether a stop loss was set when it closed. */
+  hadStop: boolean;
 }
+
+export type ExitKind = "stop" | "target" | "limit" | "expired" | "by hand";
 
 export interface TradeGroup {
   name: string;
@@ -45,12 +55,27 @@ export interface TradeStats {
   byKind: TradeGroup[];
   bySymbol: TradeGroup[];
   byTimeOfDay: TradeGroup[];
+  bySetup: TradeGroup[];
+  /** How many closed trades ended each way. */
+  exits: Record<ExitKind, number>;
+  /** Share of closed stock trades that had a stop loss set. */
+  stopShare: number | null;
+  averageLossWithStop: number | null;
+  averageLossWithoutStop: number | null;
 }
 
 interface Lot {
   quantity: number;
   price: number;
   time: number;
+  setup?: string;
+  reason?: string;
+}
+
+function exitKind(trade: Trade): ExitKind {
+  if (trade.trigger) return trade.trigger;
+  if (trade.note?.startsWith("Expired")) return "expired";
+  return "by hand";
 }
 
 /** Pairs every sell with the buys it closed, first in first out. */
@@ -67,16 +92,22 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
         quantity: trade.quantity,
         price: trade.price,
         time: trade.time,
+        setup: trade.setup,
+        reason: trade.reason,
       });
       continue;
     }
     let remaining = trade.quantity;
     let cost = 0;
     let openedAt = trade.time;
+    let firstLot: Lot | undefined;
     while (remaining > 0 && open.length > 0) {
       const lot = open[0];
       const used = Math.min(lot.quantity, remaining);
-      if (cost === 0) openedAt = lot.time;
+      if (!firstLot) {
+        firstLot = lot;
+        openedAt = lot.time;
+      }
       cost += used * lot.price;
       lot.quantity -= used;
       remaining -= used;
@@ -101,6 +132,10 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
       closedAt: trade.time,
       holdMinutes: (trade.time - openedAt) / 60_000,
       ...(trade.note ? { note: trade.note } : {}),
+      ...(firstLot?.setup ? { setup: firstLot.setup } : {}),
+      ...(firstLot?.reason ? { entryReason: firstLot.reason } : {}),
+      exit: exitKind(trade),
+      hadStop: trade.stopLoss !== undefined,
     });
   }
   return closed;
@@ -171,6 +206,7 @@ export function tradeStats(closed: ClosedTrade[]): TradeStats {
       newYorkParts(trade.openedAt).day === newYorkParts(trade.closedAt).day,
   );
   const kindNames = { stock: "Stocks", call: "Calls", put: "Puts" };
+  const stocks = closed.filter((trade) => trade.kind === "stock");
   return {
     closed: closed.length,
     wins: winners.length,
@@ -188,6 +224,20 @@ export function tradeStats(closed: ClosedTrade[]): TradeStats {
     byKind: group(closed, (trade) => kindNames[trade.kind]),
     bySymbol: group(closed, (trade) => trade.symbol),
     byTimeOfDay: group(closed, (trade) => sessionOf(trade.openedAt)),
+    bySetup: group(closed, (trade) => trade.setup ?? "No setup tagged"),
+    exits: closed.reduce(
+      (counts, trade) => ({ ...counts, [trade.exit]: counts[trade.exit] + 1 }),
+      { stop: 0, target: 0, limit: 0, expired: 0, "by hand": 0 },
+    ),
+    stopShare: stocks.length
+      ? stocks.filter((trade) => trade.hadStop).length / stocks.length
+      : null,
+    averageLossWithStop: average(
+      losers.filter((trade) => trade.hadStop).map((trade) => trade.pnl),
+    ),
+    averageLossWithoutStop: average(
+      losers.filter((trade) => !trade.hadStop).map((trade) => trade.pnl),
+    ),
   };
 }
 
