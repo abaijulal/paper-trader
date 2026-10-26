@@ -1,5 +1,5 @@
 {
-  "name": "voice-journal",
+  "name": "paper-trader",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -16,5 +16,8 @@
     "typescript": "~5.4.5",
     "vite": "^4.5.14",
     "vitest": "^0.34.6"
+  },
+  "dependencies": {
+    "lightweight-charts": "^4.2.3"
   }
 }

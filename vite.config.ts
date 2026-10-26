@@ -1,63 +1,24 @@
-import type { IncomingMessage } from "node:http";
-import { defineConfig, loadEnv, type Plugin } from "vite";
-import { handleAskRequest } from "./server/ask";
-import { handleReflectRequest } from "./server/reflect";
-import { MAX_BODY_BYTES, type RouteHandler } from "./server/webHandler";
+import { defineConfig, type Plugin } from "vite";
+import { handleChartRequest } from "./server/marketData";
 
-/** The same routes Vercel serves from api/, run inside the dev server. */
-const API_ROUTES: Record<string, RouteHandler> = {
-  "/api/reflect": handleReflectRequest,
-  "/api/ask": handleAskRequest,
-};
-
-function readBody(incoming: IncomingMessage): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    let size = 0;
-    incoming.on("data", (chunk: Buffer) => {
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        reject(new Error("Request body too large"));
-        incoming.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-    incoming.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    incoming.on("error", reject);
-  });
-}
-
-/** Serves the /api routes from the dev server, so the AI key stays on this computer. */
-function journalApi(apiKey: string | undefined): Plugin {
+/** Serves /api/chart from the dev server, the same route Vercel serves from api/. */
+function marketApi(): Plugin {
   return {
-    name: "journal-api",
+    name: "market-api",
     configureServer(server) {
-      for (const [path, handle] of Object.entries(API_ROUTES)) {
-        server.middlewares.use(path, (incoming, outgoing) => {
-          const send = (status: number, body: object) => {
-            outgoing.statusCode = status;
-            outgoing.setHeader("Content-Type", "application/json");
-            outgoing.end(JSON.stringify(body));
-          };
-          if (incoming.method !== "POST") {
-            send(405, { error: "Use POST." });
-            return;
-          }
-          readBody(incoming)
-            .then((rawBody) => handle(rawBody, apiKey))
-            .then((result) => send(result.status, result.body))
-            .catch(() => send(413, { error: "That's too much text to send." }));
+      server.middlewares.use("/api/chart", (incoming, outgoing) => {
+        const params = new URL(incoming.url ?? "/", "http://localhost")
+          .searchParams;
+        handleChartRequest(params).then((result) => {
+          outgoing.statusCode = result.status;
+          outgoing.setHeader("Content-Type", "application/json");
+          outgoing.end(JSON.stringify(result.body));
         });
-      }
+      });
     },
   };
 }
 
-export default defineConfig(({ mode }) => {
-  // The "" prefix loads GEMINI_API_KEY for the server only; it is never sent to the browser.
-  const env = loadEnv(mode, process.cwd(), "");
-  return {
-    plugins: [journalApi(env.GEMINI_API_KEY)],
-  };
+export default defineConfig({
+  plugins: [marketApi()],
 });

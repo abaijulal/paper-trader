@@ -28,11 +28,9 @@ If the **Project** section below is still empty, this is the first session. Befo
 
 ## Project
 
-<!-- Fill this in during the first session, and keep it current. -->
-
-- **Vision:** A voice journal. At the end of the day Advait talks for a minute about how it went; AI gives a quick summary, rates the day, and responds. Over weeks, it finds patterns across entries (sleep, gym, food, mood, productivity) that they would not notice on their own.
-- **Platform:** Web app (Vite + TypeScript), used on their iPhone via Safari "Add to Home Screen"; classmates open it from a link. A small server function will hold the AI key. Native iOS was set aside because Xcode is not installed and macOS 14.3 is too old for current Xcode.
-- **Current milestone:** Record a voice entry about the day and get back a short AI summary, a rating, and a response. First step: the recording screen (record, see the transcript, save it to a list that survives reopening the app).
+- **Vision:** Paper Trader (placeholder name): an interactive stock analysis and trading simulator with a TradingView-like UI. Live market prices, candlestick charts, and paper money to practice day trading, options, and strategies; pages for analysis of Advait's own trades, suggestions, and market sentiment. (Switched from a voice journal on 2026-10-26; that version is the git tag `voice-journal-final`.)
+- **Platform:** Web app (Vite + TypeScript, TradingView's lightweight-charts), laptop first. Market data from Yahoo Finance through a small server route (`/api/chart`); host on Vercel so classmates can open a link.
+- **Current milestone:** Split the app into pages (Home, Trade with chart zoom, Log), then add Options, Analysis, Suggestions, and Market sentiment one at a time.
 
 ## Keeping PLAN.md
 

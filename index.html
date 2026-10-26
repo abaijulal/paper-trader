@@ -2,469 +2,153 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#0f0f17" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#131722" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="apple-mobile-web-app-title" content="Journal" />
-    <title>Voice Journal</title>
+    <title>Paper Trader</title>
   </head>
   <body>
-    <div class="welcome" id="welcome" hidden>
-      <section
-        class="welcome-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="welcome-heading"
-      >
-        <p class="today-date">Welcome</p>
-        <h1 id="welcome-heading">Your day, <em>out loud.</em></h1>
-        <ul class="welcome-steps">
-          <li>
-            <span aria-hidden="true">🎙️</span>Each night, talk for a minute
-            about how your day went.
-          </li>
-          <li>
-            <span aria-hidden="true">✨</span>Get back a rating, a short
-            summary, and a reply.
-          </li>
-          <li>
-            <span aria-hidden="true">📈</span>After a week or so, see what your
-            good days have in common.
-          </li>
-        </ul>
-        <p class="muted welcome-privacy">
-          Entries are saved only on this device. To reply, what you write is
-          sent to Google's Gemini AI.
-        </p>
-        <button type="button" class="save-button" id="welcome-start">
-          Start my first entry
-        </button>
-      </section>
-    </div>
+    <header class="top-bar">
+      <span class="brand">Paper Trader</span>
+      <form class="symbol-search" id="symbol-form" autocomplete="off">
+        <label class="visually-hidden" for="symbol-input">Ticker symbol</label>
+        <input
+          id="symbol-input"
+          placeholder="Search a ticker, like AAPL"
+          maxlength="12"
+          spellcheck="false"
+        />
+        <button type="submit">Go</button>
+      </form>
+      <div class="quote" aria-live="polite">
+        <span class="quote-symbol" id="quote-symbol"></span>
+        <span class="quote-name" id="quote-name"></span>
+        <span class="quote-price" id="quote-price"></span>
+        <span class="quote-change" id="quote-change"></span>
+      </div>
+      <span class="market-status" id="market-status"></span>
+    </header>
+    <p class="search-error" id="search-error" role="alert" hidden></p>
 
-    <main class="app">
-      <!-- ============ Today ============ -->
-      <section class="view" id="view-today" aria-labelledby="today-heading">
-        <header class="today">
-          <p class="today-date" id="today-date"></p>
-          <h1 id="today-heading">How was <em>your day?</em></h1>
-          <p class="streak" id="streak" hidden>
-            <span class="flame" aria-hidden="true">🔥</span>
-            <span id="streak-text"></span>
-          </p>
-        </header>
-
-        <div class="nudge" id="nudge" role="status" hidden>
-          <p id="nudge-text"></p>
+    <main class="workspace">
+      <section class="chart-panel" aria-label="Price chart">
+        <div class="timeframes" role="group" aria-label="Candle size">
+          <button type="button" data-timeframe="1m">1m</button>
+          <button type="button" data-timeframe="5m">5m</button>
+          <button type="button" data-timeframe="15m">15m</button>
+          <button type="button" data-timeframe="1h">1h</button>
+          <button type="button" data-timeframe="1D">1D</button>
         </div>
-
-        <section class="recorder" aria-label="New entry">
-          <button
-            type="button"
-            class="record-button"
-            id="record-button"
-            aria-pressed="false"
-          >
-            <span class="record-icon" aria-hidden="true"></span>
-            <span class="record-label" id="record-label">Tap to record</span>
-          </button>
-          <p class="hint" id="recorder-hint">
-            Talk for a minute: what you did, how you slept, gym, food, how you
-            feel.
-          </p>
-          <p class="error" id="recorder-error" role="alert" hidden></p>
-
-          <label class="field-label" for="transcript">Today's entry</label>
-          <textarea
-            id="transcript"
-            rows="5"
-            placeholder="Your words show up here as you talk. You can also type or fix anything."
-          ></textarea>
-          <p class="interim" id="interim" aria-live="polite"></p>
-
-          <p class="field-label" id="tag-picker-label">Quick tags</p>
-          <div
-            class="tag-picker"
-            id="tag-picker"
-            role="group"
-            aria-labelledby="tag-picker-label"
-          ></div>
-          <div class="tag-manager" id="tag-manager" hidden>
-            <p class="field-label">New tag</p>
-            <div class="tag-form">
-              <label class="visually-hidden" for="new-tag-emoji">Emoji</label>
-              <input
-                id="new-tag-emoji"
-                class="emoji-input"
-                maxlength="4"
-                placeholder="🏷️"
-              />
-              <label class="visually-hidden" for="new-tag-label"
-                >Tag name</label
-              >
-              <input
-                id="new-tag-label"
-                class="tag-name-input"
-                maxlength="20"
-                placeholder="Tag name"
-              />
-              <button type="button" class="ghost-button" id="new-tag-add">
-                Add
-              </button>
-            </div>
-            <p class="error" id="new-tag-error" hidden></p>
-            <p class="muted tag-manager-heading" id="tag-ideas-heading">
-              Ideas
-            </p>
-            <div class="tag-picker" id="tag-ideas"></div>
-            <p class="muted tag-manager-heading" id="custom-tags-heading">
-              Your tags
-            </p>
-            <ul class="custom-tag-list" id="custom-tag-list"></ul>
-          </div>
-
-          <button type="button" class="save-button" id="save-button" disabled>
-            Save entry
-          </button>
-          <p class="status" id="save-status" role="status"></p>
-        </section>
-
-        <section
-          class="reflection"
-          id="reflection"
-          aria-label="AI response"
-          aria-live="polite"
-          hidden
-        >
-          <p class="reflection-loading" id="reflection-loading">
-            Thinking about your day…
-          </p>
-          <div class="reflection-failed" id="reflection-failed" hidden>
-            <p class="error" id="reflection-error"></p>
-            <button type="button" class="ghost-button" id="reflection-retry">
-              Try again
-            </button>
-          </div>
-          <article class="reflection-card" id="reflection-card" hidden>
-            <div class="reflection-header">
-              <p class="rating" id="reflection-rating-box">
-                <span id="reflection-rating"></span
-                ><span class="rating-scale">/10</span>
-              </p>
-              <div class="reflection-meta">
-                <p class="sample-badge" id="reflection-sample" hidden>
-                  Sample · AI not connected
-                </p>
-                <time id="reflection-date"></time>
-              </div>
-            </div>
-            <h3>Summary</h3>
-            <p id="reflection-summary"></p>
-            <h3>From your journal</h3>
-            <blockquote
-              class="reflection-reply"
-              id="reflection-reply"
-            ></blockquote>
-          </article>
-        </section>
-
-        <section class="reminder card" aria-labelledby="reminder-heading">
-          <h2 class="small-heading" id="reminder-heading">Daily reminder</h2>
-          <p class="muted">
-            Adds a repeating event to your phone's calendar, so it reminds you
-            every night.
-          </p>
-          <div class="reminder-row">
-            <label class="visually-hidden" for="reminder-time"
-              >Reminder time</label
-            >
-            <input type="time" id="reminder-time" value="21:00" />
-            <button type="button" class="ghost-button" id="reminder-button">
-              Add to calendar
-            </button>
-          </div>
-        </section>
-
-        <section class="backup card" aria-labelledby="backup-heading">
-          <h2 class="small-heading" id="backup-heading">Backup</h2>
-          <p class="muted">
-            Entries are saved only in this browser, not in the cloud. Export a
-            backup file now and then (save it to iCloud Drive), and import it to
-            bring them back.
-          </p>
-          <div class="reminder-row">
-            <button type="button" class="ghost-button" id="export-button">
-              Export
-            </button>
-            <button type="button" class="ghost-button" id="import-button">
-              Import
-            </button>
-            <input
-              type="file"
-              id="import-file"
-              accept=".json,application/json"
-              hidden
-            />
-          </div>
-          <p class="status" id="backup-status" role="status"></p>
-        </section>
-
-        <section class="history" aria-labelledby="history-heading">
-          <div class="section-header">
-            <h2 id="history-heading">Recent entries</h2>
-            <a class="text-link" href="#week">See your week →</a>
-          </div>
-          <p class="empty" id="empty-history">
-            No entries yet. Record your first one above.
-          </p>
-          <ul class="entry-list" id="entry-list"></ul>
-        </section>
+        <div class="chart" id="chart"></div>
+        <p class="chart-message" id="chart-message">Loading…</p>
       </section>
 
-      <!-- ============ Week ============ -->
-      <section
-        class="view"
-        id="view-week"
-        aria-labelledby="week-heading"
-        hidden
-      >
-        <header class="view-header">
-          <button
-            type="button"
-            class="icon-button"
-            id="week-previous"
-            aria-label="Previous week"
-          >
-            ‹
-          </button>
-          <div class="view-title">
-            <p class="today-date" id="week-range"></p>
-            <h1 id="week-heading">This week</h1>
+      <aside class="side-panel">
+        <section class="card" aria-labelledby="order-heading">
+          <h2 id="order-heading">Trade <span id="order-symbol"></span></h2>
+          <label class="field-label" for="order-quantity">Shares</label>
+          <input
+            id="order-quantity"
+            type="number"
+            min="1"
+            step="1"
+            value="10"
+          />
+          <p class="order-estimate" id="order-estimate"></p>
+          <div class="order-buttons">
+            <button type="button" class="buy" id="buy-button">Buy</button>
+            <button type="button" class="sell" id="sell-button">Sell</button>
           </div>
-          <button
-            type="button"
-            class="icon-button"
-            id="week-next"
-            aria-label="Next week"
-          >
-            ›
-          </button>
-        </header>
+          <p class="order-holding" id="order-holding"></p>
+          <p class="order-status" id="order-status" role="status"></p>
+        </section>
 
-        <article class="recap card" aria-labelledby="recap-heading">
-          <div class="recap-top">
+        <section class="card" aria-labelledby="account-heading">
+          <h2 id="account-heading">Paper account</h2>
+          <dl class="account-stats">
             <div>
-              <h2 class="small-heading" id="recap-heading">Week recap</h2>
-              <p class="recap-average">
-                <span id="recap-average">–</span
-                ><span class="rating-scale">/10 avg</span>
-              </p>
-            </div>
-            <button type="button" class="ghost-button" id="recap-share">
-              Share
-            </button>
-          </div>
-          <div class="week-chart" id="week-chart" role="img"></div>
-          <dl class="recap-stats">
-            <div>
-              <dt>Days journaled</dt>
-              <dd id="recap-days"></dd>
+              <dt>Account value</dt>
+              <dd id="account-equity"></dd>
             </div>
             <div>
-              <dt>Best day</dt>
-              <dd id="recap-best"></dd>
+              <dt>Cash</dt>
+              <dd id="account-cash"></dd>
             </div>
             <div>
-              <dt>Most common</dt>
-              <dd id="recap-tag"></dd>
+              <dt>Open P&amp;L</dt>
+              <dd id="account-open-pnl"></dd>
+            </div>
+            <div>
+              <dt>Realized P&amp;L</dt>
+              <dd id="account-realized-pnl"></dd>
+            </div>
+            <div>
+              <dt>Total return</dt>
+              <dd id="account-return"></dd>
             </div>
           </dl>
-          <p class="recap-insight" id="recap-insight"></p>
-          <p class="status" id="recap-status" role="status"></p>
-        </article>
+          <button type="button" class="link-button" id="reset-button">
+            Reset to $100,000
+          </button>
+        </section>
+      </aside>
 
-        <article class="patterns card" aria-labelledby="patterns-heading">
-          <h2 class="small-heading" id="patterns-heading">Patterns</h2>
-
-          <p class="muted patterns-intro">
-            From your last 60 days: what goes with your better days.
-          </p>
-
-          <ul class="pattern-list" id="pattern-list"></ul>
-
-          <p class="muted" id="patterns-empty" hidden></p>
-        </article>
-
-        <ul class="day-list" id="day-list" aria-label="Days this week"></ul>
-      </section>
-
-      <!-- ============ Calendar ============ -->
-      <section
-        class="view"
-        id="view-calendar"
-        aria-labelledby="calendar-heading"
-        hidden
-      >
-        <header class="view-header">
+      <section class="bottom-panel" aria-label="Positions and trades">
+        <div class="tabs" role="tablist">
           <button
             type="button"
-            class="icon-button"
-            id="month-previous"
-            aria-label="Previous month"
+            role="tab"
+            id="tab-positions"
+            aria-selected="true"
           >
-            ‹
+            Positions <span class="count" id="positions-count"></span>
           </button>
-          <div class="view-title">
-            <p class="today-date">Mood calendar</p>
-            <h1 id="calendar-heading"></h1>
-          </div>
           <button
             type="button"
-            class="icon-button"
-            id="month-next"
-            aria-label="Next month"
+            role="tab"
+            id="tab-trades"
+            aria-selected="false"
           >
-            ›
+            Trade log <span class="count" id="trades-count"></span>
           </button>
-        </header>
-
-        <div class="calendar card" id="calendar-card">
-          <div class="weekday-row" aria-hidden="true">
-            <span>M</span><span>T</span><span>W</span><span>T</span
-            ><span>F</span><span>S</span><span>S</span>
-          </div>
-          <div class="calendar-grid" id="calendar-grid"></div>
-          <p class="month-summary" id="month-summary"></p>
-          <div class="legend" aria-hidden="true">
-            <span><i class="swatch rating-low"></i>1–3</span>
-            <span><i class="swatch rating-mid"></i>4–6</span>
-            <span><i class="swatch rating-high"></i>7–10</span>
-            <span><i class="swatch unrated"></i>No rating</span>
-          </div>
         </div>
-
-        <section
-          class="day-detail"
-          id="day-detail"
-          aria-live="polite"
-        ></section>
-      </section>
-
-      <!-- ============ Ask ============ -->
-      <section class="view" id="view-ask" aria-labelledby="ask-heading" hidden>
-        <header class="today">
-          <p class="today-date">Ask your journal</p>
-          <h1 id="ask-heading">What do you <em>want to know?</em></h1>
-        </header>
-
-        <form class="ask-form card" id="ask-form">
-          <label class="field-label" for="ask-question">Your question</label>
-          <textarea
-            id="ask-question"
-            rows="3"
-            maxlength="500"
-            placeholder="Am I happier on gym days?"
-          ></textarea>
-          <div class="suggestions" id="ask-suggestions">
-            <button type="button" class="suggestion">
-              When was my best day?
-            </button>
-            <button type="button" class="suggestion">
-              Am I happier on gym days?
-            </button>
-            <button type="button" class="suggestion">
-              What's been stressing me out?
-            </button>
-            <button type="button" class="suggestion">
-              How has my sleep been?
-            </button>
-          </div>
-          <button type="submit" class="save-button" id="ask-button" disabled>
-            Ask
-          </button>
-          <p class="muted ask-note" id="ask-note"></p>
-        </form>
-
-        <section class="answer card" id="answer" aria-live="polite" hidden>
-          <p class="reflection-loading" id="answer-loading">
-            Reading your journal…
+        <div class="tab-body" id="positions-body" role="tabpanel">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Shares</th>
+                <th>Avg cost</th>
+                <th>Price</th>
+                <th>Market value</th>
+                <th>Open P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="positions-rows"></tbody>
+          </table>
+          <p class="empty" id="positions-empty">
+            No positions yet. Buy a stock and it shows up here.
           </p>
-          <p class="error" id="answer-error" hidden></p>
-          <div id="answer-body" hidden>
-            <div class="answer-header">
-              <h2 class="small-heading">Answer</h2>
-              <p class="sample-badge" id="answer-sample" hidden>
-                Sample · AI not connected
-              </p>
-            </div>
-            <p class="answer-text" id="answer-text"></p>
-          </div>
-        </section>
-
-        <section
-          class="ask-history"
-          id="ask-history"
-          aria-labelledby="ask-history-heading"
-          hidden
-        >
-          <div class="section-header">
-            <h2 id="ask-history-heading">Past questions</h2>
-            <button type="button" class="link-button" id="ask-history-clear">
-              Clear
-            </button>
-          </div>
-          <ul class="day-list" id="ask-history-list"></ul>
-        </section>
+        </div>
+        <div class="tab-body" id="trades-body" role="tabpanel" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Side</th>
+                <th>Symbol</th>
+                <th>Shares</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th>Realized P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="trades-rows"></tbody>
+          </table>
+          <p class="empty" id="trades-empty">No trades yet.</p>
+        </div>
       </section>
     </main>
-
-    <nav class="tab-bar" aria-label="Screens">
-      <a class="tab" href="#today" data-view="today">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="9" y="3" width="6" height="11" rx="3" />
-          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-        </svg>
-        <span>Today</span>
-      </a>
-      <a class="tab" href="#week" data-view="week">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h10" />
-        </svg>
-        <span>Week</span>
-      </a>
-      <a class="tab" href="#calendar" data-view="calendar">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3.5" y="5" width="17" height="15" rx="3" />
-          <path d="M3.5 10h17M8 3v4M16 3v4" />
-        </svg>
-        <span>Calendar</span>
-      </a>
-      <a class="tab" href="#ask" data-view="ask">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"
-          />
-          <path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z" />
-        </svg>
-        <span>Ask</span>
-      </a>
-    </nav>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
