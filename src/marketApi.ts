@@ -71,3 +71,14 @@ export async function scoreNews(
 ): Promise<NewsScores> {
   return postJson("/api/score-news", { headlines });
 }
+
+/** Candles for replaying a past `date` (YYYY-MM-DD), plus a few days before it for context. */
+export function fetchReplayChart(
+  symbol: string,
+  timeframe: Timeframe,
+  date: string,
+): Promise<ChartData> {
+  return getJson(
+    `/api/chart?${new URLSearchParams({ symbol, timeframe, date })}`,
+  );
+}

@@ -1845,3 +1845,99 @@ td.trade-why {
   line-height: 1.4;
   min-height: 2.8em;
 }
+
+/* ---------- Bar replay ---------- */
+
+.replaying .live-only,
+.replaying .bottom-panel {
+  display: none !important;
+}
+
+.workspace.replaying {
+  grid-template-rows: 1fr;
+  grid-template-areas: "chart side";
+}
+
+.replay-setup {
+  left: auto;
+  right: 200px;
+  width: 280px;
+}
+
+.replay-setup label {
+  display: grid;
+  gap: 4px;
+}
+
+.replay-intro {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.replay-panel {
+  border: 1px solid var(--warn);
+}
+
+.replay-badge {
+  font-size: 12px;
+  color: var(--warn);
+}
+
+.replay-clock {
+  margin: 0 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-progress {
+  height: 4px;
+  margin-bottom: 10px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.replay-progress span {
+  display: block;
+  height: 100%;
+  background: var(--warn);
+}
+
+.replay-controls {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+}
+
+.replay-controls .quantity-input {
+  width: auto;
+  font-size: 14px;
+}
+
+.replay-keys {
+  margin: 6px 0 10px;
+  font-size: 12px;
+}
+
+.replay-summary {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 4px;
+  background: var(--background);
+}
+
+.replay-summary[hidden] {
+  display: none;
+}
+
+.replay-trades {
+  display: grid;
+  gap: 2px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,6 +1,6 @@
 # Paper Trader
 
-A stock and options trading simulator with a TradingView-style chart. Search a ticker, watch live candlesticks with indicators (moving averages, Bollinger Bands, VWAP, RSI, MACD), draw Fibonacci retracements, and trade stocks long or short (market or limit orders, with stop losses and take profits that fill automatically, tagged by setup) and real option contracts (with a payoff diagram) using $100,000 of paper money. A live Home page and trade log track it all; Analysis shows what's working in your trades (with an optional AI coach), Ideas scans a watchlist for chart signals, and Sentiment gauges the market's fear and greed. Everything is saved in your browser.
+A stock and options trading simulator with a TradingView-style chart. Search a ticker, watch live candlesticks with indicators (moving averages, Bollinger Bands, VWAP, RSI, MACD), draw Fibonacci retracements, and trade stocks long or short (market or limit orders, with stop losses and take profits that fill automatically, tagged by setup) and real option contracts (with a payoff diagram) using $100,000 of paper money. Bar replay lets you practice on a past day, candle by candle, when the market is closed. A live Home page and trade log track it all; Analysis shows what's working in your trades (with an optional AI coach), Ideas scans a watchlist for chart signals, and Sentiment gauges the market's fear and greed. Everything is saved in your browser.
 
 See `PLAN.md` for the plan and history.
 

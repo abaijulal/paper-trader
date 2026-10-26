@@ -1,5 +1,5 @@
 import "./style.css";
-import { element, type Page, repeat } from "./dom";
+import { element, type Page, repeat, showToast } from "./dom";
 import { createAnalysisPage } from "./pages/analysis";
 import { createHomePage } from "./pages/home";
 import { createIdeasPage } from "./pages/ideas";
@@ -100,13 +100,7 @@ onStoreChange(() => {
 });
 
 /** Announces automatic fills (limit orders, stops, targets) wherever you are in the app. */
-onOrderEvent((event) => {
-  const toast = document.createElement("p");
-  toast.className = `toast ${event.tone}`;
-  toast.textContent = event.message;
-  element("toasts").append(toast);
-  setTimeout(() => toast.remove(), 8000);
-});
+onOrderEvent((event) => showToast(event.message, event.tone));
 
 const ORDER_WATCH_MS = 4000;
 

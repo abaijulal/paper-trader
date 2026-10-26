@@ -97,7 +97,12 @@ interface YahooChart {
   };
 }
 
-export function parseChart(json: unknown, nowSeconds: number): ChartData {
+/** `live` stretches the newest candle to the current price; past-day (replay) charts leave candles as traded. */
+export function parseChart(
+  json: unknown,
+  nowSeconds: number,
+  live = true,
+): ChartData {
   const result = (json as YahooChart).chart?.result?.[0];
   if (!result) {
     throw new ChartError(404, "No stock found with that symbol.");
@@ -127,7 +132,7 @@ export function parseChart(json: unknown, nowSeconds: number): ChartData {
   // The newest candle can lag the live price by a few seconds, so stretch it to match.
   const price = meta.regularMarketPrice;
   const latest = candles[candles.length - 1];
-  if (latest) {
+  if (latest && live) {
     latest.close = price;
     latest.high = Math.max(latest.high, price);
     latest.low = Math.min(latest.low, price);
@@ -150,15 +155,61 @@ export function parseChart(json: unknown, nowSeconds: number): ChartData {
 
 export type JsonFetcher = (url: string) => Promise<unknown>;
 
+/** Yahoo's chart URL for a recent `range` ("1d", "1y"…) or, for replay, a span of past days. */
 export function chartUrl(
   symbol: string,
   interval: string,
-  range: string,
+  range: string | { period1: number; period2: number },
 ): string {
+  const span =
+    typeof range === "string"
+      ? `range=${range}`
+      : `period1=${range.period1}&period2=${range.period2}`;
   return (
     `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
-    `?interval=${interval}&range=${range}`
+    `?interval=${interval}&${span}`
   );
+}
+
+/** How far back Yahoo keeps each candle size, in days (it says 30 and 60; one less leaves a margin). */
+export const REPLAY_DAYS: Partial<Record<Timeframe, number>> = {
+  "1m": 29,
+  "5m": 59,
+  "15m": 59,
+};
+
+/**
+ * For replay: the span to fetch for a past `date` (YYYY-MM-DD), starting a few days earlier
+ * so the chart has the previous session for context. Null when no date was asked for.
+ */
+export function readReplaySpan(
+  params: URLSearchParams,
+  timeframe: Timeframe,
+  nowSeconds: number,
+): { period1: number; period2: number } | null {
+  const date = params.get("date");
+  if (date === null) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) throw new ChartError(400, "Pick a date like 2026-10-23.");
+  const limit = REPLAY_DAYS[timeframe];
+  if (limit === undefined) {
+    throw new ChartError(400, "Replay works with 1m, 5m, or 15m candles.");
+  }
+  const dayStart =
+    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / 1000;
+  if (Number.isNaN(dayStart) || dayStart > nowSeconds) {
+    throw new ChartError(400, "Pick a day in the past.");
+  }
+  if (nowSeconds - dayStart > limit * 86400) {
+    throw new ChartError(
+      400,
+      `${timeframe} candles only go back ${limit + 1} days. Pick a more recent day or bigger candles.`,
+    );
+  }
+  return {
+    period1: dayStart - 4 * 86400,
+    period2: dayStart + 86400 + 6 * 3600,
+  };
 }
 
 export function errorResult(error: unknown): RouteResult {
@@ -178,8 +229,10 @@ export async function handleChartRequest(
   try {
     const { symbol, timeframe } = readChartQuery(params);
     const { interval, range } = TIMEFRAMES[timeframe];
-    const json = await fetcher(chartUrl(symbol, interval, range));
-    return { status: 200, body: parseChart(json, Date.now() / 1000) };
+    const now = Date.now() / 1000;
+    const replaySpan = readReplaySpan(params, timeframe, now);
+    const json = await fetcher(chartUrl(symbol, interval, replaySpan ?? range));
+    return { status: 200, body: parseChart(json, now, replaySpan === null) };
   } catch (error) {
     return errorResult(error);
   }

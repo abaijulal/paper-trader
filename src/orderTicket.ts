@@ -400,6 +400,10 @@ export function createOrderTicket(
 
   return {
     render,
+    /** Takes back dragging of chart order lines (after replay borrowed it). */
+    attachLineDrag() {
+      chart.onOrderLineDragged(lineDragged);
+    },
     /** Clears messages about the previous symbol. */
     symbolChanged() {
       status.textContent = "";

@@ -1,6 +1,7 @@
 import { createCandleChart } from "../chartView";
 import { createFibControls } from "../fibControls";
 import { createIndicatorControls } from "../indicatorControls";
+import { createReplayControls } from "../replayControls";
 import { createOrderTicket } from "../orderTicket";
 import {
   cell,
@@ -60,6 +61,17 @@ export function createTradePage(
   const fib = createFibControls(chart);
   const ticket = createOrderTicket(chart, () => current);
   const indicators = createIndicatorControls(chart);
+  const replay = createReplayControls(chart, {
+    symbol: () => symbol,
+    onEnter() {
+      element("page-trade").classList.add("replaying");
+    },
+    onExit(reload) {
+      element("page-trade").classList.remove("replaying");
+      ticket.attachLineDrag();
+      if (reload) void loadView(symbol, timeframe);
+    },
+  });
 
   const planCell = (price: number | undefined, tone: string) =>
     price === undefined ? cell("—", "muted") : cell(formatMoney(price), tone);
@@ -67,6 +79,8 @@ export function createTradePage(
   // ---------- Chart ----------
 
   async function loadView(nextSymbol: string, nextTimeframe: Timeframe) {
+    // Searching or picking a candle size during replay goes back to live.
+    replay.exit(false);
     const version = ++viewVersion;
     const message = element("chart-message");
     message.textContent = `Loading ${nextSymbol}…`;
@@ -95,7 +109,7 @@ export function createTradePage(
   }
 
   async function pollChart() {
-    if (!current) return;
+    if (!current || replay.isActive()) return;
     const version = viewVersion;
     try {
       const data = await fetchChart(symbol, timeframe);
@@ -154,7 +168,7 @@ export function createTradePage(
   // ---------- Account panel and positions ----------
 
   function render() {
-    if (!visible) return;
+    if (!visible || replay.isActive()) return;
     const { account, prices } = store;
     const held = current ? account.positions[current.symbol] : undefined;
 
@@ -241,6 +255,7 @@ export function createTradePage(
     },
     hide() {
       visible = false;
+      replay.pause();
       fib.cancel();
       stopPolling();
       document.title = "Paper Trader";

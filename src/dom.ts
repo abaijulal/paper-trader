@@ -49,3 +49,15 @@ export function repeat(task: () => void, ms: number): () => void {
   const timer = setInterval(task, ms);
   return () => clearInterval(timer);
 }
+
+/** A short notice in the corner, like "Stop loss hit…", that fades after a few seconds. */
+export function showToast(
+  message: string,
+  tone: "up" | "down" | "neutral",
+): void {
+  const toast = document.createElement("p");
+  toast.className = `toast ${tone}`;
+  toast.textContent = message;
+  element("toasts").append(toast);
+  setTimeout(() => toast.remove(), 8000);
+}

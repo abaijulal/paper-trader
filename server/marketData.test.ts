@@ -3,6 +3,7 @@ import {
   handleChartRequest,
   handleQuotesRequest,
   parseChart,
+  readReplaySpan,
 } from "./marketData";
 
 const yahooReply = {
@@ -101,5 +102,39 @@ describe("quotes for several symbols", () => {
     );
     const result = await handleQuotesRequest(new URLSearchParams({ symbols }));
     expect(result.status).toBe(400);
+  });
+});
+
+describe("replay dates", () => {
+  const now = Date.UTC(2026, 9, 26, 16) / 1000;
+  const params = (date: string) => new URLSearchParams({ date });
+
+  it("fetches the chosen day plus a few days before it", () => {
+    const span = readReplaySpan(params("2026-10-23"), "1m", now);
+    expect(span?.period1).toBe(Date.UTC(2026, 9, 19) / 1000);
+    expect(span?.period2).toBe(Date.UTC(2026, 9, 24, 6) / 1000);
+  });
+
+  it("explains how far back each candle size goes", () => {
+    expect(() => readReplaySpan(params("2026-09-01"), "1m", now)).toThrow(
+      "1m candles only go back 30 days.",
+    );
+    expect(readReplaySpan(params("2026-09-01"), "5m", now)).not.toBeNull();
+  });
+
+  it("refuses future days, bad dates, and daily candles", () => {
+    expect(() => readReplaySpan(params("2026-11-02"), "1m", now)).toThrow(
+      "Pick a day in the past.",
+    );
+    expect(() => readReplaySpan(params("Oct 23"), "1m", now)).toThrow(
+      "Pick a date like",
+    );
+    expect(() => readReplaySpan(params("2026-10-23"), "1D", now)).toThrow(
+      "Replay works with 1m, 5m, or 15m candles.",
+    );
+  });
+
+  it("leaves live charts alone when no date is given", () => {
+    expect(readReplaySpan(new URLSearchParams(), "1m", now)).toBeNull();
   });
 });

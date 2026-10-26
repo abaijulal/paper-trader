@@ -1,0 +1,414 @@
+import type { CandleChart, OrderLine } from "./chartView";
+import { element, flashPrice, showToast } from "./dom";
+import {
+  direction,
+  formatMoney,
+  formatPercent,
+  formatSignedMoney,
+} from "./format";
+import { fetchReplayChart, type Timeframe } from "./marketApi";
+import { checkExitPlan } from "./orders";
+import {
+  type ExitPlan,
+  isOpening,
+  realizedPnl,
+  sideLabel,
+  type Side,
+  unrealizedPnl,
+} from "./portfolio";
+import {
+  currentCandle,
+  isFinished,
+  type ReplaySession,
+  replaySummary,
+  replayTrade,
+  startReplay,
+  stepReplay,
+} from "./replay";
+
+const input = (id: string) => element<HTMLInputElement>(id);
+
+/** Candle times are exchange-local seconds, so read them as UTC to show New York times. */
+const clockFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  hour: "numeric",
+  minute: "2-digit",
+});
+const dayFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+
+/** YYYY-MM-DD of the most recent weekday before today, the default day to replay. */
+function lastWeekday(): string {
+  const day = new Date();
+  do {
+    day.setDate(day.getDate() - 1);
+  } while (day.getDay() === 0 || day.getDay() === 6);
+  return [
+    day.getFullYear(),
+    String(day.getMonth() + 1).padStart(2, "0"),
+    String(day.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function optionalPrice(id: string, label: string): number | undefined {
+  const text = input(id).value.trim();
+  if (text === "") return undefined;
+  const price = Number(text);
+  if (!(price > 0))
+    throw new Error(`Enter the ${label} as a price, like 195.50.`);
+  return price;
+}
+
+interface ReplayHooks {
+  /** The symbol on the chart now. */
+  symbol: () => string;
+  /** Called when a session starts: the Trade page stops live updates. */
+  onEnter: () => void;
+  /** Called when the session ends: the Trade page goes back to live (reloading the chart unless told not to). */
+  onExit: (reload: boolean) => void;
+}
+
+/** Bar replay: pick a past day, then play or step through it and trade with a practice balance. */
+export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
+  let session: ReplaySession | null = null;
+  let timeframe: Timeframe = "5m";
+  let timer: number | null = null;
+  let shownPrice: number | undefined;
+  const setup = element("replay-setup");
+  const status = element("replay-status");
+
+  function show(target: HTMLElement, text: string, tone = "") {
+    target.textContent = text;
+    target.className = `order-status ${tone}`;
+  }
+
+  // ---------- Setup ----------
+
+  function openSetup(open: boolean) {
+    setup.hidden = !open;
+    element("replay-button").setAttribute(
+      "aria-pressed",
+      String(open || session !== null),
+    );
+    if (open && !input("replay-date").value) {
+      input("replay-date").value = lastWeekday();
+    }
+  }
+
+  async function start() {
+    const date = input("replay-date").value;
+    timeframe = element<HTMLSelectElement>("replay-timeframe")
+      .value as Timeframe;
+    const symbol = hooks.symbol();
+    const message = element("replay-setup-status");
+    if (!date) {
+      show(message, "Pick a day to replay.", "error");
+      return;
+    }
+    show(message, `Loading ${symbol} for ${date}…`);
+    try {
+      const chartData = await fetchReplayChart(symbol, timeframe, date);
+      session = startReplay(chartData.symbol, date, chartData.candles);
+      show(message, "");
+      openSetup(false);
+      hooks.onEnter();
+      element("replay-panel").hidden = false;
+      element("replay-summary").hidden = true;
+      chart.onOrderLineDragged(lineDragged);
+      chart.show(session.candles.slice(0, session.cursor + 1));
+      shownPrice = undefined;
+      show(
+        status,
+        "The day is paused at the open. Press Play, or trade first.",
+      );
+      render();
+    } catch (error) {
+      show(message, (error as Error).message, "error");
+    }
+  }
+
+  // ---------- Playing ----------
+
+  function pause() {
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    element("replay-play").textContent = "▶ Play";
+  }
+
+  function play() {
+    if (!session || isFinished(session)) return;
+    pause();
+    timer = window.setInterval(
+      step,
+      Number(element<HTMLSelectElement>("replay-speed").value),
+    );
+    element("replay-play").textContent = "❚❚ Pause";
+  }
+
+  function step() {
+    if (!session) return;
+    if (isFinished(session)) {
+      pause();
+      return;
+    }
+    const result = stepReplay(session);
+    session = result.session;
+    chart.update([currentCandle(session)]);
+    result.events.forEach((event) =>
+      showToast(`Replay: ${event.message}`, event.tone),
+    );
+    if (isFinished(session)) {
+      pause();
+      showSummary();
+    }
+    render();
+  }
+
+  function showSummary() {
+    if (!session) return;
+    const summary = replaySummary(session);
+    const box = element("replay-summary");
+    box.hidden = false;
+    const title = document.createElement("strong");
+    title.textContent = `Session over: ${formatSignedMoney(summary.pnl)} (${formatPercent(summary.pnl / 100_000)})`;
+    const detail = document.createElement("span");
+    detail.textContent =
+      summary.closed === 0
+        ? "No closed trades. Replay it again and try a setup."
+        : `${summary.closed} closed trade${summary.closed === 1 ? "" : "s"}, ${summary.wins} won.` +
+          (session.account.positions[session.symbol]
+            ? " Your open position is valued at the last price."
+            : "");
+    const again = document.createElement("button");
+    again.type = "button";
+    again.className = "ghost-button";
+    again.textContent = "Replay this day again";
+    again.addEventListener("click", () => void start());
+    box.replaceChildren(title, detail, again);
+  }
+
+  // ---------- Trading ----------
+
+  function trade(side: Side) {
+    if (!session) return;
+    try {
+      const opening = isOpening(session.account, session.symbol, side);
+      const plan: ExitPlan = opening
+        ? {
+            stopLoss: optionalPrice("replay-stop", "stop"),
+            takeProfit: optionalPrice("replay-target", "target"),
+          }
+        : {};
+      const price = currentCandle(session).close;
+      if (opening)
+        checkExitPlan(price, plan, side === "buy" ? "long" : "short");
+      const quantity = Number(input("replay-quantity").value);
+      session = replayTrade(session, {
+        symbol: session.symbol,
+        side,
+        quantity,
+        ...plan,
+      });
+      const trade = session.account.trades[0];
+      show(
+        status,
+        `${sideLabel(trade)} ${quantity} at ${formatMoney(price)}.`,
+        side === "buy" ? "up" : "down",
+      );
+      input("replay-stop").value = "";
+      input("replay-target").value = "";
+    } catch (error) {
+      show(status, (error as Error).message, "error");
+    }
+    render();
+  }
+
+  /** Dragging a replay stop or target line moves it (checked against the current price). */
+  function lineDragged(id: string, price: number, finished: boolean) {
+    if (!session || !finished) return;
+    const position = session.account.positions[session.symbol];
+    if (!position) return;
+    const plan = {
+      stopLoss: id === "stop" ? price : position.stopLoss,
+      takeProfit: id === "target" ? price : position.takeProfit,
+    };
+    try {
+      checkExitPlan(
+        currentCandle(session).close,
+        plan,
+        position.quantity > 0 ? "long" : "short",
+      );
+      session = {
+        ...session,
+        account: {
+          ...session.account,
+          positions: {
+            ...session.account.positions,
+            [session.symbol]: { ...position, ...plan },
+          },
+        },
+      };
+      show(
+        status,
+        `${id === "stop" ? "Stop" : "Target"} moved to ${formatMoney(price)}.`,
+      );
+    } catch (error) {
+      show(status, (error as Error).message, "error");
+    }
+    render();
+  }
+
+  // ---------- Rendering ----------
+
+  function render() {
+    if (!session) return;
+    const candle = currentCandle(session);
+    const dayCandles = session.candles.length - session.startIndex;
+    const shown = session.cursor - session.startIndex + 1;
+    element("replay-day").textContent =
+      `${session.symbol} · ${dayFormat.format(candle.time * 1000)} · ${timeframe}`;
+    element("replay-clock").textContent =
+      `${clockFormat.format(candle.time * 1000)} New York · candle ${shown} of ${dayCandles}`;
+    element("replay-progress-bar").style.width =
+      `${(shown / dayCandles) * 100}%`;
+    element<HTMLButtonElement>("replay-play").disabled = isFinished(session);
+    element<HTMLButtonElement>("replay-step").disabled = isFinished(session);
+
+    // The header shows the replayed price, measured against the previous day's close.
+    const previousClose =
+      session.candles[session.startIndex - 1]?.close ??
+      session.candles[session.startIndex].open;
+    const priceText = element("quote-price");
+    priceText.textContent = candle.close.toFixed(2);
+    flashPrice(priceText, shownPrice, candle.close);
+    shownPrice = candle.close;
+    const change = candle.close - previousClose;
+    const changeText = element("quote-change");
+    changeText.textContent = `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)} (${formatPercent(change / previousClose)}) · replay`;
+    changeText.className = `quote-change ${direction(change)}`;
+
+    const position = session.account.positions[session.symbol];
+    const summary = replaySummary(session);
+    element("replay-value").textContent =
+      `${formatMoney(summary.value)} (${formatSignedMoney(summary.pnl)})`;
+    element("replay-position").textContent = position
+      ? `${position.quantity > 0 ? "Long" : "Short"} ${Math.abs(position.quantity)} @ ${formatMoney(position.averageCost)}`
+      : "None";
+    const open = position ? unrealizedPnl(position, candle.close) : 0;
+    const openText = element("replay-open-pnl");
+    openText.textContent = formatSignedMoney(open);
+    openText.className = direction(open);
+    const realized = realizedPnl(session.account);
+    const realizedText = element("replay-realized");
+    realizedText.textContent = formatSignedMoney(realized);
+    realizedText.className = direction(realized);
+    element("replay-buy").textContent =
+      position && position.quantity < 0 ? "Buy to cover" : "Buy";
+    element("replay-sell").textContent =
+      position && position.quantity > 0 ? "Sell" : "Short";
+
+    chart.setCostLine(position ? position.averageCost : null);
+    const lines: OrderLine[] = [];
+    if (position?.stopLoss !== undefined) {
+      lines.push({
+        id: "stop",
+        price: position.stopLoss,
+        color: "#ef5350",
+        title: "Stop",
+      });
+    }
+    if (position?.takeProfit !== undefined) {
+      lines.push({
+        id: "target",
+        price: position.takeProfit,
+        color: "#26a69a",
+        title: "Target",
+      });
+    }
+    chart.setOrderLines(lines);
+
+    element("replay-trades").replaceChildren(
+      ...session.account.trades.slice(0, 8).map((trade) => {
+        const item = document.createElement("li");
+        const when = clockFormat.format(trade.time);
+        const pnl =
+          trade.realizedPnl === undefined
+            ? ""
+            : ` · ${formatSignedMoney(trade.realizedPnl)}`;
+        item.textContent = `${when} ${sideLabel(trade)} ${trade.quantity} @ ${formatMoney(trade.price)}${pnl}`;
+        if (trade.realizedPnl !== undefined)
+          item.className = direction(trade.realizedPnl);
+        return item;
+      }),
+    );
+  }
+
+  /** Ends the session; `reload` false when the caller is about to load a chart itself. */
+  function exit(reload = true) {
+    if (!session) return;
+    pause();
+    session = null;
+    element("replay-panel").hidden = true;
+    openSetup(false);
+    hooks.onExit(reload);
+  }
+
+  // ---------- Wiring ----------
+
+  element("replay-button").addEventListener("click", () => {
+    if (session) {
+      exit();
+    } else {
+      openSetup(setup.hidden);
+    }
+  });
+  element("replay-setup-close").addEventListener("click", () =>
+    openSetup(false),
+  );
+  element("replay-start").addEventListener("click", () => void start());
+  element("replay-play").addEventListener("click", () =>
+    timer === null ? play() : pause(),
+  );
+  element("replay-step").addEventListener("click", () => {
+    pause();
+    step();
+  });
+  element("replay-speed").addEventListener("change", () => {
+    if (timer !== null) play();
+  });
+  element("replay-buy").addEventListener("click", () => trade("buy"));
+  element("replay-sell").addEventListener("click", () => trade("sell"));
+  element("replay-exit").addEventListener("click", () => exit());
+  document.addEventListener("keydown", (event) => {
+    if (!session || element("page-trade").hidden) return;
+    // Leave keys alone while typing in a box.
+    if (
+      event.target instanceof Element &&
+      event.target.closest("input, select, textarea")
+    ) {
+      return;
+    }
+    if (event.key === " ") {
+      event.preventDefault();
+      if (timer === null) {
+        play();
+      } else {
+        pause();
+      }
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      pause();
+      step();
+    }
+  });
+
+  return {
+    isActive: () => session !== null,
+    exit,
+    pause,
+  };
+}

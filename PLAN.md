@@ -25,16 +25,17 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-10-26: Chart indicators: an Indicators menu on Trade draws SMA 20/50/200, EMA 9/21, Bollinger Bands, and VWAP on the candles and RSI and MACD in panels below, with a legend of current values; recalculated live and remembered.
 - 2026-10-26: Options payoff diagram: picking a contract draws profit/loss at expiration across stock prices (green/red), a dashed "today" curve, and markers for today's price and breakeven; hover reads out the numbers.
 - 2026-10-26: Short selling: Sell on a stock you don't own shorts it (the button says Short), Buy to cover closes it. Stops go above and targets below for shorts, and fill automatically; limit orders can open or cover shorts. Log labels Short/Cover; Analysis groups Shorts. All three checked by Claude with live data; 106 tests pass. Not yet tried by Advait.
+- 2026-10-26: Bar replay: Replay on the Trade toolbar picks a past day (1m candles for the last 30 days, 5m/15m for 60) and shows the previous days plus the day's open with the rest hidden. Play (1×–12×), Step, Space/→ keys; buy, sell, short, and cover with optional stop/target on a separate $100,000 practice balance; stops/targets fill at their own price inside a candle (stop checked first); summary at the end; indicators and Fib work during replay; Exit returns to live. Checked by Claude replaying Oct 22 and 23; 115 tests pass. Not yet tried by Advait.
 
 ## Next
 
 Next time:
 
-1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart, and the payoff diagram on Options.
+1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart, the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.
 4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
-5. Bar replay of past days (practice when the market is closed), the last tool from Claude's list.
+5. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
 
 Later ideas: short selling, limit and stop orders, indicators (moving averages, RSI, MACD), watchlist, a real name, hosting on Vercel so classmates can open a link.
 
@@ -60,6 +61,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-10-26: Advait chose more features before hosting.** Claude picked the order (indicators, then payoff diagram, then shorting) from the list it had ranked; Advait can reorder.
 - **2026-10-26: Shorting rules (Claude's choices).** Shorting sets aside cash equal to the shares' value (buying power = cash − 2 × short value at entry), so shorts can't exceed the account. A single order can't flip a position from long to short or back. No borrow fees or margin calls, to keep it simple.
 - **2026-10-26: Indicators drawn with lightweight-charts v4** using extra price scales stacked under the candles as panels (v4 has no built-in panes).
+
+- **2026-10-26: Replay uses its own practice balance (Claude's choice).** Each session starts at $100,000 and isn't saved, so historical prices never mix with the live account. Inside a candle, the app assumes price went open → the side that hurts the position → the other side → close, so a stop is checked before a target (the cautious guess, since candles don't record the order). Past-day charts skip the live-price stretch on the newest candle, and candles after the chosen day are dropped.
 
 ## Problems
 

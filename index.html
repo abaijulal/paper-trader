@@ -187,6 +187,16 @@
                 Fit
               </button>
             </div>
+            <div class="tool-group" role="group" aria-label="Replay">
+              <button
+                type="button"
+                id="replay-button"
+                aria-pressed="false"
+                aria-controls="replay-setup"
+              >
+                Replay
+              </button>
+            </div>
             <div class="tool-group" role="group" aria-label="Indicators">
               <button
                 type="button"
@@ -222,6 +232,44 @@
             </div>
             <span class="tool-hint" id="tool-hint" role="status"></span>
           </div>
+          <section
+            class="fib-panel replay-setup"
+            id="replay-setup"
+            aria-labelledby="replay-setup-heading"
+            hidden
+          >
+            <div class="card-header">
+              <h3 id="replay-setup-heading">Replay a past day</h3>
+              <button
+                type="button"
+                class="icon-button"
+                id="replay-setup-close"
+                aria-label="Close replay setup"
+              >
+                ×
+              </button>
+            </div>
+            <p class="muted replay-intro">
+              Trade a past session candle by candle with a separate $100,000.
+              Later candles stay hidden until you play them.
+            </p>
+            <label class="field-label">
+              Day
+              <input id="replay-date" class="quantity-input" type="date" />
+            </label>
+            <label class="field-label">
+              Candles
+              <select id="replay-timeframe" class="quantity-input">
+                <option value="1m">1 minute (last 30 days)</option>
+                <option value="5m" selected>5 minutes (last 60 days)</option>
+                <option value="15m">15 minutes (last 60 days)</option>
+              </select>
+            </label>
+            <button type="button" class="primary-button" id="replay-start">
+              Start replay
+            </button>
+            <p class="order-status" id="replay-setup-status" role="status"></p>
+          </section>
           <section
             class="fib-panel indicators-panel"
             id="indicators-panel"
@@ -288,7 +336,102 @@
         </section>
 
         <aside class="side-panel">
-          <section class="card" aria-labelledby="order-heading">
+          <section
+            class="card replay-panel"
+            id="replay-panel"
+            aria-labelledby="replay-heading"
+            hidden
+          >
+            <div class="card-header">
+              <h2 id="replay-heading">Replay</h2>
+              <span class="replay-badge" id="replay-day"></span>
+            </div>
+            <p class="replay-clock" id="replay-clock"></p>
+            <div class="replay-progress" aria-hidden="true">
+              <span id="replay-progress-bar"></span>
+            </div>
+            <div class="replay-controls">
+              <button type="button" class="primary-button" id="replay-play">
+                ▶ Play
+              </button>
+              <button type="button" class="ghost-button" id="replay-step">
+                Step ▸
+              </button>
+              <label class="visually-hidden" for="replay-speed">Speed</label>
+              <select id="replay-speed" class="quantity-input">
+                <option value="1000">1×</option>
+                <option value="500" selected>2×</option>
+                <option value="200">5×</option>
+                <option value="80">12×</option>
+              </select>
+            </div>
+            <p class="muted replay-keys">
+              Space plays or pauses. → steps one candle.
+            </p>
+            <dl class="account-stats">
+              <div>
+                <dt>Practice balance</dt>
+                <dd id="replay-value"></dd>
+              </div>
+              <div>
+                <dt>Position</dt>
+                <dd id="replay-position"></dd>
+              </div>
+              <div>
+                <dt>Open P&amp;L</dt>
+                <dd id="replay-open-pnl"></dd>
+              </div>
+              <div>
+                <dt>Realized P&amp;L</dt>
+                <dd id="replay-realized"></dd>
+              </div>
+            </dl>
+            <div class="ticket-row">
+              <label class="field-label">
+                Shares
+                <input
+                  id="replay-quantity"
+                  class="quantity-input"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="10"
+                />
+              </label>
+              <label class="field-label">
+                Stop
+                <input
+                  id="replay-stop"
+                  class="quantity-input"
+                  type="number"
+                  step="0.01"
+                  placeholder="Optional"
+                />
+              </label>
+              <label class="field-label">
+                Target
+                <input
+                  id="replay-target"
+                  class="quantity-input"
+                  type="number"
+                  step="0.01"
+                  placeholder="Optional"
+                />
+              </label>
+            </div>
+            <div class="order-buttons">
+              <button type="button" class="buy" id="replay-buy">Buy</button>
+              <button type="button" class="sell" id="replay-sell">Short</button>
+            </div>
+            <p class="order-status" id="replay-status" role="status"></p>
+            <div class="replay-summary" id="replay-summary" hidden></div>
+            <ul class="replay-trades" id="replay-trades"></ul>
+            <button type="button" class="ghost-button" id="replay-exit">
+              Exit replay
+            </button>
+          </section>
+
+          <section class="card live-only" aria-labelledby="order-heading">
             <h2 id="order-heading">Trade <span id="order-symbol"></span></h2>
             <div class="segmented" role="group" aria-label="Order type">
               <button type="button" id="type-market" aria-pressed="true">
@@ -374,7 +517,7 @@
           </section>
 
           <section
-            class="card"
+            class="card live-only"
             id="exit-plan-card"
             aria-labelledby="exit-plan-heading"
             hidden
@@ -422,7 +565,7 @@
             <p class="order-status" id="plan-status" role="status"></p>
           </section>
 
-          <section class="card" aria-labelledby="account-heading">
+          <section class="card live-only" aria-labelledby="account-heading">
             <h2 id="account-heading">Paper account</h2>
             <dl class="account-stats">
               <div>
