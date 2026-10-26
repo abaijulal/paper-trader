@@ -683,12 +683,55 @@
         </section>
       </main>
 
-      <!-- ============ Coming next ============ -->
-      <main class="page page-scroll" id="page-coming" hidden>
-        <div class="coming-soon">
-          <h1 id="coming-title"></h1>
-          <p class="muted" id="coming-text"></p>
+      <!-- ============ Sentiment ============ -->
+      <main class="page page-scroll" id="page-sentiment" hidden>
+        <div class="page-header">
+          <div>
+            <h1>Market sentiment</h1>
+            <p class="muted page-subtitle">
+              How the market feels today, from prices and the news.
+            </p>
+          </div>
         </div>
+
+        <div class="sentiment-grid">
+          <section class="card gauge-card" aria-labelledby="gauge-heading">
+            <h2 id="gauge-heading">Fear &amp; greed</h2>
+            <div class="gauge" id="gauge" role="img"></div>
+            <p class="gauge-label" id="gauge-label">Loading…</p>
+            <ul class="gauge-parts" id="gauge-parts"></ul>
+            <p class="muted gauge-note">
+              Built from four market measures, each scored 0 (extreme fear) to
+              100 (extreme greed), then averaged.
+            </p>
+          </section>
+
+          <div class="sentiment-side">
+            <section class="card" aria-labelledby="indexes-heading">
+              <h2 id="indexes-heading">Indexes today</h2>
+              <div class="index-tiles" id="sentiment-indexes"></div>
+            </section>
+            <section class="card" aria-labelledby="sectors-heading">
+              <h2 id="sectors-heading">Sectors today</h2>
+              <div class="heatmap" id="sector-heatmap"></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="card news-card" aria-labelledby="news-heading">
+          <div class="card-header">
+            <h2 id="news-heading">Headlines</h2>
+            <button type="button" class="primary-button" id="score-news-button">
+              Score headlines with AI
+            </button>
+          </div>
+          <p class="status" id="news-status" role="status"></p>
+          <div class="news-mood" id="news-mood" hidden>
+            <span class="lean" id="news-mood-label"></span>
+            <p id="news-summary"></p>
+          </div>
+          <ul class="news-list" id="news-list"></ul>
+        </section>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

@@ -1,9 +1,11 @@
 import type { ChartData, Quote, Timeframe } from "../server/marketData";
 import type { TradeAnalysis } from "../server/analysis";
+import type { Headline, NewsScores } from "../server/news";
 import type { OptionChain } from "../server/options";
 
 export type { Candle, ChartData, Quote, Timeframe } from "../server/marketData";
 export type { TradeAnalysis } from "../server/analysis";
+export type { Headline, Mood, NewsScores } from "../server/news";
 export type { OptionChain, OptionQuote } from "../server/options";
 
 async function getJson<T>(path: string): Promise<T> {
@@ -36,18 +38,36 @@ export function fetchOptionChain(
   return getJson(`/api/options?${query}`);
 }
 
-export async function analyzeTrades(request: object): Promise<TradeAnalysis> {
-  const response = await fetch("/api/analyze", {
+async function postJson<T>(path: string, request: object): Promise<T> {
+  const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
   });
-  let body: TradeAnalysis | { error: string };
+  let body: T | { error: string };
   try {
     body = await response.json();
   } catch {
     throw new Error("The app's server didn't answer. Is it running?");
   }
-  if ("error" in body) throw new Error(body.error);
-  return body;
+  if (typeof body === "object" && body !== null && "error" in body) {
+    throw new Error(body.error);
+  }
+  return body as T;
+}
+
+export function analyzeTrades(request: object): Promise<TradeAnalysis> {
+  return postJson("/api/analyze", request);
+}
+
+export async function fetchNews(symbols: string[]): Promise<Headline[]> {
+  const query = new URLSearchParams({ symbols: symbols.join(",") });
+  return (await getJson<{ headlines: Headline[] }>(`/api/news?${query}`))
+    .headlines;
+}
+
+export async function scoreNews(
+  headlines: Array<{ id: string; title: string }>,
+): Promise<NewsScores> {
+  return postJson("/api/score-news", { headlines });
 }

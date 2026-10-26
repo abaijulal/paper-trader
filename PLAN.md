@@ -18,14 +18,16 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-10-26: Fib control: Show/Hide toggle, drag the 0% and 100% lines, settings panel (exact prices, reverse, choose levels including 127.2% and 161.8%). Advait tried it.
 - 2026-10-26: Options page: real option chains from Yahoo (calls left, puts right, bid/ask/volume/OI/IV/delta, in-the-money shading, current-price line), all expirations, order ticket with Greeks, cost, and breakeven; buy at the ask, sell to close at the bid; option positions with live marks on Options and Home, in account value and P&L, and in the Log. Expired options settle at intrinsic value. Falls back to Black-Scholes estimates (labeled) if Yahoo blocks the chain. Checked by Claude with live AAPL options; Advait tried it and said everything is good.
 - 2026-10-26: Analysis page: stats from closed trades (win rate, realized P&L, profit factor, average win/loss, hold time of winners vs losers, same-day share, best/worst) and breakdowns by type, symbol, and time of entry in New York. An AI coach button sends the closed trades to Gemini, which describes the strategies used, patterns (helping/hurting), and habits to try; the result is saved. Stats checked by Claude with real trades; AI part waits on a Gemini key (the `.env` key is empty). 61 tests pass.
+- 2026-10-26: Ideas page: editable watchlist (plus held stocks) scanned on daily candles for RSI oversold/overbought, golden/death crosses, crossing the 50-day average, MACD crosses, 52-week highs/lows, volume spikes, and big moves; each idea card explains the signal and "what could go wrong", with Open chart / Options buttons; a table shows where each stock stands. Checked by Claude with live data.
+- 2026-10-26: Sentiment page: a fear & greed gauge from four measures (VIX vs its average, S&P vs its 125-day average, sectors above their 50-day average, stocks vs bonds), live index tiles, a sector heatmap, and market headlines that Gemini can score bullish/bearish with an overall mood. Checked by Claude with live data; AI scoring waits on the Gemini key. 79 tests pass. Ideas and Sentiment not yet tried by Advait.
 
 ## Next
 
-Advait asked (2026-10-26) for multiple pages. Done: Home, Trade, Log, Options. Still to build, one at a time:
+All the pages Advait asked for on 2026-10-26 are built.
 
-1. Advait adds a Gemini key to `.env` and tries the AI coach on Analysis.
-2. **Ideas** (suggestions) page: chart signals explained in plain words; practice ideas, not advice.
-3. **Market sentiment** page: indexes, VIX, sectors, and news headlines scored by Gemini.
+1. Advait adds a Gemini key to `.env` and tries the AI coach (Analysis) and headline scoring (Sentiment).
+2. Advait tries Ideas and Sentiment.
+3. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
 
 Later ideas: short selling, limit and stop orders, indicators (moving averages, RSI, MACD), watchlist, a real name, hosting on Vercel so classmates can open a link.
 
@@ -41,6 +43,9 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-10-26: Pages as hash links in one app** (#home, #trade, …) with a TradingView-style left rail. Home is the first page because Advait wants to see account value and live prices first. Each page polls prices only while it's open. Reset moved to the Log page (Claude's choice) so it's harder to hit by accident.
 - **2026-10-26: Options from Yahoo's real chains, falling back to Black-Scholes.** Advait chose real chains with the estimate as a fallback. Yahoo's options data needs a cookie and "crumb" token, which the server fetches and reuses. Options are long only (buy to open, sell to close), filled at the ask/bid like a real broker. Greeks are computed with Black-Scholes from Yahoo's implied volatility.
 - **2026-10-26: AI for Analysis.** Advait chose Gemini to analyze their trades. The numbers (win rate, hold times, breakdowns) are computed in the browser so they're exact and work without a key; Gemini only interprets them, and is told to cite the numbers and not invent trades. Sells are matched to buys first-in-first-out to get hold times. The `.env` key from the journal turned out to be empty, so the AI needs a new key.
+
+- **2026-10-26: Ideas from chart signals, explained without AI (Claude's choice).** The explanations are fixed plain-words text per signal, so Ideas works without a key, costs nothing, and can't invent claims. Every idea says what could go wrong and the page says these are practice ideas, not advice.
+- **2026-10-26: Sentiment gauge from market data, AI only for headlines.** Modeled on CNN's Fear & Greed: four measures each scored 0–100 and averaged, so the gauge is reproducible. Gemini only scores headlines, on a button press, to save the free quota.
 
 ## Problems
 

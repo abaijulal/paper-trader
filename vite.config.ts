@@ -6,6 +6,7 @@ import {
   handleQuotesRequest,
   type RouteResult,
 } from "./server/marketData";
+import { handleNewsRequest, handleScoreNewsRequest } from "./server/news";
 import { handleOptionsRequest } from "./server/options";
 import { MAX_BODY_BYTES } from "./server/vercelRoute";
 
@@ -17,6 +18,7 @@ const GET_ROUTES: Record<
   "/api/chart": handleChartRequest,
   "/api/quotes": handleQuotesRequest,
   "/api/options": handleOptionsRequest,
+  "/api/news": handleNewsRequest,
 };
 
 const POST_ROUTES: Record<
@@ -24,6 +26,7 @@ const POST_ROUTES: Record<
   (rawBody: string, apiKey: string | undefined) => Promise<RouteResult>
 > = {
   "/api/analyze": handleAnalyzeRequest,
+  "/api/score-news": handleScoreNewsRequest,
 };
 
 function readBody(incoming: IncomingMessage): Promise<string> {

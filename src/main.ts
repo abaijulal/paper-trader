@@ -5,6 +5,7 @@ import { createHomePage } from "./pages/home";
 import { createIdeasPage } from "./pages/ideas";
 import { createLogPage } from "./pages/log";
 import { createOptionsPage } from "./pages/options";
+import { createSentimentPage } from "./pages/sentiment";
 import { createTradePage } from "./pages/trade";
 import { onStoreChange, store } from "./store";
 
@@ -29,17 +30,6 @@ function openOptions(symbol: string) {
   location.hash = "#options";
 }
 
-/** Pages still to be built show a short note about what's coming. */
-function comingSoon(title: string, text: string): Page {
-  return {
-    show() {
-      element("coming-title").textContent = title;
-      element("coming-text").textContent = text;
-    },
-    hide() {},
-  };
-}
-
 const pages: Record<string, { page: Page; elementId: string }> = {
   home: {
     page: createHomePage(openSymbol, openOptions),
@@ -53,13 +43,7 @@ const pages: Record<string, { page: Page; elementId: string }> = {
     page: createIdeasPage(openSymbol, openOptions),
     elementId: "page-suggestions",
   },
-  sentiment: {
-    page: comingSoon(
-      "Market sentiment",
-      "Coming soon: how the market feels today, from the indexes, the VIX, sectors, and the news.",
-    ),
-    elementId: "page-coming",
-  },
+  sentiment: { page: createSentimentPage(), elementId: "page-sentiment" },
 };
 
 let currentPage: string | null = null;

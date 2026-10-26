@@ -30,7 +30,7 @@ If the **Project** section below is still empty, this is the first session. Befo
 
 - **Vision:** Paper Trader (placeholder name): an interactive stock analysis and trading simulator with a TradingView-like UI. Live market prices, candlestick charts, and paper money to practice day trading, options, and strategies; pages for analysis of Advait's own trades, suggestions, and market sentiment. (Switched from a voice journal on 2026-10-26; that version is the git tag `voice-journal-final`.)
 - **Platform:** Web app (Vite + TypeScript, TradingView's lightweight-charts), laptop first. Market data from Yahoo Finance through a small server route (`/api/chart`); host on Vercel so classmates can open a link.
-- **Current milestone:** Home, Trade (with Fib tool), Log, Options, and Analysis are built; Analysis's AI coach needs a Gemini key in `.env`. Next: Ideas, then Market sentiment.
+- **Current milestone:** All pages are built (Home, Trade with Fib tool, Options, Log, Analysis, Ideas, Sentiment). The AI parts (Analysis coach, headline scoring) need a Gemini key in `.env`. Next: Advait tries everything, then hosting on Vercel.
 
 ## Keeping PLAN.md
 
