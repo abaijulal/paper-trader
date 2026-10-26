@@ -1,5 +1,6 @@
 import "./style.css";
 import { element, type Page } from "./dom";
+import { createAnalysisPage } from "./pages/analysis";
 import { createHomePage } from "./pages/home";
 import { createLogPage } from "./pages/log";
 import { createOptionsPage } from "./pages/options";
@@ -46,13 +47,7 @@ const pages: Record<string, { page: Page; elementId: string }> = {
   trade: { page: trade, elementId: "page-trade" },
   log: { page: createLogPage(), elementId: "page-log" },
   options: { page: options, elementId: "page-options" },
-  analysis: {
-    page: comingSoon(
-      "Analysis",
-      "Coming soon: AI reads your trades and points out the strategies you use and the patterns in your wins and losses.",
-    ),
-    elementId: "page-coming",
-  },
+  analysis: { page: createAnalysisPage(), elementId: "page-analysis" },
   suggestions: {
     page: comingSoon(
       "Ideas",

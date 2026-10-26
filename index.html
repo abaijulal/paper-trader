@@ -515,6 +515,111 @@
         </section>
       </main>
 
+      <!-- ============ Analysis ============ -->
+      <main class="page page-scroll" id="page-analysis" hidden>
+        <div class="page-header">
+          <div>
+            <h1>Analysis</h1>
+            <p class="muted page-subtitle">
+              How your closed trades went, and what you could work on.
+            </p>
+          </div>
+        </div>
+
+        <p class="empty card" id="analysis-empty" hidden>
+          No closed trades yet. Buy something, sell it, and your stats show up
+          here.
+        </p>
+
+        <div id="analysis-body">
+          <dl class="summary-tiles stat-grid">
+            <div>
+              <dt>Closed trades</dt>
+              <dd id="stat-closed"></dd>
+            </div>
+            <div>
+              <dt>Win rate</dt>
+              <dd id="stat-win-rate"></dd>
+            </div>
+            <div>
+              <dt>Realized P&amp;L</dt>
+              <dd id="stat-pnl"></dd>
+            </div>
+            <div>
+              <dt
+                title="Total won ÷ total lost. Above 1 means your wins outweigh your losses."
+              >
+                Profit factor
+              </dt>
+              <dd id="stat-profit-factor"></dd>
+            </div>
+            <div>
+              <dt>Average win</dt>
+              <dd id="stat-average-win"></dd>
+            </div>
+            <div>
+              <dt>Average loss</dt>
+              <dd id="stat-average-loss"></dd>
+            </div>
+            <div>
+              <dt>Hold time: wins / losses</dt>
+              <dd id="stat-hold"></dd>
+            </div>
+            <div>
+              <dt>Same-day trades</dt>
+              <dd id="stat-day-trades"></dd>
+            </div>
+          </dl>
+          <p class="muted best-worst" id="stat-best-worst"></p>
+
+          <div class="breakdowns">
+            <section class="card" aria-labelledby="by-kind-heading">
+              <h2 id="by-kind-heading">By type</h2>
+              <table>
+                <tbody id="by-kind"></tbody>
+              </table>
+            </section>
+            <section class="card" aria-labelledby="by-symbol-heading">
+              <h2 id="by-symbol-heading">By symbol</h2>
+              <table>
+                <tbody id="by-symbol"></tbody>
+              </table>
+            </section>
+            <section class="card" aria-labelledby="by-time-heading">
+              <h2 id="by-time-heading">By time you entered (New York)</h2>
+              <table>
+                <tbody id="by-time"></tbody>
+              </table>
+            </section>
+          </div>
+
+          <section class="card ai-card" aria-labelledby="ai-heading">
+            <div class="card-header">
+              <h2 id="ai-heading">AI coach</h2>
+              <button type="button" class="primary-button" id="analyze-button">
+                Analyze my trades
+              </button>
+            </div>
+            <p class="muted" id="ai-intro">
+              Gemini reads your closed trades and tells you which strategies
+              you're using and what patterns it sees. Your trades are sent to
+              Google's Gemini to do this.
+            </p>
+            <p class="status" id="ai-status" role="status"></p>
+            <div id="ai-result" hidden>
+              <p class="ai-summary" id="ai-summary"></p>
+              <h3>Strategies you're using</h3>
+              <ul class="ai-list" id="ai-strategies"></ul>
+              <h3>Patterns</h3>
+              <ul class="ai-list" id="ai-patterns"></ul>
+              <h3>Try next</h3>
+              <ul class="ai-list tips" id="ai-try-next"></ul>
+              <p class="muted ai-meta" id="ai-meta"></p>
+            </div>
+          </section>
+        </div>
+      </main>
+
       <!-- ============ Coming next ============ -->
       <main class="page page-scroll" id="page-coming" hidden>
         <div class="coming-soon">

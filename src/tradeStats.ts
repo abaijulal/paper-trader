@@ -1,0 +1,200 @@
+import { CONTRACT_SIZE, type Trade, tradeLabel } from "./portfolio";
+
+/** One sell matched with the buys it closed (oldest buys first). */
+export interface ClosedTrade {
+  label: string;
+  symbol: string;
+  kind: "stock" | "call" | "put";
+  quantity: number;
+  entryPrice: number;
+  exitPrice: number;
+  pnl: number;
+  /** Profit as a fraction of what was paid, e.g. 0.05 for +5%. */
+  returnFraction: number;
+  /** Milliseconds since 1970, of the oldest buy closed. */
+  openedAt: number;
+  closedAt: number;
+  holdMinutes: number;
+  /** Set when the app closed it, such as an option expiring. */
+  note?: string;
+}
+
+export interface TradeGroup {
+  name: string;
+  trades: number;
+  winRate: number;
+  pnl: number;
+}
+
+export interface TradeStats {
+  closed: number;
+  wins: number;
+  losses: number;
+  winRate: number | null;
+  averageWin: number | null;
+  averageLoss: number | null;
+  /** Total won divided by total lost; above 1 means winners outweigh losers. */
+  profitFactor: number | null;
+  totalPnl: number;
+  best: ClosedTrade | null;
+  worst: ClosedTrade | null;
+  averageHoldWinMinutes: number | null;
+  averageHoldLossMinutes: number | null;
+  /** Share of closed trades opened and closed on the same market day. */
+  dayTradeShare: number | null;
+  byKind: TradeGroup[];
+  bySymbol: TradeGroup[];
+  byTimeOfDay: TradeGroup[];
+}
+
+interface Lot {
+  quantity: number;
+  price: number;
+  time: number;
+}
+
+/** Pairs every sell with the buys it closed, first in first out. */
+export function closedTrades(trades: Trade[]): ClosedTrade[] {
+  const lots = new Map<string, Lot[]>();
+  const closed: ClosedTrade[] = [];
+  // The account keeps trades newest first; replay them oldest first.
+  for (const trade of [...trades].reverse()) {
+    const key = trade.contract?.contractSymbol ?? trade.symbol;
+    const open = lots.get(key) ?? [];
+    lots.set(key, open);
+    if (trade.side === "buy") {
+      open.push({
+        quantity: trade.quantity,
+        price: trade.price,
+        time: trade.time,
+      });
+      continue;
+    }
+    let remaining = trade.quantity;
+    let cost = 0;
+    let openedAt = trade.time;
+    while (remaining > 0 && open.length > 0) {
+      const lot = open[0];
+      const used = Math.min(lot.quantity, remaining);
+      if (cost === 0) openedAt = lot.time;
+      cost += used * lot.price;
+      lot.quantity -= used;
+      remaining -= used;
+      if (lot.quantity === 0) open.shift();
+    }
+    const matched = trade.quantity - remaining;
+    if (matched === 0) continue;
+    const multiplier = trade.contract ? CONTRACT_SIZE : 1;
+    const entryPrice = cost / matched;
+    const pnl =
+      trade.realizedPnl ?? (trade.price - entryPrice) * matched * multiplier;
+    closed.push({
+      label: tradeLabel(trade),
+      symbol: trade.symbol,
+      kind: trade.contract ? trade.contract.type : "stock",
+      quantity: matched,
+      entryPrice,
+      exitPrice: trade.price,
+      pnl,
+      returnFraction: cost > 0 ? pnl / (cost * multiplier) : 0,
+      openedAt,
+      closedAt: trade.time,
+      holdMinutes: (trade.time - openedAt) / 60_000,
+      ...(trade.note ? { note: trade.note } : {}),
+    });
+  }
+  return closed;
+}
+
+const newYorkTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function newYorkParts(time: number) {
+  const parts = Object.fromEntries(
+    newYorkTime.formatToParts(time).map((part) => [part.type, part.value]),
+  );
+  return {
+    day: `${parts.year}-${parts.month}-${parts.day}`,
+    minutes: Number(parts.hour) * 60 + Number(parts.minute),
+  };
+}
+
+/** Which part of the New York trading day a time falls in. */
+export function sessionOf(time: number): string {
+  const { minutes } = newYorkParts(time);
+  if (minutes < 9 * 60 + 30) return "Pre-market";
+  if (minutes < 11 * 60) return "Open (9:30–11)";
+  if (minutes < 14 * 60) return "Midday (11–2)";
+  if (minutes < 16 * 60) return "Close (2–4)";
+  return "After hours";
+}
+
+function group(
+  closed: ClosedTrade[],
+  nameOf: (trade: ClosedTrade) => string,
+): TradeGroup[] {
+  const groups = new Map<string, ClosedTrade[]>();
+  for (const trade of closed) {
+    const name = nameOf(trade);
+    groups.set(name, [...(groups.get(name) ?? []), trade]);
+  }
+  return [...groups.entries()]
+    .map(([name, trades]) => ({
+      name,
+      trades: trades.length,
+      winRate: trades.filter((trade) => trade.pnl > 0).length / trades.length,
+      pnl: trades.reduce((sum, trade) => sum + trade.pnl, 0),
+    }))
+    .sort((a, b) => b.pnl - a.pnl);
+}
+
+const average = (values: number[]) =>
+  values.length === 0
+    ? null
+    : values.reduce((sum, value) => sum + value, 0) / values.length;
+
+export function tradeStats(closed: ClosedTrade[]): TradeStats {
+  const winners = closed.filter((trade) => trade.pnl > 0);
+  const losers = closed.filter((trade) => trade.pnl < 0);
+  const totalWon = winners.reduce((sum, trade) => sum + trade.pnl, 0);
+  const totalLost = -losers.reduce((sum, trade) => sum + trade.pnl, 0);
+  const byPnl = [...closed].sort((a, b) => b.pnl - a.pnl);
+  const sameDay = closed.filter(
+    (trade) =>
+      newYorkParts(trade.openedAt).day === newYorkParts(trade.closedAt).day,
+  );
+  const kindNames = { stock: "Stocks", call: "Calls", put: "Puts" };
+  return {
+    closed: closed.length,
+    wins: winners.length,
+    losses: losers.length,
+    winRate: closed.length ? winners.length / closed.length : null,
+    averageWin: average(winners.map((trade) => trade.pnl)),
+    averageLoss: average(losers.map((trade) => trade.pnl)),
+    profitFactor: totalLost > 0 ? totalWon / totalLost : null,
+    totalPnl: totalWon - totalLost,
+    best: byPnl[0] ?? null,
+    worst: byPnl.length ? byPnl[byPnl.length - 1] : null,
+    averageHoldWinMinutes: average(winners.map((trade) => trade.holdMinutes)),
+    averageHoldLossMinutes: average(losers.map((trade) => trade.holdMinutes)),
+    dayTradeShare: closed.length ? sameDay.length / closed.length : null,
+    byKind: group(closed, (trade) => kindNames[trade.kind]),
+    bySymbol: group(closed, (trade) => trade.symbol),
+    byTimeOfDay: group(closed, (trade) => sessionOf(trade.openedAt)),
+  };
+}
+
+/** "45s", "12 min", "3.5 hr", or "2.0 days". */
+export function formatDuration(minutes: number): string {
+  if (minutes < 1) return `${Math.round(minutes * 60)}s`;
+  if (minutes < 90) return `${Math.round(minutes)} min`;
+  if (minutes < 60 * 36) return `${(minutes / 60).toFixed(1)} hr`;
+  return `${(minutes / 1440).toFixed(1)} days`;
+}

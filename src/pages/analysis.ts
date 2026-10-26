@@ -1,0 +1,260 @@
+import { cell, element, type Page, setSigned } from "../dom";
+import { direction, formatPercent, formatSignedMoney } from "../format";
+import { analyzeTrades, type TradeAnalysis } from "../marketApi";
+import { contractLabel } from "../portfolio";
+import { onStoreChange, store } from "../store";
+import {
+  type ClosedTrade,
+  closedTrades,
+  formatDuration,
+  type TradeGroup,
+  tradeStats,
+} from "../tradeStats";
+
+const ANALYSIS_KEY = "paper-analysis-v1";
+const MIN_TRADES_FOR_AI = 3;
+
+interface SavedAnalysis {
+  analysis: TradeAnalysis;
+  /** Milliseconds since 1970. */
+  time: number;
+  closedCount: number;
+}
+
+function loadSaved(): SavedAnalysis | null {
+  try {
+    return JSON.parse(localStorage.getItem(ANALYSIS_KEY) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+const newYorkTime = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** A compact version of each closed trade for the AI, with times in market hours. */
+function forAi(trade: ClosedTrade) {
+  return {
+    label: trade.label,
+    kind: trade.kind,
+    quantity: trade.quantity,
+    entryPrice: Number(trade.entryPrice.toFixed(2)),
+    exitPrice: trade.exitPrice,
+    pnl: Number(trade.pnl.toFixed(2)),
+    returnPercent: Number((trade.returnFraction * 100).toFixed(1)),
+    openedNewYorkTime: newYorkTime.format(trade.openedAt),
+    held: formatDuration(trade.holdMinutes),
+    ...(trade.note ? { note: trade.note } : {}),
+  };
+}
+
+function openPositionsForAi() {
+  const { account, prices } = store;
+  return [
+    ...Object.values(account.positions).map((position) => ({
+      label: position.symbol,
+      quantity: position.quantity,
+      averageCost: Number(position.averageCost.toFixed(2)),
+      currentPrice: prices[position.symbol] ?? null,
+    })),
+    ...Object.values(account.options).map((position) => ({
+      label: contractLabel(position.underlying, position),
+      contracts: position.quantity,
+      premiumPaid: position.averageCost,
+      currentMark: prices[position.contractSymbol] ?? null,
+    })),
+  ];
+}
+
+function timeAgo(time: number): string {
+  const minutes = Math.round((Date.now() - time) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} hr ago`;
+  return new Date(time).toLocaleDateString();
+}
+
+function listItems(id: string, items: HTMLLIElement[]) {
+  element(id).replaceChildren(...items);
+}
+
+function item(title: string, detail: string, className = ""): HTMLLIElement {
+  const li = document.createElement("li");
+  if (className) li.className = className;
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  const span = document.createElement("span");
+  span.textContent = detail;
+  li.append(strong, span);
+  return li;
+}
+
+export function createAnalysisPage(): Page {
+  let visible = false;
+  let analyzing = false;
+  let saved = loadSaved();
+  const status = element("ai-status");
+  const button = element<HTMLButtonElement>("analyze-button");
+
+  function renderGroups(id: string, groups: TradeGroup[]) {
+    element(id).replaceChildren(
+      ...groups.map((group) => {
+        const row = document.createElement("tr");
+        row.append(
+          cell(group.name, "symbol"),
+          cell(
+            `${group.trades} trade${group.trades === 1 ? "" : "s"}`,
+            "muted",
+          ),
+          cell(`${Math.round(group.winRate * 100)}% won`, "muted"),
+          cell(formatSignedMoney(group.pnl), direction(group.pnl)),
+        );
+        return row;
+      }),
+    );
+  }
+
+  function renderStats(closed: ClosedTrade[]) {
+    const stats = tradeStats(closed);
+    element("analysis-empty").hidden = closed.length > 0;
+    element("analysis-body").hidden = closed.length === 0;
+    if (closed.length === 0) return;
+
+    element("stat-closed").textContent = `${stats.closed} (${stats.wins} won)`;
+    element("stat-win-rate").textContent =
+      stats.winRate === null ? "—" : `${Math.round(stats.winRate * 100)}%`;
+    setSigned("stat-pnl", stats.totalPnl, formatSignedMoney(stats.totalPnl));
+    element("stat-profit-factor").textContent =
+      stats.profitFactor === null
+        ? stats.wins > 0
+          ? "No losses yet"
+          : "—"
+        : stats.profitFactor.toFixed(2);
+    element("stat-average-win").textContent =
+      stats.averageWin === null ? "—" : formatSignedMoney(stats.averageWin);
+    element("stat-average-win").className = "up";
+    element("stat-average-loss").textContent =
+      stats.averageLoss === null ? "—" : formatSignedMoney(stats.averageLoss);
+    element("stat-average-loss").className = "down";
+    const hold = (minutes: number | null) =>
+      minutes === null ? "—" : formatDuration(minutes);
+    element("stat-hold").textContent =
+      `${hold(stats.averageHoldWinMinutes)} / ${hold(stats.averageHoldLossMinutes)}`;
+    element("stat-day-trades").textContent =
+      stats.dayTradeShare === null
+        ? "—"
+        : `${Math.round(stats.dayTradeShare * 100)}%`;
+    element("stat-best-worst").textContent =
+      stats.best && stats.worst && stats.closed > 1
+        ? `Best: ${stats.best.label} ${formatSignedMoney(stats.best.pnl)} (${formatPercent(stats.best.returnFraction)}). Worst: ${stats.worst.label} ${formatSignedMoney(stats.worst.pnl)} (${formatPercent(stats.worst.returnFraction)}).`
+        : "";
+
+    renderGroups("by-kind", stats.byKind);
+    renderGroups("by-symbol", stats.bySymbol);
+    renderGroups("by-time", stats.byTimeOfDay);
+  }
+
+  function renderAi(closedCount: number) {
+    const enough = closedCount >= MIN_TRADES_FOR_AI;
+    button.disabled = analyzing || !enough;
+    button.textContent = analyzing
+      ? "Analyzing…"
+      : saved
+        ? "Analyze again"
+        : "Analyze my trades";
+    if (!analyzing && !status.classList.contains("error")) {
+      const needed = MIN_TRADES_FOR_AI - closedCount;
+      status.textContent = enough
+        ? ""
+        : `Close ${needed} more trade${needed === 1 ? "" : "s"} to unlock the AI coach.`;
+    }
+
+    element("ai-result").hidden = saved === null;
+    if (!saved) return;
+    const { analysis } = saved;
+    element("ai-summary").textContent = analysis.summary;
+    listItems(
+      "ai-strategies",
+      analysis.strategies.map((strategy) =>
+        item(strategy.name, strategy.evidence),
+      ),
+    );
+    listItems(
+      "ai-patterns",
+      analysis.patterns.map((pattern) =>
+        item(pattern.finding, pattern.evidence, `effect-${pattern.effect}`),
+      ),
+    );
+    listItems(
+      "ai-try-next",
+      analysis.tryNext.map((tip) => {
+        const li = document.createElement("li");
+        li.textContent = tip;
+        return li;
+      }),
+    );
+    const newTrades = closedCount - saved.closedCount;
+    element("ai-meta").textContent =
+      `Analyzed ${timeAgo(saved.time)} from ${saved.closedCount} closed trades.` +
+      (newTrades > 0
+        ? ` You've closed ${newTrades} more since; analyze again to include them.`
+        : "");
+  }
+
+  function render() {
+    if (!visible) return;
+    const closed = closedTrades(store.account.trades);
+    renderStats(closed);
+    renderAi(closed.length);
+  }
+
+  async function analyze() {
+    const closed = closedTrades(store.account.trades);
+    analyzing = true;
+    status.className = "status";
+    status.textContent = "Reading your trades…";
+    render();
+    try {
+      const { best: _best, worst: _worst, ...stats } = tradeStats(closed);
+      const analysis = await analyzeTrades({
+        stats,
+        closedTrades: closed.map(forAi),
+        openPositions: openPositionsForAi(),
+      });
+      saved = { analysis, time: Date.now(), closedCount: closed.length };
+      localStorage.setItem(ANALYSIS_KEY, JSON.stringify(saved));
+      status.textContent = "";
+    } catch (error) {
+      status.textContent = (error as Error).message;
+      status.className = "status error";
+    } finally {
+      analyzing = false;
+      render();
+    }
+  }
+
+  button.addEventListener("click", () => void analyze());
+  onStoreChange(render);
+
+  return {
+    show() {
+      visible = true;
+      // A reset clears the trades; drop an analysis of trades that no longer exist.
+      if (saved && store.account.trades.length === 0) {
+        saved = null;
+        localStorage.removeItem(ANALYSIS_KEY);
+      }
+      render();
+    },
+    hide() {
+      visible = false;
+    },
+  };
+}
