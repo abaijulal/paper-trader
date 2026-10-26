@@ -1,6 +1,12 @@
 import { cell, element, type Page, setSigned, tradeTimeFormat } from "../dom";
 import { direction, formatMoney, formatSignedMoney } from "../format";
-import { filterTrades, type Trade, type TradeFilter } from "../portfolio";
+import {
+  filterTrades,
+  type Trade,
+  type TradeFilter,
+  tradeLabel,
+  tradeTotal,
+} from "../portfolio";
 import { onStoreChange, resetAccount, store } from "../store";
 
 export function createLogPage(): Page {
@@ -32,7 +38,7 @@ export function createLogPage(): Page {
     const total = (side: Trade["side"]) =>
       trades
         .filter((trade) => trade.side === side)
-        .reduce((sum, trade) => sum + trade.quantity * trade.price, 0);
+        .reduce((sum, trade) => sum + tradeTotal(trade), 0);
     const realized = trades.reduce(
       (sum, trade) => sum + (trade.realizedPnl ?? 0),
       0,
@@ -52,10 +58,19 @@ export function createLogPage(): Page {
             trade.side === "buy" ? "Buy" : "Sell",
             trade.side === "buy" ? "up" : "down",
           ),
-          cell(trade.symbol, "symbol"),
-          cell(String(trade.quantity)),
+          cell(
+            trade.note
+              ? `${tradeLabel(trade)} · ${trade.note}`
+              : tradeLabel(trade),
+            "symbol",
+          ),
+          cell(
+            trade.contract
+              ? `${trade.quantity} contract${trade.quantity === 1 ? "" : "s"}`
+              : String(trade.quantity),
+          ),
           cell(formatMoney(trade.price)),
-          cell(formatMoney(trade.quantity * trade.price)),
+          cell(formatMoney(tradeTotal(trade))),
           trade.realizedPnl === undefined
             ? cell("—", "muted")
             : cell(

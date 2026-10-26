@@ -2,6 +2,7 @@ import "./style.css";
 import { element, type Page } from "./dom";
 import { createHomePage } from "./pages/home";
 import { createLogPage } from "./pages/log";
+import { createOptionsPage } from "./pages/options";
 import { createTradePage } from "./pages/trade";
 import { onStoreChange, store } from "./store";
 
@@ -12,11 +13,18 @@ function showSearchError(message: string | null) {
 }
 
 const trade = createTradePage(showSearchError);
+const options = createOptionsPage(showSearchError);
 
 /** Opens a symbol on the Trade page, from search or a position. */
 function openSymbol(symbol: string) {
   trade.openSymbol(symbol);
   location.hash = "#trade";
+}
+
+/** Opens a symbol's option chain. */
+function openOptions(symbol: string) {
+  options.openSymbol(symbol);
+  location.hash = "#options";
 }
 
 /** Pages still to be built show a short note about what's coming. */
@@ -31,16 +39,13 @@ function comingSoon(title: string, text: string): Page {
 }
 
 const pages: Record<string, { page: Page; elementId: string }> = {
-  home: { page: createHomePage(openSymbol), elementId: "page-home" },
+  home: {
+    page: createHomePage(openSymbol, openOptions),
+    elementId: "page-home",
+  },
   trade: { page: trade, elementId: "page-trade" },
   log: { page: createLogPage(), elementId: "page-log" },
-  options: {
-    page: comingSoon(
-      "Options",
-      "Coming next: option chains for any ticker, buying calls and puts with paper money, and their Greeks.",
-    ),
-    elementId: "page-coming",
-  },
+  options: { page: options, elementId: "page-options" },
   analysis: {
     page: comingSoon(
       "Analysis",
@@ -98,7 +103,12 @@ element("symbol-form").addEventListener("submit", (event) => {
   }
   input.value = "";
   input.blur();
-  openSymbol(wanted);
+  // Searching from Options shows that stock's options; anywhere else, its chart.
+  if (currentPage === "options") {
+    openOptions(wanted);
+  } else {
+    openSymbol(wanted);
+  }
 });
 
 /** The market is open if any quote we have says so. */

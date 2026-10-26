@@ -21,6 +21,7 @@ import {
   type Timeframe,
 } from "../marketApi";
 import {
+  openPnl,
   equity,
   placeMarketOrder,
   type Side,
@@ -196,20 +197,12 @@ export function createTradePage(
     chart.setCostLine(held ? held.averageCost : null);
 
     const positions = Object.values(account.positions);
-    const openPnl = positions.reduce(
-      (total, position) =>
-        total +
-        unrealizedPnl(
-          position,
-          prices[position.symbol] ?? position.averageCost,
-        ),
-      0,
-    );
+    const open = openPnl(account, prices);
     element("account-equity").textContent = formatMoney(
       equity(account, prices),
     );
     element("account-cash").textContent = formatMoney(account.cash);
-    setSigned("account-open-pnl", openPnl, formatSignedMoney(openPnl));
+    setSigned("account-open-pnl", open, formatSignedMoney(open));
 
     element("positions-rows").replaceChildren(
       ...positions.map((position) => {

@@ -68,3 +68,9 @@ export function setQuotes(quotes: Quote[]): void {
   }
   changed(false);
 }
+
+/** Stores the latest mark (fair price) of option contracts, by contract symbol. */
+export function setMarks(marks: Record<string, number>): void {
+  Object.assign(store.prices, marks);
+  changed(false);
+}

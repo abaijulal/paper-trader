@@ -292,7 +292,7 @@ button {
   font-size: 12px;
 }
 
-#order-quantity {
+.quantity-input {
   width: 100%;
   padding: 8px 10px;
   background: var(--background);
@@ -301,7 +301,7 @@ button {
   font-size: 16px;
 }
 
-#order-quantity:focus {
+.quantity-input:focus {
   outline: none;
   border-color: var(--accent);
 }
@@ -944,4 +944,228 @@ h1 {
 .tab-body,
 .card:has(> table) {
   overflow-x: auto;
+}
+
+/* ---------- Options ---------- */
+
+.options-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+/* The side panel's grid area is the Trade page's; here it simply sits in the second column. */
+.options-layout .side-panel {
+  grid-area: auto;
+}
+
+.options-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.options-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px 4px;
+}
+
+.options-header h1 {
+  font-size: 20px;
+}
+
+.expiration-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.expiration-picker select {
+  padding: 6px 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.source-badge {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: rgba(38, 166, 154, 0.15);
+  color: var(--up);
+}
+
+.source-badge[data-source="estimated"] {
+  background: rgba(240, 185, 11, 0.15);
+  color: var(--warn);
+}
+
+.source-badge:empty {
+  display: none;
+}
+
+.options-help {
+  margin: 0;
+  padding: 0 16px 8px;
+  font-size: 12px;
+}
+
+.chain-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+}
+
+.chain {
+  font-size: 13px;
+}
+
+.chain th,
+.chain td {
+  padding: 6px 8px;
+  text-align: right;
+}
+
+.chain thead tr:first-child th {
+  top: 0;
+}
+
+.chain thead tr:nth-child(2) th {
+  top: 29px;
+}
+
+.chain-sides th {
+  text-align: center;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chain th.strike,
+.chain td.strike {
+  text-align: center;
+  font-weight: 600;
+  background: var(--panel);
+}
+
+.chain td.tradable {
+  cursor: pointer;
+}
+
+.chain td.itm {
+  background: rgba(41, 98, 255, 0.08);
+}
+
+.chain tr:hover td.tradable {
+  background: rgba(41, 98, 255, 0.16);
+}
+
+.chain td.selected,
+.chain tr:hover td.selected {
+  background: rgba(41, 98, 255, 0.35);
+  color: white;
+}
+
+.chain td.price {
+  font-weight: 600;
+}
+
+.chain .spot-row td {
+  padding: 3px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: rgba(41, 98, 255, 0.12);
+  border-top: 1px solid var(--accent);
+}
+
+.chain-message {
+  margin: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.chain-message[hidden] {
+  display: none;
+}
+
+.contract-name {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.option-quote,
+.greeks {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.option-quote {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.greeks {
+  grid-template-columns: repeat(2, 1fr);
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--background);
+}
+
+.option-quote dt,
+.greeks dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.option-quote dd,
+.greeks dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.order-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.my-options {
+  display: grid;
+  gap: 6px;
+}
+
+.my-option {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  text-align: left;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-option:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .options-layout {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .chain-wrap {
+    max-height: 60vh;
+  }
 }

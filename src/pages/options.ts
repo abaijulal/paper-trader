@@ -1,0 +1,448 @@
+import { daysUntil, formatExpiration } from "../../server/optionDates";
+import { element, flashPrice, type Page, repeat } from "../dom";
+import {
+  direction,
+  formatMoney,
+  formatPercent,
+  formatSignedMoney,
+} from "../format";
+import {
+  fetchOptionChain,
+  fetchQuotes,
+  type OptionChain,
+  type OptionQuote,
+} from "../marketApi";
+import {
+  optionMark,
+  recordHeldMarks,
+  refreshHeldOptions,
+} from "../optionMarks";
+import {
+  CONTRACT_SIZE,
+  contractLabel,
+  optionUnrealizedPnl,
+  placeOptionOrder,
+  type Side,
+} from "../portfolio";
+import { onStoreChange, setAccount, setQuotes, store } from "../store";
+
+const CHAIN_POLL_MS = 5000;
+const HELD_POLL_MS = 15000;
+const VIEW_KEY = "paper-view-v1";
+
+export interface OptionsPage extends Page {
+  /** Shows `symbol`'s option chain (nearest expiration unless one is given). */
+  openSymbol(symbol: string, expiration?: number): void;
+}
+
+function savedSymbol(): string {
+  try {
+    return JSON.parse(localStorage.getItem(VIEW_KEY) ?? "{}").symbol ?? "AAPL";
+  } catch {
+    return "AAPL";
+  }
+}
+
+const numberOrDash = (value: number | null) =>
+  value === null ? "—" : value.toLocaleString("en-US");
+const priceOrDash = (value: number) => (value > 0 ? value.toFixed(2) : "—");
+
+export function createOptionsPage(
+  showSearchError: (message: string | null) => void,
+): OptionsPage {
+  let symbol = "";
+  let expiration: number | undefined;
+  let chain: OptionChain | null = null;
+  /** The contract in the order ticket; kept even if the chain moves to another expiration. */
+  let selected: { underlying: string; quote: OptionQuote } | null = null;
+  let viewVersion = 0;
+  let visible = false;
+  let scrollToMoney = false;
+  let stopPolling = () => {};
+
+  const chainWrap = element("chain-wrap");
+  const message = element("chain-message");
+
+  // ---------- Loading ----------
+
+  async function load(nextSymbol: string, nextExpiration?: number) {
+    const version = ++viewVersion;
+    const changingSymbol = nextSymbol !== symbol;
+    if (changingSymbol) {
+      message.textContent = `Loading ${nextSymbol} options…`;
+      message.hidden = false;
+    }
+    try {
+      const next = await fetchOptionChain(nextSymbol, nextExpiration);
+      if (version !== viewVersion) return;
+      showSearchError(null);
+      scrollToMoney = changingSymbol || next.expiration !== chain?.expiration;
+      symbol = next.symbol;
+      expiration = next.expiration;
+      applyChain(next);
+    } catch (error) {
+      if (version !== viewVersion) return;
+      if (changingSymbol) {
+        showSearchError(`${nextSymbol}: ${(error as Error).message}`);
+        message.textContent = chain
+          ? ""
+          : "Couldn't load options. Search for a stock with listed options, like AAPL.";
+        message.hidden = chain !== null;
+      }
+    }
+  }
+
+  async function poll() {
+    if (!symbol) return;
+    const version = viewVersion;
+    try {
+      const [next, quotes] = await Promise.all([
+        fetchOptionChain(symbol, expiration),
+        fetchQuotes([symbol]),
+      ]);
+      if (version !== viewVersion) return;
+      setQuotes(quotes);
+      applyChain(next);
+    } catch {
+      element("market-status").textContent = "Reconnecting…";
+      element("market-status").dataset.state = "warn";
+    }
+  }
+
+  function applyChain(next: OptionChain) {
+    const previousSpot =
+      chain?.symbol === next.symbol ? chain.underlyingPrice : undefined;
+    chain = next;
+    // Keep the ticket's quote fresh when the selected contract is in this chain.
+    if (selected) {
+      const fresh = [...next.calls, ...next.puts].find(
+        (quote) => quote.contractSymbol === selected?.quote.contractSymbol,
+      );
+      if (fresh) selected = { underlying: next.symbol, quote: fresh };
+    }
+    recordHeldMarks(next);
+    renderHeader(previousSpot);
+    renderExpirations();
+    renderChain();
+    renderTicket();
+  }
+
+  // ---------- Chain ----------
+
+  function renderHeader(previousSpot: number | undefined) {
+    if (!chain) return;
+    element("options-symbol").textContent = chain.symbol;
+    const spot = element("options-spot");
+    spot.textContent = chain.underlyingPrice.toFixed(2);
+    flashPrice(spot, previousSpot, chain.underlyingPrice);
+    const quote = store.quotes[chain.symbol];
+    const change = element("options-change");
+    if (quote) {
+      const move = (quote.price - quote.previousClose) / quote.previousClose;
+      change.textContent = formatPercent(move);
+      change.className = `quote-change ${direction(move)}`;
+    } else {
+      change.textContent = "";
+    }
+    const badge = element("options-source");
+    badge.textContent =
+      chain.source === "live"
+        ? "Live quotes"
+        : "Estimated prices · live chain unavailable";
+    badge.dataset.source = chain.source;
+    badge.title =
+      chain.source === "live"
+        ? "Real bids and asks from Yahoo Finance"
+        : "Black-Scholes prices from the stock's own volatility over the past year";
+  }
+
+  function renderExpirations() {
+    if (!chain) return;
+    const select = element<HTMLSelectElement>("expiration-select");
+    const now = Date.now() / 1000;
+    const wanted = chain.expirations.map(String);
+    const current = [...select.options].map((option) => option.value);
+    if (wanted.join() !== current.join()) {
+      select.replaceChildren(
+        ...chain.expirations.map((date) => {
+          const days = daysUntil(date, now);
+          const label = `${formatExpiration(date, now)} (${days === 0 ? "today" : `${days}d`})`;
+          return new Option(label, String(date));
+        }),
+      );
+    }
+    select.value = String(chain.expiration);
+  }
+
+  function chainCell(
+    text: string,
+    quote: OptionQuote | undefined,
+    className = "",
+  ): HTMLTableCellElement {
+    const td = document.createElement("td");
+    td.textContent = quote ? text : "";
+    const classes = [className];
+    if (quote) {
+      td.dataset.contract = quote.contractSymbol;
+      classes.push("tradable");
+      if (quote.inTheMoney) classes.push("itm");
+      if (quote.contractSymbol === selected?.quote.contractSymbol) {
+        classes.push("selected");
+      }
+    }
+    td.className = classes.filter(Boolean).join(" ");
+    return td;
+  }
+
+  /** The six cells for one side, in the order given (calls read outward-in, puts inward-out). */
+  function sideCells(quote: OptionQuote | undefined, order: string[]) {
+    const values: Record<string, string> = quote
+      ? {
+          delta: quote.greeks ? quote.greeks.delta.toFixed(2) : "—",
+          iv: quote.impliedVolatility
+            ? `${(quote.impliedVolatility * 100).toFixed(1)}%`
+            : "—",
+          oi: numberOrDash(quote.openInterest),
+          volume: numberOrDash(quote.volume),
+          bid: priceOrDash(quote.bid),
+          ask: priceOrDash(quote.ask),
+        }
+      : {};
+    return order.map((key) =>
+      chainCell(
+        values[key] ?? "",
+        quote,
+        key === "bid" || key === "ask" ? "price" : "muted",
+      ),
+    );
+  }
+
+  function renderChain() {
+    if (!chain) return;
+    const byStrike = new Map<
+      number,
+      { call?: OptionQuote; put?: OptionQuote }
+    >();
+    for (const call of chain.calls) byStrike.set(call.strike, { call });
+    for (const put of chain.puts) {
+      byStrike.set(put.strike, { ...byStrike.get(put.strike), put });
+    }
+    const strikes = [...byStrike.keys()].sort((a, b) => a - b);
+    const rows: HTMLTableRowElement[] = [];
+    let spotShown = false;
+    let spotRow: HTMLTableRowElement | null = null;
+    for (const strike of strikes) {
+      if (!spotShown && strike > chain.underlyingPrice) {
+        spotRow = spotDivider(chain);
+        rows.push(spotRow);
+        spotShown = true;
+      }
+      const { call, put } = byStrike.get(strike) ?? {};
+      const row = document.createElement("tr");
+      const strikeCell = document.createElement("td");
+      strikeCell.className = "strike";
+      strikeCell.textContent = strike.toFixed(2);
+      row.append(
+        ...sideCells(call, ["delta", "iv", "oi", "volume", "bid", "ask"]),
+        strikeCell,
+        ...sideCells(put, ["bid", "ask", "volume", "oi", "iv", "delta"]),
+      );
+      rows.push(row);
+    }
+    if (!spotShown) {
+      spotRow = spotDivider(chain);
+      rows.push(spotRow);
+    }
+    element("chain-rows").replaceChildren(...rows);
+    message.hidden = strikes.length > 0;
+    message.textContent = "No contracts for this expiration.";
+    if (scrollToMoney && spotRow) {
+      scrollToMoney = false;
+      chainWrap.scrollTop =
+        spotRow.offsetTop - chainWrap.clientHeight / 2 + spotRow.clientHeight;
+    }
+  }
+
+  function spotDivider(current: OptionChain): HTMLTableRowElement {
+    const row = document.createElement("tr");
+    row.className = "spot-row";
+    const td = document.createElement("td");
+    td.colSpan = 13;
+    td.textContent = `${current.symbol} ${current.underlyingPrice.toFixed(2)}`;
+    row.append(td);
+    return row;
+  }
+
+  // ---------- Order ticket ----------
+
+  function buyPrice(quote: OptionQuote) {
+    return quote.ask > 0 ? quote.ask : quote.last;
+  }
+
+  function sellPrice(quote: OptionQuote) {
+    return quote.bid > 0 ? quote.bid : quote.last;
+  }
+
+  function contracts(): number {
+    return Number(element<HTMLInputElement>("option-quantity").value);
+  }
+
+  function renderTicket() {
+    element("option-pick-hint").hidden = selected !== null;
+    element("option-ticket").hidden = selected === null;
+    if (!selected) return;
+    const { underlying, quote } = selected;
+    element("option-contract").textContent = contractLabel(underlying, quote);
+    element("option-bid").textContent = priceOrDash(quote.bid);
+    element("option-ask").textContent = priceOrDash(quote.ask);
+    element("option-mark").textContent = optionMark(quote).toFixed(2);
+
+    const greeks = quote.greeks;
+    element("greek-delta").textContent = greeks ? greeks.delta.toFixed(3) : "—";
+    element("greek-gamma").textContent = greeks ? greeks.gamma.toFixed(4) : "—";
+    // Near expiration the math's one-day decay can exceed what the option is worth; it can only lose that much.
+    const dailyDecay = greeks
+      ? Math.max(greeks.theta, -optionMark(quote)) * CONTRACT_SIZE
+      : null;
+    element("greek-theta").textContent =
+      dailyDecay === null ? "—" : `${formatSignedMoney(dailyDecay)}/day`;
+    element("greek-vega").textContent = greeks
+      ? formatMoney(greeks.vega * CONTRACT_SIZE)
+      : "—";
+
+    const quantity = contracts();
+    const premium = buyPrice(quote);
+    const breakeven =
+      quote.type === "call" ? quote.strike + premium : quote.strike - premium;
+    element("option-estimate").textContent =
+      quantity > 0 && premium > 0
+        ? `Buy cost ≈ ${formatMoney(quantity * premium * CONTRACT_SIZE)} (the most you can lose) · breakeven ${formatMoney(breakeven)} at expiration`
+        : "";
+    const held = store.account.options[quote.contractSymbol];
+    element("option-holding").textContent = held
+      ? `You hold ${held.quantity} at ${formatMoney(held.averageCost)}.`
+      : `Cash available: ${formatMoney(store.account.cash)}`;
+    element<HTMLButtonElement>("option-sell").disabled = !held;
+  }
+
+  function placeOrder(side: Side) {
+    const status = element("option-status");
+    if (!selected) return;
+    const { underlying, quote } = selected;
+    const premium = side === "buy" ? buyPrice(quote) : sellPrice(quote);
+    try {
+      const quantity = contracts();
+      setAccount(
+        placeOptionOrder(
+          store.account,
+          {
+            underlying,
+            contract: {
+              contractSymbol: quote.contractSymbol,
+              type: quote.type,
+              strike: quote.strike,
+              expiration: quote.expiration,
+            },
+            side,
+            quantity,
+          },
+          premium,
+          Date.now(),
+        ),
+      );
+      const verb = side === "buy" ? "Bought" : "Sold";
+      status.textContent = `${verb} ${quantity} ${contractLabel(underlying, quote)} at ${formatMoney(premium)}.`;
+      status.className = `order-status ${side === "buy" ? "up" : "down"}`;
+    } catch (error) {
+      status.textContent = (error as Error).message;
+      status.className = "order-status error";
+    }
+  }
+
+  // ---------- Held options ----------
+
+  function renderHeld() {
+    const held = Object.values(store.account.options);
+    element("my-options").replaceChildren(
+      ...held.map((position) => {
+        const mark = store.prices[position.contractSymbol];
+        const pnl = optionUnrealizedPnl(position, mark ?? position.averageCost);
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "my-option";
+        item.title = "Show this contract's chain";
+        item.addEventListener("click", () => {
+          void load(position.underlying, position.expiration);
+        });
+        const name = document.createElement("strong");
+        name.textContent = contractLabel(position.underlying, position);
+        const detail = document.createElement("span");
+        detail.className = "muted";
+        detail.textContent = `${position.quantity} × paid ${formatMoney(position.averageCost)} · mark ${mark === undefined ? "…" : formatMoney(mark)}`;
+        const pnlText = document.createElement("span");
+        pnlText.className = direction(pnl);
+        pnlText.textContent = formatSignedMoney(pnl);
+        item.append(name, detail, pnlText);
+        return item;
+      }),
+    );
+    element("my-options-empty").hidden = held.length > 0;
+  }
+
+  function render() {
+    if (!visible) return;
+    renderTicket();
+    renderHeld();
+  }
+
+  // ---------- Wiring ----------
+
+  element("chain-rows").addEventListener("click", (event) => {
+    const cell = (event.target as HTMLElement).closest<HTMLElement>(
+      "td[data-contract]",
+    );
+    if (!cell || !chain) return;
+    const quote = [...chain.calls, ...chain.puts].find(
+      (candidate) => candidate.contractSymbol === cell.dataset.contract,
+    );
+    if (!quote) return;
+    selected = { underlying: chain.symbol, quote };
+    element("option-status").textContent = "";
+    renderChain();
+    renderTicket();
+  });
+  element("expiration-select").addEventListener("change", (event) => {
+    void load(symbol, Number((event.target as HTMLSelectElement).value));
+  });
+  element("option-quantity").addEventListener("input", renderTicket);
+  element("option-buy").addEventListener("click", () => placeOrder("buy"));
+  element("option-sell").addEventListener("click", () => placeOrder("sell"));
+  onStoreChange(render);
+
+  return {
+    show() {
+      visible = true;
+      if (!symbol) void load(savedSymbol());
+      render();
+      const stopChain = repeat(() => void poll(), CHAIN_POLL_MS);
+      const stopHeld = repeat(
+        () =>
+          void refreshHeldOptions(
+            expiration === undefined ? undefined : { symbol, expiration },
+          ),
+        HELD_POLL_MS,
+      );
+      stopPolling = () => {
+        stopChain();
+        stopHeld();
+      };
+    },
+    hide() {
+      visible = false;
+      stopPolling();
+    },
+    openSymbol(next: string, nextExpiration?: number) {
+      void load(next, nextExpiration);
+    },
+  };
+}

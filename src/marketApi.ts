@@ -1,6 +1,8 @@
 import type { ChartData, Quote, Timeframe } from "../server/marketData";
+import type { OptionChain } from "../server/options";
 
 export type { Candle, ChartData, Quote, Timeframe } from "../server/marketData";
+export type { OptionChain, OptionQuote } from "../server/options";
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path);
@@ -21,4 +23,13 @@ export function fetchChart(
 export async function fetchQuotes(symbols: string[]): Promise<Quote[]> {
   const query = new URLSearchParams({ symbols: symbols.join(",") });
   return (await getJson<{ quotes: Quote[] }>(`/api/quotes?${query}`)).quotes;
+}
+
+export function fetchOptionChain(
+  symbol: string,
+  expiration?: number,
+): Promise<OptionChain> {
+  const query = new URLSearchParams({ symbol });
+  if (expiration) query.set("date", String(expiration));
+  return getJson(`/api/options?${query}`);
 }

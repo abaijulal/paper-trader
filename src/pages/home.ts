@@ -20,10 +20,16 @@ import {
   formatSignedMoney,
 } from "../format";
 import { fetchQuotes } from "../marketApi";
+import { refreshHeldOptions } from "../optionMarks";
 import {
+  CONTRACT_SIZE,
+  contractLabel,
   equity,
+  openPnl,
+  optionUnrealizedPnl,
   realizedPnl,
   STARTING_CASH,
+  tradeLabel,
   unrealizedPnl,
 } from "../portfolio";
 import { onStoreChange, setQuotes, store } from "../store";
@@ -46,7 +52,12 @@ const INDEXES = [
 const localSeconds = (ms: number) =>
   (ms / 1000 - new Date(ms).getTimezoneOffset() * 60) as UTCTimestamp;
 
-export function createHomePage(openSymbol: (symbol: string) => void): Page {
+const OPTIONS_POLL_MS = 10000;
+
+export function createHomePage(
+  openSymbol: (symbol: string) => void,
+  openOptions: (symbol: string) => void,
+): Page {
   const equityChart = createChart(element("equity-chart"), {
     autoSize: true,
     layout: {
@@ -95,16 +106,8 @@ export function createHomePage(openSymbol: (symbol: string) => void): Page {
     );
     element("home-today").classList.add("hero-change");
     element("home-cash").textContent = formatMoney(store.account.cash);
-    const openPnl = Object.values(store.account.positions).reduce(
-      (total, position) =>
-        total +
-        unrealizedPnl(
-          position,
-          store.prices[position.symbol] ?? position.averageCost,
-        ),
-      0,
-    );
-    setSigned("home-open-pnl", openPnl, formatSignedMoney(openPnl));
+    const open = openPnl(store.account, store.prices);
+    setSigned("home-open-pnl", open, formatSignedMoney(open));
     const realized = realizedPnl(store.account);
     setSigned("home-realized-pnl", realized, formatSignedMoney(realized));
     const totalReturn = (value - STARTING_CASH) / STARTING_CASH;
@@ -159,54 +162,96 @@ export function createHomePage(openSymbol: (symbol: string) => void): Page {
     );
   }
 
+  interface HoldingCard {
+    key: string;
+    title: string;
+    detail: string;
+    /** Live price (stock) or mark (option), if known yet. */
+    price: number | undefined;
+    value: number;
+    pnl: number;
+    cost: number;
+    open: () => void;
+  }
+
+  function holdingCards(): HoldingCard[] {
+    const stocks = Object.values(store.account.positions).map((position) => {
+      const price = store.prices[position.symbol];
+      const quote = store.quotes[position.symbol];
+      const dayMove = quote
+        ? ` · ${formatPercent((quote.price - quote.previousClose) / quote.previousClose)} today`
+        : "";
+      return {
+        key: position.symbol,
+        title: position.symbol,
+        detail: `${position.quantity} shares · avg ${formatMoney(position.averageCost)}${dayMove}`,
+        price,
+        value: position.quantity * (price ?? position.averageCost),
+        pnl: unrealizedPnl(position, price ?? position.averageCost),
+        cost: position.quantity * position.averageCost,
+        open: () => openSymbol(position.symbol),
+      };
+    });
+    const options = Object.values(store.account.options).map((position) => {
+      const mark = store.prices[position.contractSymbol];
+      const contracts = position.quantity === 1 ? "contract" : "contracts";
+      return {
+        key: position.contractSymbol,
+        title: contractLabel(position.underlying, position),
+        detail: `${position.quantity} ${contracts} · paid ${formatMoney(position.averageCost)}`,
+        price: mark,
+        value:
+          position.quantity * CONTRACT_SIZE * (mark ?? position.averageCost),
+        pnl: optionUnrealizedPnl(position, mark ?? position.averageCost),
+        cost: position.quantity * CONTRACT_SIZE * position.averageCost,
+        open: () => openOptions(position.underlying),
+      };
+    });
+    return [...stocks, ...options];
+  }
+
   function renderPositions() {
-    const positions = Object.values(store.account.positions);
+    const cards = holdingCards();
     element("home-positions").replaceChildren(
-      ...positions.map((position) => {
-        const price = store.prices[position.symbol];
-        const shown = price ?? position.averageCost;
-        const pnl = unrealizedPnl(position, shown);
-        const quote = store.quotes[position.symbol];
+      ...cards.map((holding) => {
         const card = document.createElement("button");
         card.type = "button";
         card.className = "position-card";
-        card.title = `Open ${position.symbol} on the chart`;
-        card.addEventListener("click", () => openSymbol(position.symbol));
+        card.title = `Open ${holding.title}`;
+        card.addEventListener("click", holding.open);
 
         const top = document.createElement("div");
         top.className = "position-top";
-        const symbol = document.createElement("strong");
-        symbol.textContent = position.symbol;
+        const title = document.createElement("strong");
+        title.textContent = holding.title;
         const priceText = document.createElement("span");
         priceText.className = "position-price";
-        priceText.textContent = price === undefined ? "…" : formatMoney(price);
-        top.append(symbol, priceText);
+        priceText.textContent =
+          holding.price === undefined ? "…" : formatMoney(holding.price);
+        top.append(title, priceText);
 
         const detail = document.createElement("div");
         detail.className = "position-detail muted";
-        const dayMove = quote
-          ? ` · ${formatPercent((quote.price - quote.previousClose) / quote.previousClose)} today`
-          : "";
-        detail.textContent = `${position.quantity} shares · avg ${formatMoney(position.averageCost)}${dayMove}`;
+        detail.textContent = holding.detail;
 
         const bottom = document.createElement("div");
         bottom.className = "position-top";
         const value = document.createElement("span");
-        value.textContent = formatMoney(position.quantity * shown);
+        value.textContent = formatMoney(holding.value);
         const pnlText = document.createElement("span");
-        pnlText.className = direction(pnl);
-        pnlText.textContent = `${formatSignedMoney(pnl)} (${formatPercent(pnl / (position.averageCost * position.quantity))})`;
+        pnlText.className = direction(holding.pnl);
+        pnlText.textContent = `${formatSignedMoney(holding.pnl)} (${formatPercent(holding.pnl / holding.cost)})`;
         bottom.append(value, pnlText);
 
         card.append(top, detail, bottom);
-        if (price !== undefined) {
-          flashPrice(priceText, shownPrices[position.symbol], price);
-          shownPrices[position.symbol] = price;
+        if (holding.price !== undefined) {
+          flashPrice(priceText, shownPrices[holding.key], holding.price);
+          shownPrices[holding.key] = holding.price;
         }
         return card;
       }),
     );
-    element("home-positions-empty").hidden = positions.length > 0;
+    element("home-positions-empty").hidden = cards.length > 0;
   }
 
   function renderRecentTrades() {
@@ -220,7 +265,7 @@ export function createHomePage(openSymbol: (symbol: string) => void): Page {
             trade.side === "buy" ? "Buy" : "Sell",
             trade.side === "buy" ? "up" : "down",
           ),
-          cell(`${trade.quantity} ${trade.symbol}`, "symbol"),
+          cell(`${trade.quantity} ${tradeLabel(trade)}`, "symbol"),
           cell(formatMoney(trade.price)),
         );
         return row;
@@ -245,7 +290,15 @@ export function createHomePage(openSymbol: (symbol: string) => void): Page {
       visible = true;
       chartedSnapshots = -1;
       render();
-      stopPolling = repeat(() => void poll(), HOME_POLL_MS);
+      const stopQuotes = repeat(() => void poll(), HOME_POLL_MS);
+      const stopOptions = repeat(
+        () => void refreshHeldOptions(),
+        OPTIONS_POLL_MS,
+      );
+      stopPolling = () => {
+        stopQuotes();
+        stopOptions();
+      };
     },
     hide() {
       visible = false;

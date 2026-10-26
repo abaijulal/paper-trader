@@ -1,4 +1,9 @@
+import type { OptionType } from "../server/blackScholes";
+import { formatExpiration, hasExpired } from "../server/optionDates";
+
 export const STARTING_CASH = 100_000;
+/** One option contract covers 100 shares. */
+export const CONTRACT_SIZE = 100;
 const STORAGE_KEY = "paper-account-v1";
 
 export type Side = "buy" | "sell";
@@ -6,6 +11,23 @@ export type Side = "buy" | "sell";
 export interface Position {
   symbol: string;
   quantity: number;
+  averageCost: number;
+}
+
+export interface OptionContract {
+  /** The standard contract name, e.g. AAPL261030C00350000. */
+  contractSymbol: string;
+  type: OptionType;
+  strike: number;
+  /** Seconds since 1970, midnight UTC of the expiration date. */
+  expiration: number;
+}
+
+export interface OptionPosition extends OptionContract {
+  underlying: string;
+  /** Contracts held. */
+  quantity: number;
+  /** Premium paid per share (the quoted option price). */
   averageCost: number;
 }
 
@@ -19,11 +41,17 @@ export interface Trade {
   price: number;
   /** Profit or loss locked in by a sell; absent for buys. */
   realizedPnl?: number;
+  /** Set for option trades; then `symbol` is the stock and `quantity` counts contracts. */
+  contract?: OptionContract;
+  /** Set when the app made the trade itself, such as an option expiring. */
+  note?: string;
 }
 
 export interface Account {
   cash: number;
   positions: Record<string, Position>;
+  /** Option positions by contract symbol. */
+  options: Record<string, OptionPosition>;
   /** Newest first. */
   trades: Trade[];
 }
@@ -37,10 +65,76 @@ export interface Order {
 export type KeyValueStorage = Pick<Storage, "getItem" | "setItem">;
 
 export function newAccount(): Account {
-  return { cash: STARTING_CASH, positions: {}, trades: [] };
+  return { cash: STARTING_CASH, positions: {}, options: {}, trades: [] };
 }
 
 const roundCents = (amount: number) => Math.round(amount * 100) / 100;
+
+interface Holding {
+  quantity: number;
+  averageCost: number;
+}
+
+interface Fill {
+  cash: number;
+  /** What's left of the holding after the fill, or null if it's closed. */
+  holding: Holding | null;
+  realizedPnl?: number;
+}
+
+/**
+ * The shared rules for buying and selling shares or contracts: enough cash to buy,
+ * enough held to sell, average cost on buys, and locked-in profit on sells.
+ */
+function fill(
+  cash: number,
+  held: Holding | undefined,
+  side: Side,
+  quantity: number,
+  price: number,
+  multiplier: number,
+  units: { one: string; many: string; of: string },
+  allowZeroPrice = false,
+): Fill {
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    throw new Error(`Enter a whole number of ${units.many}, 1 or more.`);
+  }
+  if (!(price > 0) && !(allowZeroPrice && price === 0)) {
+    throw new Error("No live price yet. Wait a moment and try again.");
+  }
+  const total = roundCents(quantity * price * multiplier);
+  if (side === "buy") {
+    if (total > cash) {
+      throw new Error(
+        `Not enough cash: that costs ${total.toFixed(2)} and you have ${cash.toFixed(2)}.`,
+      );
+    }
+    const quantityAfter = (held?.quantity ?? 0) + quantity;
+    const costAfter =
+      (held ? held.quantity * held.averageCost : 0) + quantity * price;
+    return {
+      cash: roundCents(cash - total),
+      holding: {
+        quantity: quantityAfter,
+        averageCost: costAfter / quantityAfter,
+      },
+    };
+  }
+  if (!held || held.quantity < quantity) {
+    const owned = held?.quantity ?? 0;
+    throw new Error(
+      `You only own ${owned} ${owned === 1 ? units.one : units.many} of ${units.of}.`,
+    );
+  }
+  return {
+    cash: roundCents(cash + total),
+    holding:
+      held.quantity === quantity
+        ? null
+        : { ...held, quantity: held.quantity - quantity },
+    realizedPnl: roundCents((price - held.averageCost) * quantity * multiplier),
+  };
+}
 
 /** Fills a market order at `price`, returning the updated account. Throws with a reason it can't fill. */
 export function placeMarketOrder(
@@ -50,15 +144,21 @@ export function placeMarketOrder(
   time: number,
 ): Account {
   const { symbol, side, quantity } = order;
-  if (!Number.isInteger(quantity) || quantity <= 0) {
-    throw new Error("Enter a whole number of shares, 1 or more.");
-  }
-  if (!(price > 0)) {
-    throw new Error("No live price yet. Wait a moment and try again.");
-  }
-
-  const held = account.positions[symbol];
+  const result = fill(
+    account.cash,
+    account.positions[symbol],
+    side,
+    quantity,
+    price,
+    1,
+    { one: "share", many: "shares", of: symbol },
+  );
   const positions = { ...account.positions };
+  if (result.holding) {
+    positions[symbol] = { symbol, ...result.holding };
+  } else {
+    delete positions[symbol];
+  }
   const trade: Trade = {
     id: `${time}-${account.trades.length}`,
     time,
@@ -67,40 +167,140 @@ export function placeMarketOrder(
     quantity,
     price,
   };
-  const cost = roundCents(quantity * price);
-  let cash: number;
+  if (result.realizedPnl !== undefined) trade.realizedPnl = result.realizedPnl;
+  return {
+    ...account,
+    cash: result.cash,
+    positions,
+    trades: [trade, ...account.trades],
+  };
+}
 
-  if (side === "buy") {
-    if (cost > account.cash) {
-      throw new Error(
-        `Not enough cash: ${quantity} × ${price.toFixed(2)} costs more than you have.`,
-      );
-    }
-    const totalQuantity = (held?.quantity ?? 0) + quantity;
-    const totalCost =
-      (held ? held.quantity * held.averageCost : 0) + quantity * price;
-    positions[symbol] = {
-      symbol,
-      quantity: totalQuantity,
-      averageCost: totalCost / totalQuantity,
-    };
-    cash = roundCents(account.cash - cost);
+export interface OptionOrder {
+  underlying: string;
+  contract: OptionContract;
+  side: Side;
+  /** Contracts. */
+  quantity: number;
+}
+
+/**
+ * Buys to open or sells to close option contracts at `premium` per share (× 100 per contract).
+ * `settlement` marks a close the app made at expiration, which may be at $0.
+ */
+export function placeOptionOrder(
+  account: Account,
+  order: OptionOrder,
+  premium: number,
+  time: number,
+  settlement?: string,
+): Account {
+  const { underlying, contract, side, quantity } = order;
+  const key = contract.contractSymbol;
+  const result = fill(
+    account.cash,
+    account.options[key],
+    side,
+    quantity,
+    premium,
+    CONTRACT_SIZE,
+    {
+      one: "contract",
+      many: "contracts",
+      of: contractLabel(underlying, contract),
+    },
+    settlement !== undefined,
+  );
+  const options = { ...account.options };
+  if (result.holding) {
+    options[key] = { ...contract, underlying, ...result.holding };
   } else {
-    if (!held || held.quantity < quantity) {
-      throw new Error(
-        `You only own ${held?.quantity ?? 0} share${held?.quantity === 1 ? "" : "s"} of ${symbol}.`,
-      );
-    }
-    trade.realizedPnl = roundCents((price - held.averageCost) * quantity);
-    if (held.quantity === quantity) {
-      delete positions[symbol];
-    } else {
-      positions[symbol] = { ...held, quantity: held.quantity - quantity };
-    }
-    cash = roundCents(account.cash + cost);
+    delete options[key];
   }
+  const trade: Trade = {
+    id: `${time}-${account.trades.length}`,
+    time,
+    symbol: underlying,
+    side,
+    quantity,
+    price: premium,
+    contract,
+  };
+  if (result.realizedPnl !== undefined) trade.realizedPnl = result.realizedPnl;
+  if (settlement) trade.note = settlement;
+  return {
+    ...account,
+    cash: result.cash,
+    options,
+    trades: [trade, ...account.trades],
+  };
+}
 
-  return { cash, positions, trades: [trade, ...account.trades] };
+/** What an option is worth at expiration: how far in the money it finished. */
+export function intrinsicValue(
+  contract: Pick<OptionContract, "type" | "strike">,
+  stockPrice: number,
+): number {
+  return contract.type === "call"
+    ? Math.max(0, stockPrice - contract.strike)
+    : Math.max(0, contract.strike - stockPrice);
+}
+
+/**
+ * Closes every expired option at its intrinsic value (worthless if out of the money).
+ * Options whose stock price isn't known yet are left for a later call.
+ */
+export function settleExpiredOptions(
+  account: Account,
+  stockPrices: Record<string, number>,
+  nowSeconds: number,
+): Account {
+  let settled = account;
+  for (const position of Object.values(account.options)) {
+    const stockPrice = stockPrices[position.underlying];
+    if (
+      !hasExpired(position.expiration, nowSeconds) ||
+      stockPrice === undefined
+    ) {
+      continue;
+    }
+    const value = intrinsicValue(position, stockPrice);
+    settled = placeOptionOrder(
+      settled,
+      {
+        underlying: position.underlying,
+        contract: position,
+        side: "sell",
+        quantity: position.quantity,
+      },
+      value,
+      nowSeconds * 1000,
+      value > 0 ? "Expired in the money" : "Expired worthless",
+    );
+  }
+  return settled;
+}
+
+export function contractLabel(
+  underlying: string,
+  contract: OptionContract,
+): string {
+  const strike = Number.isInteger(contract.strike)
+    ? String(contract.strike)
+    : contract.strike.toFixed(2);
+  return `${underlying} ${strike} ${contract.type === "call" ? "Call" : "Put"} ${formatExpiration(contract.expiration, Date.now() / 1000)}`;
+}
+
+/** "AAPL" for a stock trade, "AAPL 350 Call Oct 30" for an option. */
+export function tradeLabel(trade: Trade): string {
+  return trade.contract
+    ? contractLabel(trade.symbol, trade.contract)
+    : trade.symbol;
+}
+
+/** Dollars that changed hands in a trade. */
+export function tradeTotal(trade: Trade): number {
+  return trade.quantity * trade.price * (trade.contract ? CONTRACT_SIZE : 1);
 }
 
 export function unrealizedPnl(position: Position, price: number): number {
@@ -114,17 +314,59 @@ export function realizedPnl(account: Account): number {
   );
 }
 
-/** Cash plus every position at its latest price (or its cost, if no price is known yet). */
+export function optionUnrealizedPnl(
+  position: OptionPosition,
+  mark: number,
+): number {
+  return (mark - position.averageCost) * position.quantity * CONTRACT_SIZE;
+}
+
+/**
+ * Cash plus every position at its latest price (or its cost, if no price is known yet).
+ * `prices` holds stock prices by symbol and option marks by contract symbol.
+ */
 export function equity(
   account: Account,
   prices: Record<string, number>,
 ): number {
-  return Object.values(account.positions).reduce(
+  const stocks = Object.values(account.positions).reduce(
     (total, position) =>
       total +
       position.quantity * (prices[position.symbol] ?? position.averageCost),
-    account.cash,
+    0,
   );
+  const options = Object.values(account.options).reduce(
+    (total, position) =>
+      total +
+      position.quantity *
+        CONTRACT_SIZE *
+        (prices[position.contractSymbol] ?? position.averageCost),
+    0,
+  );
+  return account.cash + stocks + options;
+}
+
+/** Profit or loss on everything still held, stocks and options. */
+export function openPnl(
+  account: Account,
+  prices: Record<string, number>,
+): number {
+  const stocks = Object.values(account.positions).reduce(
+    (total, position) =>
+      total +
+      unrealizedPnl(position, prices[position.symbol] ?? position.averageCost),
+    0,
+  );
+  const options = Object.values(account.options).reduce(
+    (total, position) =>
+      total +
+      optionUnrealizedPnl(
+        position,
+        prices[position.contractSymbol] ?? position.averageCost,
+      ),
+    0,
+  );
+  return stocks + options;
 }
 
 export interface TradeFilter {
@@ -151,7 +393,8 @@ export function loadAccount(storage: KeyValueStorage): Account {
       typeof saved.positions === "object" &&
       Array.isArray(saved.trades)
     ) {
-      return saved;
+      // Accounts saved before options existed have no options map.
+      return { ...saved, options: saved.options ?? {} };
     }
   } catch {
     // A damaged save falls through to a fresh account rather than breaking the app.

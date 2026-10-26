@@ -1,4 +1,4 @@
-import { get } from "node:https";
+import { fetchJson } from "./http";
 
 /** Chart timeframes, each mapped to the candle size and history length asked of Yahoo. */
 export const TIMEFRAMES = {
@@ -45,16 +45,22 @@ export class ChartError extends Error {
   }
 }
 
-const SYMBOL_PATTERN = /^\^?[A-Z0-9][A-Z0-9.=-]{0,11}$/;
+export const SYMBOL_PATTERN = /^\^?[A-Z0-9][A-Z0-9.=-]{0,11}$/;
+
+/** Reads and checks the `symbol` query parameter. */
+export function readSymbol(params: URLSearchParams): string {
+  const symbol = (params.get("symbol") ?? "").trim().toUpperCase();
+  if (!SYMBOL_PATTERN.test(symbol)) {
+    throw new ChartError(400, "Enter a ticker symbol, like AAPL.");
+  }
+  return symbol;
+}
 
 export function readChartQuery(params: URLSearchParams): {
   symbol: string;
   timeframe: Timeframe;
 } {
-  const symbol = (params.get("symbol") ?? "").trim().toUpperCase();
-  if (!SYMBOL_PATTERN.test(symbol)) {
-    throw new ChartError(400, "Enter a ticker symbol, like AAPL.");
-  }
+  const symbol = readSymbol(params);
   const timeframe = params.get("timeframe") ?? "1m";
   if (!(timeframe in TIMEFRAMES)) {
     throw new ChartError(400, `Unknown timeframe "${timeframe}".`);
@@ -142,42 +148,20 @@ export function parseChart(json: unknown, nowSeconds: number): ChartData {
   };
 }
 
-/** Node 16 has no fetch, so this uses https directly; it also works on Vercel. */
-function fetchJson(url: string): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    const request = get(
-      url,
-      { headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" } },
-      (response) => {
-        let text = "";
-        response.setEncoding("utf8");
-        response.on("data", (chunk: string) => (text += chunk));
-        response.on("end", () => {
-          try {
-            resolve(JSON.parse(text));
-          } catch {
-            reject(
-              new Error(`Market data was not JSON (${response.statusCode})`),
-            );
-          }
-        });
-      },
-    );
-    request.setTimeout(8000, () => request.destroy(new Error("Timed out")));
-    request.on("error", reject);
-  });
-}
-
 export type JsonFetcher = (url: string) => Promise<unknown>;
 
-function chartUrl(symbol: string, interval: string, range: string): string {
+export function chartUrl(
+  symbol: string,
+  interval: string,
+  range: string,
+): string {
   return (
     `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
     `?interval=${interval}&range=${range}`
   );
 }
 
-function errorResult(error: unknown): RouteResult {
+export function errorResult(error: unknown): RouteResult {
   if (error instanceof ChartError) {
     return { status: error.status, body: { error: error.message } };
   }

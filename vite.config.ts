@@ -4,6 +4,7 @@ import {
   handleQuotesRequest,
   type RouteResult,
 } from "./server/marketData";
+import { handleOptionsRequest } from "./server/options";
 
 /** The same routes Vercel serves from api/, run inside the dev server. */
 const API_ROUTES: Record<
@@ -12,6 +13,7 @@ const API_ROUTES: Record<
 > = {
   "/api/chart": handleChartRequest,
   "/api/quotes": handleQuotesRequest,
+  "/api/options": handleOptionsRequest,
 };
 
 function marketApi(): Plugin {

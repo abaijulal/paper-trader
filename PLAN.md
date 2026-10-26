@@ -14,15 +14,18 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-10-26: Trading screen: ticker search, live candlestick chart with volume (TradingView's lightweight-charts), 1m/5m/15m/1h/1D candles, prices refreshed every 2 seconds, Buy/Sell market orders with $100,000 paper cash, average-cost line on the chart, account value, open and realized P&L, positions table, trade log, reset. Saved in the browser. Checked by Claude in the browser with live AAPL and TSLA data; 17 tests pass. Not yet tried by Advait.
 
+- 2026-10-26: Pages: Home (account value, today's change, account-value chart, live S&P/Nasdaq/Dow/VIX tiles, live position cards, recent trades), Trade (chart with zoom −/+/Fit and a Fibonacci retracement tool that snaps to candle highs/lows), Log (all trades, filter by symbol and side, Reset). Advait tried the Fib and asked for more control.
+- 2026-10-26: Fib control: Show/Hide toggle, drag the 0% and 100% lines, settings panel (exact prices, reverse, choose levels including 127.2% and 161.8%). Checked by Claude; not yet tried by Advait.
+- 2026-10-26: Options page: real option chains from Yahoo (calls left, puts right, bid/ask/volume/OI/IV/delta, in-the-money shading, current-price line), all expirations, order ticket with Greeks, cost, and breakeven; buy at the ask, sell to close at the bid; option positions with live marks on Options and Home, in account value and P&L, and in the Log. Expired options settle at intrinsic value. Falls back to Black-Scholes estimates (labeled) if Yahoo blocks the chain. Checked by Claude with live AAPL options; 49 tests pass. Not yet tried by Advait.
+
 ## Next
 
-Advait asked (2026-10-26) for multiple pages. One at a time:
+Advait asked (2026-10-26) for multiple pages. Done: Home, Trade, Log, Options. Still to build, one at a time:
 
-1. Split into pages: **Home** (account value and trade values), **Trade** (live tracker/chart, with zoom in/out buttons), **Log** (trade history).
-2. **Options** page.
-3. **Analysis** page: the strategies Advait has been trying and patterns in their trades.
-4. **Suggestions** page.
-5. **Market sentiment** page.
+1. Advait tries the Fib controls and the Options page.
+2. **Analysis** page: Gemini reads Advait's trades and points out strategies and patterns (Advait chose AI for this).
+3. **Ideas** (suggestions) page: chart signals explained in plain words; practice ideas, not advice.
+4. **Market sentiment** page: indexes, VIX, sectors, and news headlines scored by Gemini.
 
 Later ideas: short selling, limit and stop orders, indicators (moving averages, RSI, MACD), watchlist, a real name, hosting on Vercel so classmates can open a link.
 
@@ -35,6 +38,11 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-10-26: Yahoo Finance for market data (Claude's choice).** Free, no API key or sign-up. It is unofficial and could break; Alpaca or Finnhub are the fallback. Fetched by the server route `/api/chart` (the browser can't call Yahoo directly). Prices refresh every 2 seconds rather than tick by tick.
 - **2026-10-26: Long only, orders fill when the market is closed (Claude's choices).** No short selling yet. After hours, orders fill at the last price so classmates can try it in the evening; the header says "Market closed".
 
+- **2026-10-26: Pages as hash links in one app** (#home, #trade, …) with a TradingView-style left rail. Home is the first page because Advait wants to see account value and live prices first. Each page polls prices only while it's open. Reset moved to the Log page (Claude's choice) so it's harder to hit by accident.
+- **2026-10-26: Options from Yahoo's real chains, falling back to Black-Scholes.** Advait chose real chains with the estimate as a fallback. Yahoo's options data needs a cookie and "crumb" token, which the server fetches and reuses. Options are long only (buy to open, sell to close), filled at the ask/bid like a real broker. Greeks are computed with Black-Scholes from Yahoo's implied volatility.
+- **2026-10-26: AI for Analysis.** Advait chose Gemini (their old key in `.env`) to analyze their trades.
+
 ## Problems
 
-- None yet for the trading app.
+- **2026-10-26: Dev server stuck on an error page** after several quick restarts while server files changed; restarting `npm run dev` fixed it.
+- **2026-10-26: Options side panel in the wrong place.** It inherited the Trade page's `grid-area`, which created an extra grid cell; reset to `auto` on the Options page.

@@ -263,6 +263,7 @@
             <label class="field-label" for="order-quantity">Shares</label>
             <input
               id="order-quantity"
+              class="quantity-input"
               type="number"
               min="1"
               step="1"
@@ -321,6 +322,130 @@
             </p>
           </div>
         </section>
+      </main>
+
+      <!-- ============ Options ============ -->
+      <main class="page options-layout" id="page-options" hidden>
+        <section class="options-main" aria-labelledby="options-heading">
+          <div class="options-header">
+            <h1 id="options-heading">
+              <span id="options-symbol"></span> options
+            </h1>
+            <span class="quote-price" id="options-spot"></span>
+            <span class="quote-change" id="options-change"></span>
+            <label class="expiration-picker">
+              Expiration
+              <select id="expiration-select"></select>
+            </label>
+            <span class="source-badge" id="options-source"></span>
+          </div>
+          <p class="muted options-help">
+            Click a call or put to trade it. Shaded rows are in the money. One
+            contract covers 100 shares.
+          </p>
+          <div class="chain-wrap" id="chain-wrap">
+            <table class="chain">
+              <thead>
+                <tr class="chain-sides">
+                  <th colspan="6">Calls</th>
+                  <th></th>
+                  <th colspan="6">Puts</th>
+                </tr>
+                <tr>
+                  <th title="How much the option moves per $1 in the stock">
+                    Delta
+                  </th>
+                  <th title="Implied volatility">IV</th>
+                  <th title="Open interest">OI</th>
+                  <th>Volume</th>
+                  <th>Bid</th>
+                  <th>Ask</th>
+                  <th class="strike">Strike</th>
+                  <th>Bid</th>
+                  <th>Ask</th>
+                  <th>Volume</th>
+                  <th title="Open interest">OI</th>
+                  <th title="Implied volatility">IV</th>
+                  <th title="How much the option moves per $1 in the stock">
+                    Delta
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="chain-rows"></tbody>
+            </table>
+            <p class="chain-message" id="chain-message">Loading options…</p>
+          </div>
+        </section>
+
+        <aside class="side-panel">
+          <section class="card" aria-labelledby="option-order-heading">
+            <h2 id="option-order-heading">Option order</h2>
+            <p class="muted" id="option-pick-hint">
+              Pick a call or put from the chain.
+            </p>
+            <div id="option-ticket" hidden>
+              <p class="contract-name" id="option-contract"></p>
+              <dl class="option-quote">
+                <div>
+                  <dt>Bid</dt>
+                  <dd id="option-bid"></dd>
+                </div>
+                <div>
+                  <dt>Ask</dt>
+                  <dd id="option-ask"></dd>
+                </div>
+                <div>
+                  <dt>Mark</dt>
+                  <dd id="option-mark"></dd>
+                </div>
+              </dl>
+              <dl class="greeks">
+                <div title="Option price change per $1 move in the stock">
+                  <dt>Delta</dt>
+                  <dd id="greek-delta"></dd>
+                </div>
+                <div title="Delta change per $1 move in the stock">
+                  <dt>Gamma</dt>
+                  <dd id="greek-gamma"></dd>
+                </div>
+                <div title="Value lost per day, per contract">
+                  <dt>Theta</dt>
+                  <dd id="greek-theta"></dd>
+                </div>
+                <div
+                  title="Value change per 1% rise in volatility, per contract"
+                >
+                  <dt>Vega</dt>
+                  <dd id="greek-vega"></dd>
+                </div>
+              </dl>
+              <label class="field-label" for="option-quantity">Contracts</label>
+              <input
+                id="option-quantity"
+                class="quantity-input"
+                type="number"
+                min="1"
+                step="1"
+                value="1"
+              />
+              <p class="order-estimate" id="option-estimate"></p>
+              <div class="order-buttons">
+                <button type="button" class="buy" id="option-buy">Buy</button>
+                <button type="button" class="sell" id="option-sell">
+                  Sell to close
+                </button>
+              </div>
+              <p class="order-holding" id="option-holding"></p>
+            </div>
+            <p class="order-status" id="option-status" role="status"></p>
+          </section>
+
+          <section class="card" aria-labelledby="my-options-heading">
+            <h2 id="my-options-heading">Your options</h2>
+            <div class="my-options" id="my-options"></div>
+            <p class="muted" id="my-options-empty">No options yet.</p>
+          </section>
+        </aside>
       </main>
 
       <!-- ============ Log ============ -->
