@@ -1280,3 +1280,149 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Ideas ---------- */
+
+.watchlist-editor {
+  max-width: 1300px;
+  margin-bottom: 12px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 14px;
+  background: var(--background);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.chip button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+}
+
+.chip button:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.watchlist-add {
+  display: flex;
+  gap: 8px;
+}
+
+.watchlist-add input {
+  width: 160px;
+  padding: 7px 10px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.watchlist-add input::placeholder {
+  text-transform: none;
+}
+
+.scan-status {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.idea-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  max-width: 1300px;
+  margin-bottom: 16px;
+}
+
+.idea-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 6px;
+  border-top: 3px solid var(--muted);
+  background: var(--panel);
+}
+
+.idea-card.lean-bullish {
+  border-top-color: var(--up);
+}
+
+.idea-card.lean-bearish {
+  border-top-color: var(--down);
+}
+
+.idea-card.lean-watch {
+  border-top-color: var(--warn);
+}
+
+.idea-card h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.idea-card p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.lean {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.lean-bullish .lean {
+  color: var(--up);
+}
+
+.lean-bearish .lean {
+  color: var(--down);
+}
+
+.lean-watch .lean {
+  color: var(--warn);
+}
+
+.idea-risk {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.idea-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.idea-actions .ghost-button {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.market-status:empty {
+  display: none;
+}

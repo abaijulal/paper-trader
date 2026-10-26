@@ -2,6 +2,7 @@ import "./style.css";
 import { element, type Page } from "./dom";
 import { createAnalysisPage } from "./pages/analysis";
 import { createHomePage } from "./pages/home";
+import { createIdeasPage } from "./pages/ideas";
 import { createLogPage } from "./pages/log";
 import { createOptionsPage } from "./pages/options";
 import { createTradePage } from "./pages/trade";
@@ -49,11 +50,8 @@ const pages: Record<string, { page: Page; elementId: string }> = {
   options: { page: options, elementId: "page-options" },
   analysis: { page: createAnalysisPage(), elementId: "page-analysis" },
   suggestions: {
-    page: comingSoon(
-      "Ideas",
-      "Coming soon: trade ideas from chart signals, explained in plain words. Practice ideas, not financial advice.",
-    ),
-    elementId: "page-coming",
+    page: createIdeasPage(openSymbol, openOptions),
+    elementId: "page-suggestions",
   },
   sentiment: {
     page: comingSoon(
