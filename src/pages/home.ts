@@ -29,6 +29,7 @@ import {
   optionUnrealizedPnl,
   realizedPnl,
   STARTING_CASH,
+  sideLabel,
   tradeLabel,
   unrealizedPnl,
 } from "../portfolio";
@@ -184,11 +185,11 @@ export function createHomePage(
       return {
         key: position.symbol,
         title: position.symbol,
-        detail: `${position.quantity} shares · avg ${formatMoney(position.averageCost)}${dayMove}`,
+        detail: `${position.quantity > 0 ? `${position.quantity} shares` : `Short ${-position.quantity} shares`} · avg ${formatMoney(position.averageCost)}${dayMove}`,
         price,
         value: position.quantity * (price ?? position.averageCost),
         pnl: unrealizedPnl(position, price ?? position.averageCost),
-        cost: position.quantity * position.averageCost,
+        cost: Math.abs(position.quantity) * position.averageCost,
         open: () => openSymbol(position.symbol),
       };
     });
@@ -261,10 +262,7 @@ export function createHomePage(
         const row = document.createElement("tr");
         row.append(
           cell(shortTimeFormat.format(trade.time), "muted"),
-          cell(
-            trade.side === "buy" ? "Buy" : "Sell",
-            trade.side === "buy" ? "up" : "down",
-          ),
+          cell(sideLabel(trade), trade.side === "buy" ? "up" : "down"),
           cell(`${trade.quantity} ${tradeLabel(trade)}`, "symbol"),
           cell(formatMoney(trade.price)),
         );

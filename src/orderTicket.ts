@@ -15,6 +15,8 @@ import {
   type Order,
   placeMarketOrder,
   type Side,
+  buyingPower,
+  isOpening,
 } from "./portfolio";
 import { setAccount, store } from "./store";
 
@@ -34,23 +36,38 @@ function optionalPrice(id: string, label: string): number | undefined {
   return price;
 }
 
-/** "Risking $50.00 to make $100.00 (1 : 2.0)" for an entry price, quantity, and plan. */
+/**
+ * "Risking $50.00 to make $100.00 (1 : 2.0)" for an entry price, share count, and plan.
+ * The plan's side of the price tells long from short: a stop below the entry (or a target above) is a long.
+ */
 export function riskReward(
   entry: number,
   quantity: number,
   plan: ExitPlan,
 ): string {
+  const long =
+    plan.stopLoss !== undefined
+      ? plan.stopLoss < entry
+      : plan.takeProfit === undefined || plan.takeProfit > entry;
+  const direction = long ? 1 : -1;
+  const shares = Math.abs(quantity);
   const risk =
-    plan.stopLoss !== undefined ? (entry - plan.stopLoss) * quantity : null;
+    plan.stopLoss !== undefined
+      ? (entry - plan.stopLoss) * shares * direction
+      : null;
   const reward =
-    plan.takeProfit !== undefined ? (plan.takeProfit - entry) * quantity : null;
+    plan.takeProfit !== undefined
+      ? (plan.takeProfit - entry) * shares * direction
+      : null;
   if (risk !== null && reward !== null && risk > 0 && reward > 0) {
     return `Risking ${formatMoney(risk)} to make ${formatMoney(reward)} (1 : ${(reward / risk).toFixed(1)})`;
   }
-  if (risk !== null && risk > 0)
+  if (risk !== null && risk > 0) {
     return `Risking ${formatMoney(risk)} if the stop is hit`;
-  if (reward !== null && reward > 0)
+  }
+  if (reward !== null && reward > 0) {
     return `${formatSignedMoney(reward)} if the target is hit`;
+  }
   return "";
 }
 
@@ -80,32 +97,41 @@ export function createOrderTicket(
     const data = current();
     if (!data) return;
     try {
-      const plan: ExitPlan =
-        side === "buy"
-          ? {
-              stopLoss: optionalPrice("ticket-stop", "stop loss"),
-              takeProfit: optionalPrice("ticket-target", "take profit"),
-            }
-          : {};
+      // A stop, target, and setup belong to trades that open (or add to) a position.
+      const opening = isOpening(store.account, data.symbol, side);
+      const plan: ExitPlan = opening
+        ? {
+            stopLoss: optionalPrice("ticket-stop", "stop loss"),
+            takeProfit: optionalPrice("ticket-target", "take profit"),
+          }
+        : {};
       const order: Order = {
         symbol: data.symbol,
         side,
         quantity: quantity(),
         ...plan,
-        setup:
-          side === "buy"
-            ? element<HTMLSelectElement>("ticket-setup").value
-            : undefined,
+        setup: opening
+          ? element<HTMLSelectElement>("ticket-setup").value
+          : undefined,
         reason: input("ticket-reason").value.trim() || undefined,
       };
       if (orderType === "market") {
-        if (side === "buy") checkExitPlan(data.price, plan);
+        if (opening) {
+          checkExitPlan(data.price, plan, side === "buy" ? "long" : "short");
+        }
+        const verb = opening
+          ? side === "buy"
+            ? "Bought"
+            : "Shorted"
+          : side === "buy"
+            ? "Bought back"
+            : "Sold";
         setAccount(
           placeMarketOrder(store.account, order, data.price, Date.now()),
         );
         show(
           status,
-          `${side === "buy" ? "Bought" : "Sold"} ${order.quantity} ${data.symbol} at ${formatMoney(data.price)}.`,
+          `${verb} ${order.quantity} ${data.symbol} at ${formatMoney(data.price)}.`,
           side === "buy" ? "up" : "down",
         );
       } else {
@@ -228,13 +254,21 @@ export function createOrderTicket(
     }
     element("ticket-risk").textContent = planText;
     element("order-holding").textContent = held
-      ? `You own ${held.quantity} at ${formatMoney(held.averageCost)} avg.`
-      : `Cash available: ${formatMoney(account.cash)}`;
+      ? held.quantity > 0
+        ? `You own ${held.quantity} at ${formatMoney(held.averageCost)} avg.`
+        : `You're short ${-held.quantity} at ${formatMoney(held.averageCost)} avg.`
+      : `Available to trade: ${formatMoney(buyingPower(account))}`;
+    // Sell opens a short when you don't own the stock; Buy covers when you're short.
+    element("buy-button").textContent =
+      held && held.quantity < 0 ? "Buy to cover" : "Buy";
+    element("sell-button").textContent =
+      held && held.quantity > 0 ? "Sell" : "Short";
 
     // Exit plan card
     element("exit-plan-card").hidden = !held;
     if (held && data) {
-      element("exit-plan-symbol").textContent = data.symbol;
+      element("exit-plan-symbol").textContent =
+        held.quantity > 0 ? data.symbol : `${data.symbol} (short)`;
       for (const [id, value] of [
         ["plan-stop", held.stopLoss],
         ["plan-target", held.takeProfit],

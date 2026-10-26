@@ -1,13 +1,15 @@
 import { formatMoney } from "./format";
 import {
   type Account,
+  buyingPower,
   type ExitPlan,
+  isOpening,
   type Order,
   type PendingOrder,
   placeMarketOrder,
 } from "./portfolio";
 
-/** The setups offered when buying, so Analysis can compare how each works for you. */
+/** The setups offered when opening a trade, so Analysis can compare how each works for you. */
 export const SETUPS = [
   "Breakout",
   "Pullback / dip buy",
@@ -19,21 +21,36 @@ export const SETUPS = [
   "Other",
 ];
 
-/** Throws if a long position's stop isn't below `price` or its target isn't above it. */
-export function checkExitPlan(price: number, plan: ExitPlan): void {
+export type Direction = "long" | "short";
+
+/**
+ * Throws unless the stop is on the losing side of `price` and the target on the winning side:
+ * below and above for a long, above and below for a short.
+ */
+export function checkExitPlan(
+  price: number,
+  plan: ExitPlan,
+  direction: Direction = "long",
+): void {
+  const long = direction === "long";
+  const where = (side: "below" | "above") =>
+    `${side} the price (${formatMoney(price)})`;
   if (plan.stopLoss !== undefined) {
-    if (!(plan.stopLoss > 0))
+    if (!(plan.stopLoss > 0)) {
       throw new Error("The stop loss must be a price above $0.");
-    if (plan.stopLoss >= price) {
+    }
+    if (long ? plan.stopLoss >= price : plan.stopLoss <= price) {
       throw new Error(
-        `Put the stop loss below the price (${formatMoney(price)}).`,
+        `Put the stop loss ${where(long ? "below" : "above")}${long ? "" : " for a short"}.`,
       );
     }
   }
-  if (plan.takeProfit !== undefined && plan.takeProfit <= price) {
-    throw new Error(
-      `Put the take profit above the price (${formatMoney(price)}).`,
-    );
+  if (plan.takeProfit !== undefined) {
+    if (long ? plan.takeProfit <= price : plan.takeProfit >= price) {
+      throw new Error(
+        `Put the take profit ${where(long ? "above" : "below")}${long ? "" : " for a short"}.`,
+      );
+    }
   }
 }
 
@@ -45,28 +62,17 @@ export function setExitPlan(
   price: number,
 ): Account {
   const position = account.positions[symbol];
-  if (!position) throw new Error(`You don't own any ${symbol}.`);
-  checkExitPlan(price, plan);
+  if (!position) throw new Error(`You have no ${symbol} position.`);
+  checkExitPlan(price, plan, position.quantity > 0 ? "long" : "short");
   const { stopLoss: _stop, takeProfit: _target, ...rest } = position;
   const updated = { ...rest };
-  if (plan.stopLoss !== undefined)
+  if (plan.stopLoss !== undefined) {
     Object.assign(updated, { stopLoss: plan.stopLoss });
+  }
   if (plan.takeProfit !== undefined) {
     Object.assign(updated, { takeProfit: plan.takeProfit });
   }
   return { ...account, positions: { ...account.positions, [symbol]: updated } };
-}
-
-function pendingTotals(account: Account, symbol: string, ignoreId?: string) {
-  const others = account.orders.filter((order) => order.id !== ignoreId);
-  return {
-    buyCash: others
-      .filter((order) => order.side === "buy")
-      .reduce((sum, order) => sum + order.quantity * order.limitPrice, 0),
-    sellShares: others
-      .filter((order) => order.side === "sell" && order.symbol === symbol)
-      .reduce((sum, order) => sum + order.quantity, 0),
-  };
 }
 
 function checkLimit(
@@ -75,28 +81,48 @@ function checkLimit(
   limitPrice: number,
   ignoreId?: string,
 ) {
-  if (!Number.isInteger(order.quantity) || order.quantity <= 0) {
+  const { symbol, side, quantity } = order;
+  if (!Number.isInteger(quantity) || quantity <= 0) {
     throw new Error("Enter a whole number of shares, 1 or more.");
   }
   if (!(limitPrice > 0)) throw new Error("Enter a limit price above $0.");
-  const pending = pendingTotals(account, order.symbol, ignoreId);
-  if (order.side === "buy") {
-    if (order.quantity * limitPrice + pending.buyCash > account.cash) {
+  const others = account.orders.filter((pending) => pending.id !== ignoreId);
+  const owned = account.positions[symbol]?.quantity ?? 0;
+  const pendingShares = others
+    .filter((pending) => pending.symbol === symbol && pending.side === side)
+    .reduce((sum, pending) => sum + pending.quantity, 0);
+  const already = pendingShares
+    ? ` and already have ${side} orders for ${pendingShares}`
+    : "";
+
+  if (side === "sell" && owned > 0) {
+    if (quantity + pendingShares > owned) {
       throw new Error(
-        pending.buyCash > 0
-          ? "Not enough cash for this order on top of your other open buy orders."
-          : "Not enough cash for this order.",
+        `You own ${owned} ${symbol}${already}. Sell up to that; short separately once it's sold.`,
       );
     }
-    checkExitPlan(limitPrice, order);
-  } else {
-    const owned = account.positions[order.symbol]?.quantity ?? 0;
-    if (order.quantity + pending.sellShares > owned) {
-      throw new Error(
-        `You own ${owned} ${order.symbol}${pending.sellShares ? ` and already have sell orders for ${pending.sellShares}` : ""}.`,
-      );
-    }
+    return;
   }
+  if (side === "buy" && owned < 0) {
+    if (quantity + pendingShares > -owned) {
+      throw new Error(
+        `You're short ${-owned} ${symbol}${already}. Cover up to that; buy more separately.`,
+      );
+    }
+    return;
+  }
+  // Opening a long or short: it needs buying power, counting other opening orders.
+  const committed = others
+    .filter((pending) => isOpening(account, pending.symbol, pending.side))
+    .reduce((sum, pending) => sum + pending.quantity * pending.limitPrice, 0);
+  if (quantity * limitPrice + committed > buyingPower(account)) {
+    throw new Error(
+      committed > 0
+        ? "Not enough cash for this order on top of your other open orders."
+        : "Not enough cash for this order.",
+    );
+  }
+  checkExitPlan(limitPrice, order, side === "buy" ? "long" : "short");
 }
 
 /** Queues a limit order: a buy fills at or below `limitPrice`, a sell at or above it. */
@@ -197,32 +223,31 @@ export function processOrders(
   for (const position of Object.values(current.positions)) {
     const price = prices[position.symbol];
     if (price === undefined) continue;
-    const trigger =
-      position.stopLoss !== undefined && price <= position.stopLoss
-        ? "stop"
-        : position.takeProfit !== undefined && price >= position.takeProfit
-          ? "target"
-          : null;
+    const long = position.quantity > 0;
+    const shares = Math.abs(position.quantity);
+    const stopHit =
+      position.stopLoss !== undefined &&
+      (long ? price <= position.stopLoss : price >= position.stopLoss);
+    const targetHit =
+      position.takeProfit !== undefined &&
+      (long ? price >= position.takeProfit : price <= position.takeProfit);
+    const trigger = stopHit ? "stop" : targetHit ? "target" : null;
     if (!trigger) continue;
+    const closingSide = long ? "sell" : "buy";
     current = placeMarketOrder(
       current,
-      {
-        symbol: position.symbol,
-        side: "sell",
-        quantity: position.quantity,
-        trigger,
-      },
+      { symbol: position.symbol, side: closingSide, quantity: shares, trigger },
       price,
       time,
     );
     const pnl = current.trades[0].realizedPnl ?? 0;
     events.push({
-      message: `${trigger === "stop" ? "Stop loss" : "Take profit"} hit: sold ${position.quantity} ${position.symbol} at ${formatMoney(price)} (${pnl >= 0 ? "+" : "−"}${formatMoney(Math.abs(pnl))}).`,
+      message: `${trigger === "stop" ? "Stop loss" : "Take profit"} hit: ${long ? "sold" : "bought back"} ${shares} ${position.symbol} at ${formatMoney(price)} (${pnl >= 0 ? "+" : "−"}${formatMoney(Math.abs(pnl))}).`,
       tone: pnl >= 0 ? "up" : "down",
     });
-    // Sell orders for shares that were just sold can never fill.
+    // Orders to close shares that were just closed can never fill.
     const stale = current.orders.filter(
-      (order) => order.side === "sell" && order.symbol === position.symbol,
+      (order) => order.side === closingSide && order.symbol === position.symbol,
     );
     if (stale.length > 0) {
       current = {
@@ -230,7 +255,7 @@ export function processOrders(
         orders: current.orders.filter((order) => !stale.includes(order)),
       };
       events.push({
-        message: `Cancelled your sell limit on ${position.symbol}: the position is closed.`,
+        message: `Cancelled your ${closingSide} limit on ${position.symbol}: the position is closed.`,
         tone: "neutral",
       });
     }

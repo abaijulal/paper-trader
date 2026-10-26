@@ -1,10 +1,10 @@
 import { CONTRACT_SIZE, type Trade, tradeLabel } from "./portfolio";
 
-/** One sell matched with the buys it closed (oldest buys first). */
+/** One closing trade matched with the trades it closed (oldest first): a sell closing buys, or a buy covering a short. */
 export interface ClosedTrade {
   label: string;
   symbol: string;
-  kind: "stock" | "call" | "put";
+  kind: "stock" | "short" | "call" | "put";
   quantity: number;
   entryPrice: number;
   exitPrice: number;
@@ -65,6 +65,8 @@ export interface TradeStats {
 }
 
 interface Lot {
+  /** "buy" for shares or contracts bought, "sell" for shares sold short. */
+  side: Trade["side"];
   quantity: number;
   price: number;
   time: number;
@@ -78,7 +80,7 @@ function exitKind(trade: Trade): ExitKind {
   return "by hand";
 }
 
-/** Pairs every sell with the buys it closed, first in first out. */
+/** Pairs every closing trade with the opening trades it closed, first in first out. */
 export function closedTrades(trades: Trade[]): ClosedTrade[] {
   const lots = new Map<string, Lot[]>();
   const closed: ClosedTrade[] = [];
@@ -87,8 +89,10 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
     const key = trade.contract?.contractSymbol ?? trade.symbol;
     const open = lots.get(key) ?? [];
     lots.set(key, open);
-    if (trade.side === "buy") {
+    // A trade on the same side as what's open (or with nothing open) opens more.
+    if (open.length === 0 || open[0].side === trade.side) {
       open.push({
+        side: trade.side,
         quantity: trade.quantity,
         price: trade.price,
         time: trade.time,
@@ -97,6 +101,7 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
       });
       continue;
     }
+    const coveringShort = open[0].side === "sell";
     let remaining = trade.quantity;
     let cost = 0;
     let openedAt = trade.time;
@@ -118,11 +123,19 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
     const multiplier = trade.contract ? CONTRACT_SIZE : 1;
     const entryPrice = cost / matched;
     const pnl =
-      trade.realizedPnl ?? (trade.price - entryPrice) * matched * multiplier;
+      trade.realizedPnl ??
+      (trade.price - entryPrice) *
+        matched *
+        multiplier *
+        (coveringShort ? -1 : 1);
     closed.push({
       label: tradeLabel(trade),
       symbol: trade.symbol,
-      kind: trade.contract ? trade.contract.type : "stock",
+      kind: trade.contract
+        ? trade.contract.type
+        : coveringShort
+          ? "short"
+          : "stock",
       quantity: matched,
       entryPrice,
       exitPrice: trade.price,
@@ -205,8 +218,15 @@ export function tradeStats(closed: ClosedTrade[]): TradeStats {
     (trade) =>
       newYorkParts(trade.openedAt).day === newYorkParts(trade.closedAt).day,
   );
-  const kindNames = { stock: "Stocks", call: "Calls", put: "Puts" };
-  const stocks = closed.filter((trade) => trade.kind === "stock");
+  const kindNames = {
+    stock: "Stocks",
+    short: "Shorts",
+    call: "Calls",
+    put: "Puts",
+  };
+  const stocks = closed.filter(
+    (trade) => trade.kind === "stock" || trade.kind === "short",
+  );
   return {
     closed: closed.length,
     wins: winners.length,

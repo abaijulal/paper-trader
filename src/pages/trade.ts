@@ -183,14 +183,19 @@ export function createTradePage(
         );
         row.append(
           cell(position.symbol, "symbol"),
-          cell(String(position.quantity)),
+          cell(
+            position.quantity > 0
+              ? String(position.quantity)
+              : `${position.quantity} (short)`,
+            position.quantity > 0 ? "" : "down",
+          ),
           cell(formatMoney(position.averageCost)),
           cell(formatMoney(price)),
           cell(formatMoney(position.quantity * price)),
           planCell(position.stopLoss, "down"),
           planCell(position.takeProfit, "up"),
           cell(
-            `${formatSignedMoney(pnl)} (${formatPercent(pnl / (position.averageCost * position.quantity))})`,
+            `${formatSignedMoney(pnl)} (${formatPercent(pnl / (position.averageCost * Math.abs(position.quantity)))})`,
             direction(pnl),
           ),
         );

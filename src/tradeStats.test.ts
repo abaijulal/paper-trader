@@ -171,3 +171,21 @@ describe("setups and exit plans", () => {
     expect(stats.averageLossWithoutStop).toBe(-100);
   });
 });
+
+describe("short trades", () => {
+  it("pairs a short sale with the buy that covered it", () => {
+    const [closed] = closedTrades([
+      trade("buy", "TSLA", 5, 380, at(13), 100),
+      { ...trade("sell", "TSLA", 5, 400, at(10)), setup: "Breakout" },
+    ]);
+    expect(closed).toMatchObject({
+      kind: "short",
+      entryPrice: 400,
+      exitPrice: 380,
+      pnl: 100,
+      setup: "Breakout",
+      holdMinutes: 180,
+    });
+    expect(tradeStats([closed]).byKind[0].name).toBe("Shorts");
+  });
+});

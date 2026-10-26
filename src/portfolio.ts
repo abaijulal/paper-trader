@@ -181,7 +181,39 @@ function withoutEmpty<T extends object>(fields: T): Partial<T> {
   ) as Partial<T>;
 }
 
-/** Fills a market order at `price`, returning the updated account. Throws with a reason it can't fill. */
+/** Cash tied up as collateral for short positions: their value when shorted. */
+export function shortCollateral(account: Account): number {
+  return Object.values(account.positions)
+    .filter((position) => position.quantity < 0)
+    .reduce(
+      (total, position) => total - position.quantity * position.averageCost,
+      0,
+    );
+}
+
+/**
+ * Cash free to open new positions. Shorting adds the sale's proceeds to cash, but both
+ * those proceeds and an equal amount of collateral are set aside until the short is covered.
+ */
+export function buyingPower(account: Account): number {
+  return roundCents(account.cash - 2 * shortCollateral(account));
+}
+
+/** Whether an order adds to the position (or starts one) rather than closing it. */
+export function isOpening(
+  account: Account,
+  symbol: string,
+  side: Side,
+): boolean {
+  const current = account.positions[symbol]?.quantity ?? 0;
+  return current === 0 || (side === "buy" ? current > 0 : current < 0);
+}
+
+/**
+ * Fills a market order at `price`, returning the updated account. Throws with a reason it can't fill.
+ * Positions can be long (positive quantity) or short (negative): selling stock you don't own
+ * shorts it, and buying a stock you're short covers it.
+ */
 export function placeMarketOrder(
   account: Account,
   order: Order,
@@ -189,33 +221,61 @@ export function placeMarketOrder(
   time: number,
 ): Account {
   const { symbol, side, quantity } = order;
-  const result = fill(
-    account.cash,
-    account.positions[symbol],
-    side,
-    quantity,
-    price,
-    1,
-    { one: "share", many: "shares", of: symbol },
-  );
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    throw new Error("Enter a whole number of shares, 1 or more.");
+  }
+  if (!(price > 0)) {
+    throw new Error("No live price yet. Wait a moment and try again.");
+  }
   const held = account.positions[symbol];
+  const current = held?.quantity ?? 0;
+  const after = current + (side === "buy" ? quantity : -quantity);
+  if (current > 0 && after < 0) {
+    throw new Error(
+      `You own ${current} ${symbol}. Sell those first, then short.`,
+    );
+  }
+  if (current < 0 && after > 0) {
+    throw new Error(
+      `You're short ${-current} ${symbol}. Buy ${-current} to cover first, then buy more.`,
+    );
+  }
+
+  const value = roundCents(quantity * price);
+  const opening = isOpening(account, symbol, side);
+  let averageCost = held?.averageCost ?? price;
+  let realized: number | undefined;
+  if (opening) {
+    const available = buyingPower(account);
+    if (value > available) {
+      throw new Error(
+        side === "buy"
+          ? `Not enough cash: that costs ${value.toFixed(2)} and you have ${available.toFixed(2)} available.`
+          : `Not enough cash to short: shorting sets aside cash equal to the shares' value (${value.toFixed(2)}), and you have ${available.toFixed(2)} available.`,
+      );
+    }
+    averageCost =
+      (Math.abs(current) * averageCost + quantity * price) /
+      (Math.abs(current) + quantity);
+  } else {
+    // Closing: a long profits when price rose, a short when it fell.
+    realized = roundCents(
+      (price - averageCost) * quantity * (current > 0 ? 1 : -1),
+    );
+  }
+  const cash = roundCents(account.cash + (side === "buy" ? -value : value));
+
   const positions = { ...account.positions };
-  // A buy may set a new exit plan; otherwise the position keeps the one it had.
+  // An opening order may set a new exit plan; otherwise the position keeps the one it had.
   const plan: ExitPlan =
-    side === "buy" &&
-    (order.stopLoss !== undefined || order.takeProfit !== undefined)
+    opening && (order.stopLoss !== undefined || order.takeProfit !== undefined)
       ? withoutEmpty({ stopLoss: order.stopLoss, takeProfit: order.takeProfit })
       : withoutEmpty({
           stopLoss: held?.stopLoss,
           takeProfit: held?.takeProfit,
         });
-  if (result.holding) {
-    positions[symbol] = {
-      symbol,
-      quantity: result.holding.quantity,
-      averageCost: result.holding.averageCost,
-      ...plan,
-    };
+  if (after !== 0) {
+    positions[symbol] = { symbol, quantity: after, averageCost, ...plan };
   } else {
     delete positions[symbol];
   }
@@ -228,18 +288,13 @@ export function placeMarketOrder(
     price,
     ...plan,
     ...withoutEmpty({
-      setup: side === "buy" ? order.setup : undefined,
+      setup: opening ? order.setup : undefined,
       reason: order.reason,
       trigger: order.trigger,
     }),
   };
-  if (result.realizedPnl !== undefined) trade.realizedPnl = result.realizedPnl;
-  return {
-    ...account,
-    cash: result.cash,
-    positions,
-    trades: [trade, ...account.trades],
-  };
+  if (realized !== undefined) trade.realizedPnl = realized;
+  return { ...account, cash, positions, trades: [trade, ...account.trades] };
 }
 
 export interface OptionOrder {
@@ -362,6 +417,16 @@ export function tradeLabel(trade: Trade): string {
   return trade.contract
     ? contractLabel(trade.symbol, trade.contract)
     : trade.symbol;
+}
+
+/** "Buy" or "Sell", or for stocks "Short" (a sale that opened a short) and "Cover" (a buy that closed one). */
+export function sideLabel(trade: Trade): string {
+  if (!trade.contract) {
+    if (trade.side === "sell" && trade.realizedPnl === undefined)
+      return "Short";
+    if (trade.side === "buy" && trade.realizedPnl !== undefined) return "Cover";
+  }
+  return trade.side === "buy" ? "Buy" : "Sell";
 }
 
 /** Dollars that changed hands in a trade. */

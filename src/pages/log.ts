@@ -4,6 +4,7 @@ import {
   filterTrades,
   type Trade,
   type TradeFilter,
+  sideLabel,
   tradeLabel,
   tradeTotal,
 } from "../portfolio";
@@ -60,10 +61,7 @@ export function createLogPage(): Page {
         const row = document.createElement("tr");
         row.append(
           cell(tradeTimeFormat.format(trade.time)),
-          cell(
-            trade.side === "buy" ? "Buy" : "Sell",
-            trade.side === "buy" ? "up" : "down",
-          ),
+          cell(sideLabel(trade), trade.side === "buy" ? "up" : "down"),
           cell(
             [
               tradeLabel(trade),

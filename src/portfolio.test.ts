@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buyingPower,
   equity,
   loadAccount,
   newAccount,
@@ -77,9 +78,40 @@ describe("paper account", () => {
     );
   });
 
-  it("refuses to sell shares it doesn't own", () => {
-    expect(() => placeMarketOrder(newAccount(), sell(1), 200, 1)).toThrow(
-      "You only own 0 shares of AAPL.",
+  it("shorts a stock it doesn't own and profits when it falls", () => {
+    let account = placeMarketOrder(newAccount(), sell(10), 200, 1);
+    expect(account.positions.AAPL).toMatchObject({
+      quantity: -10,
+      averageCost: 200,
+    });
+    expect(account.cash).toBe(102_000);
+    expect(equity(account, { AAPL: 190 })).toBe(100_100);
+    expect(unrealizedPnl(account.positions.AAPL, 190)).toBe(100);
+    account = placeMarketOrder(account, buy(10), 190, 2);
+    expect(account.positions.AAPL).toBeUndefined();
+    expect(account.trades[0].realizedPnl).toBe(100);
+    expect(account.cash).toBe(100_100);
+  });
+
+  it("sets aside cash for shorts, so they can't exceed the account", () => {
+    const account = placeMarketOrder(newAccount(), sell(400), 200, 1);
+    expect(buyingPower(account)).toBe(20_000);
+    expect(() => placeMarketOrder(account, sell(101), 200, 2)).toThrow(
+      "Not enough cash to short",
+    );
+    expect(() =>
+      placeMarketOrder(account, { ...buy(101), symbol: "TSLA" }, 200, 2),
+    ).toThrow("Not enough cash");
+  });
+
+  it("won't flip from long to short (or back) in one order", () => {
+    const long = placeMarketOrder(newAccount(), buy(5), 200, 1);
+    expect(() => placeMarketOrder(long, sell(10), 200, 2)).toThrow(
+      "You own 5 AAPL. Sell those first, then short.",
+    );
+    const short = placeMarketOrder(newAccount(), sell(5), 200, 1);
+    expect(() => placeMarketOrder(short, buy(10), 200, 2)).toThrow(
+      "You're short 5 AAPL. Buy 5 to cover first, then buy more.",
     );
   });
 
