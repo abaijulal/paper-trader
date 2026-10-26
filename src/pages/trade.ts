@@ -1,4 +1,5 @@
 import { createCandleChart } from "../chartView";
+import { createFibControls } from "../fibControls";
 import {
   cell,
   element,
@@ -7,7 +8,6 @@ import {
   repeat,
   setSigned,
 } from "../dom";
-import { type FibLevel, fibonacciLevels } from "../fibonacci";
 import {
   direction,
   formatMoney,
@@ -31,7 +31,6 @@ import { onStoreChange, setAccount, setQuotes, store } from "../store";
 const LIVE_POLL_MS = 2000;
 const HOLDINGS_POLL_MS = 10000;
 const VIEW_KEY = "paper-view-v1";
-const FIB_KEY = "paper-fib-v1";
 
 function readSaved<T>(key: string, fallback: T): T {
   try {
@@ -61,8 +60,7 @@ export function createTradePage(
   let viewVersion = 0;
   let visible = false;
   let stopPolling = () => {};
-  const fibBySymbol = readSaved<Record<string, FibLevel[]>>(FIB_KEY, {});
-  let drawingFib = false;
+  const fib = createFibControls(chart);
 
   // ---------- Chart ----------
 
@@ -76,12 +74,10 @@ export function createTradePage(
       if (version !== viewVersion) return;
       if (data.symbol !== current?.symbol) {
         element("order-status").textContent = "";
-        cancelFib();
-        chart.setFibLevels(fibBySymbol[data.symbol] ?? null);
+        fib.loadSymbol(data.symbol);
       }
       symbol = data.symbol;
       timeframe = nextTimeframe;
-      renderFibClear();
       localStorage.setItem(VIEW_KEY, JSON.stringify({ symbol, timeframe }));
       showSearchError(null);
       chart.show(data.candles);
@@ -151,62 +147,6 @@ export function createTradePage(
           String(button.dataset.timeframe === timeframe),
         );
       });
-  }
-
-  // ---------- Fibonacci retracement ----------
-
-  function setHint(text: string) {
-    element("tool-hint").textContent = text;
-  }
-
-  function cancelFib() {
-    if (!drawingFib) return;
-    drawingFib = false;
-    chart.cancelPick();
-    chart.markPrice(null);
-    element("fib-button").setAttribute("aria-pressed", "false");
-    setHint("");
-  }
-
-  async function drawFib() {
-    if (drawingFib) {
-      cancelFib();
-      return;
-    }
-    drawingFib = true;
-    element("fib-button").setAttribute("aria-pressed", "true");
-    setHint(
-      "Click where the move started (the swing low for an uptrend). Esc cancels.",
-    );
-    const start = await chart.pickPrice();
-    if (start === null) return;
-    chart.markPrice(start);
-    setHint("Now click where the move ended (the swing high for an uptrend).");
-    const end = await chart.pickPrice();
-    if (end === null) return;
-    drawingFib = false;
-    chart.markPrice(null);
-    element("fib-button").setAttribute("aria-pressed", "false");
-    const levels = fibonacciLevels(start, end);
-    chart.setFibLevels(levels);
-    fibBySymbol[symbol] = levels;
-    localStorage.setItem(FIB_KEY, JSON.stringify(fibBySymbol));
-    setHint(
-      `Fib drawn from ${start.toFixed(2)} to ${end.toFixed(2)}. Pullbacks often pause near 38.2%, 50%, and 61.8%.`,
-    );
-    renderFibClear();
-  }
-
-  function clearFib() {
-    delete fibBySymbol[symbol];
-    localStorage.setItem(FIB_KEY, JSON.stringify(fibBySymbol));
-    chart.setFibLevels(null);
-    setHint("");
-    renderFibClear();
-  }
-
-  function renderFibClear() {
-    element("fib-clear").hidden = !fibBySymbol[symbol];
   }
 
   // ---------- Orders ----------
@@ -315,11 +255,6 @@ export function createTradePage(
   element("zoom-in").addEventListener("click", () => chart.zoomIn());
   element("zoom-out").addEventListener("click", () => chart.zoomOut());
   element("zoom-fit").addEventListener("click", () => chart.fit());
-  element("fib-button").addEventListener("click", () => void drawFib());
-  element("fib-clear").addEventListener("click", clearFib);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") cancelFib();
-  });
   element("buy-button").addEventListener("click", () => placeOrder("buy"));
   element("sell-button").addEventListener("click", () => placeOrder("sell"));
   element("order-quantity").addEventListener("input", render);
@@ -334,7 +269,6 @@ export function createTradePage(
         : "Paper Trader";
       if (!current) void loadView(symbol, timeframe);
       render();
-      renderFibClear();
       const stopChart = repeat(() => void pollChart(), LIVE_POLL_MS);
       const stopHoldings = repeat(() => void pollHoldings(), HOLDINGS_POLL_MS);
       stopPolling = () => {
@@ -344,7 +278,7 @@ export function createTradePage(
     },
     hide() {
       visible = false;
-      cancelFib();
+      fib.cancel();
       stopPolling();
       document.title = "Paper Trader";
     },

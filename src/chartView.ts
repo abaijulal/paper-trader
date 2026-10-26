@@ -6,20 +6,24 @@ import {
   type IPriceLine,
   type UTCTimestamp,
 } from "lightweight-charts";
-import type { FibLevel } from "./fibonacci";
+import { type FibDrawing, fibonacciLevels } from "./fibonacci";
 import type { Candle } from "./marketApi";
 
 const UP = "#26a69a";
 const DOWN = "#ef5350";
-const FIB_COLORS = [
-  "#787b86",
-  "#f23645",
-  "#ff9800",
-  "#4caf50",
-  "#089981",
-  "#00bcd4",
-  "#787b86",
-];
+const FIB_COLORS: Record<number, string> = {
+  0: "#787b86",
+  0.236: "#f23645",
+  0.382: "#ff9800",
+  0.5: "#4caf50",
+  0.618: "#089981",
+  0.786: "#00bcd4",
+  1: "#787b86",
+  1.272: "#9c27b0",
+  1.618: "#e91e63",
+};
+/** How close (in pixels) the pointer must be to grab a Fib line. */
+const GRAB_DISTANCE_PX = 6;
 /** Each zoom click shows this share of the candles (or this many times more). */
 const ZOOM_STEP = 0.6;
 
@@ -69,6 +73,79 @@ export function createCandleChart(container: HTMLElement) {
   let markerLine: IPriceLine | null = null;
   let lastTime = 0;
   let pendingPick: ((price: number | null) => void) | null = null;
+  let fib: FibDrawing | null = null;
+  let draggingFib: "start" | "end" | null = null;
+  let onFibDragged: (drawing: FibDrawing, finished: boolean) => void = () => {};
+
+  function drawFib() {
+    fibLines.forEach((line) => candles.removePriceLine(line));
+    fibLines = [];
+    if (!fib || !fib.visible) return;
+    const drawing = fib;
+    fibLines = fibonacciLevels(drawing.start, drawing.end, drawing.ratios).map(
+      (level) => {
+        const isHandle = level.ratio === 0 || level.ratio === 1;
+        return candles.createPriceLine({
+          price: level.price,
+          color: FIB_COLORS[level.ratio] ?? "#787b86",
+          lineWidth: isHandle ? 2 : 1,
+          lineStyle: 0,
+          axisLabelVisible: true,
+          title: `${(level.ratio * 100).toFixed(1)}%`,
+        });
+      },
+    );
+  }
+
+  /** Which end of the Fib (if any) is under the pointer, for dragging. */
+  function fibHandleAt(y: number): "start" | "end" | null {
+    if (!fib || !fib.visible) return null;
+    for (const handle of ["end", "start"] as const) {
+      const lineY = candles.priceToCoordinate(fib[handle]);
+      if (lineY !== null && Math.abs(lineY - y) <= GRAB_DISTANCE_PX) {
+        return handle;
+      }
+    }
+    return null;
+  }
+
+  const pointerY = (event: PointerEvent) =>
+    event.clientY - container.getBoundingClientRect().top;
+
+  // Pointer events fire before the chart's own mouse handlers, so turning off
+  // panning here lets a drag move the Fib line instead of the chart.
+  container.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (pendingPick) return;
+      const handle = fibHandleAt(pointerY(event));
+      if (!handle) return;
+      draggingFib = handle;
+      chart.applyOptions({ handleScroll: false, handleScale: false });
+      container.setPointerCapture(event.pointerId);
+    },
+    true,
+  );
+  container.addEventListener("pointermove", (event) => {
+    const y = pointerY(event);
+    if (!draggingFib || !fib) {
+      container.classList.toggle("over-fib-handle", fibHandleAt(y) !== null);
+      return;
+    }
+    const price = candles.coordinateToPrice(y);
+    if (price === null) return;
+    fib = { ...fib, [draggingFib]: Math.round(price * 100) / 100 };
+    drawFib();
+    onFibDragged(fib, false);
+  });
+  const endDrag = () => {
+    if (!draggingFib || !fib) return;
+    draggingFib = null;
+    chart.applyOptions({ handleScroll: true, handleScale: true });
+    onFibDragged(fib, true);
+  };
+  container.addEventListener("pointerup", endDrag);
+  container.addEventListener("pointercancel", endDrag);
 
   chart.subscribeClick((param) => {
     if (!pendingPick || !param.point) return;
@@ -178,18 +255,15 @@ export function createCandleChart(container: HTMLElement) {
             });
     },
 
-    setFibLevels(levels: FibLevel[] | null) {
-      fibLines.forEach((line) => candles.removePriceLine(line));
-      fibLines = (levels ?? []).map((level, index) =>
-        candles.createPriceLine({
-          price: level.price,
-          color: FIB_COLORS[index % FIB_COLORS.length],
-          lineWidth: 1,
-          lineStyle: 0,
-          axisLabelVisible: true,
-          title: `${(level.ratio * 100).toFixed(1)}%`,
-        }),
-      );
+    /** Draws (or removes) the user's Fib retracement. */
+    setFib(drawing: FibDrawing | null) {
+      fib = drawing;
+      drawFib();
+    },
+
+    /** Called while the user drags a Fib line, and once more (finished) when they let go. */
+    onFibDragged(listener: (drawing: FibDrawing, finished: boolean) => void) {
+      onFibDragged = listener;
     },
 
     /** A dashed line at the average cost of the shares held, or none. */

@@ -191,10 +191,68 @@
               <button type="button" id="fib-button" aria-pressed="false">
                 Fib retracement
               </button>
-              <button type="button" id="fib-clear" hidden>Clear Fib</button>
+              <button
+                type="button"
+                id="fib-toggle"
+                aria-pressed="true"
+                title="Show or hide the Fib without deleting it"
+                hidden
+              >
+                Hide Fib
+              </button>
+              <button
+                type="button"
+                id="fib-settings-button"
+                aria-pressed="false"
+                aria-controls="fib-panel"
+                hidden
+              >
+                Fib settings
+              </button>
             </div>
             <span class="tool-hint" id="tool-hint" role="status"></span>
           </div>
+          <section
+            class="fib-panel"
+            id="fib-panel"
+            aria-labelledby="fib-panel-heading"
+            hidden
+          >
+            <div class="card-header">
+              <h3 id="fib-panel-heading">Fib retracement</h3>
+              <button
+                type="button"
+                class="icon-button"
+                id="fib-panel-close"
+                aria-label="Close Fib settings"
+              >
+                ×
+              </button>
+            </div>
+            <div class="fib-prices">
+              <label>
+                Start (100%)
+                <input id="fib-start" type="number" step="0.01" />
+              </label>
+              <label>
+                End (0%)
+                <input id="fib-end" type="number" step="0.01" />
+              </label>
+            </div>
+            <button type="button" class="ghost-button" id="fib-reverse">
+              ⇅ Reverse direction
+            </button>
+            <fieldset class="fib-levels">
+              <legend>Levels</legend>
+              <div id="fib-levels"></div>
+            </fieldset>
+            <p class="muted fib-tip">
+              Tip: drag the thick 0% or 100% line on the chart to move it.
+            </p>
+            <button type="button" class="ghost-button danger" id="fib-delete">
+              Delete Fib
+            </button>
+          </section>
           <div class="chart" id="chart"></div>
           <p class="chart-message" id="chart-message">Loading…</p>
         </section>
