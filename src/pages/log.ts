@@ -1,0 +1,112 @@
+import { cell, element, type Page, setSigned, tradeTimeFormat } from "../dom";
+import { direction, formatMoney, formatSignedMoney } from "../format";
+import { filterTrades, type Trade, type TradeFilter } from "../portfolio";
+import { onStoreChange, resetAccount, store } from "../store";
+
+export function createLogPage(): Page {
+  const symbolSelect = element<HTMLSelectElement>("log-symbol");
+  const sideSelect = element<HTMLSelectElement>("log-side");
+  let visible = false;
+
+  function renderSymbolOptions() {
+    const symbols = [
+      ...new Set(store.account.trades.map((trade) => trade.symbol)),
+    ].sort();
+    const chosen = symbols.includes(symbolSelect.value)
+      ? symbolSelect.value
+      : "all";
+    symbolSelect.replaceChildren(
+      new Option("All symbols", "all"),
+      ...symbols.map((symbol) => new Option(symbol, symbol)),
+    );
+    symbolSelect.value = chosen;
+  }
+
+  function render() {
+    if (!visible) return;
+    renderSymbolOptions();
+    const trades = filterTrades(store.account.trades, {
+      symbol: symbolSelect.value,
+      side: sideSelect.value as TradeFilter["side"],
+    });
+    const total = (side: Trade["side"]) =>
+      trades
+        .filter((trade) => trade.side === side)
+        .reduce((sum, trade) => sum + trade.quantity * trade.price, 0);
+    const realized = trades.reduce(
+      (sum, trade) => sum + (trade.realizedPnl ?? 0),
+      0,
+    );
+
+    element("log-count").textContent = String(trades.length);
+    element("log-bought").textContent = formatMoney(total("buy"));
+    element("log-sold").textContent = formatMoney(total("sell"));
+    setSigned("log-realized", realized, formatSignedMoney(realized));
+
+    element("log-rows").replaceChildren(
+      ...trades.map((trade) => {
+        const row = document.createElement("tr");
+        row.append(
+          cell(tradeTimeFormat.format(trade.time)),
+          cell(
+            trade.side === "buy" ? "Buy" : "Sell",
+            trade.side === "buy" ? "up" : "down",
+          ),
+          cell(trade.symbol, "symbol"),
+          cell(String(trade.quantity)),
+          cell(formatMoney(trade.price)),
+          cell(formatMoney(trade.quantity * trade.price)),
+          trade.realizedPnl === undefined
+            ? cell("—", "muted")
+            : cell(
+                formatSignedMoney(trade.realizedPnl),
+                direction(trade.realizedPnl),
+              ),
+        );
+        return row;
+      }),
+    );
+    const empty = element("log-empty");
+    empty.hidden = trades.length > 0;
+    empty.textContent =
+      store.account.trades.length === 0
+        ? "No trades yet. Buy or sell on the Trade page and every order shows up here."
+        : "No trades match these filters.";
+  }
+
+  symbolSelect.addEventListener("change", render);
+  sideSelect.addEventListener("change", render);
+
+  // Reset needs a second click, so one stray click can't wipe the account.
+  let resetArmed = false;
+  const resetButton = element("reset-button");
+  const resetStatus = element("reset-status");
+  resetButton.addEventListener("click", () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetButton.textContent = "Click again to erase everything";
+      setTimeout(() => {
+        resetArmed = false;
+        resetButton.textContent = "Reset to $100,000";
+      }, 4000);
+      return;
+    }
+    resetArmed = false;
+    resetButton.textContent = "Reset to $100,000";
+    resetAccount();
+    resetStatus.textContent = "Account reset to $100,000.";
+  });
+
+  onStoreChange(render);
+
+  return {
+    show() {
+      visible = true;
+      resetStatus.textContent = "";
+      render();
+    },
+    hide() {
+      visible = false;
+    },
+  };
+}

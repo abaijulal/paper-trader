@@ -127,6 +127,19 @@ export function equity(
   );
 }
 
+export interface TradeFilter {
+  symbol: string;
+  side: "all" | "buy" | "sell";
+}
+
+export function filterTrades(trades: Trade[], filter: TradeFilter): Trade[] {
+  return trades.filter(
+    (trade) =>
+      (filter.symbol === "all" || trade.symbol === filter.symbol) &&
+      (filter.side === "all" || trade.side === filter.side),
+  );
+}
+
 export function loadAccount(storage: KeyValueStorage): Account {
   try {
     const saved = JSON.parse(

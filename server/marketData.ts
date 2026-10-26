@@ -170,6 +170,23 @@ function fetchJson(url: string): Promise<unknown> {
 
 export type JsonFetcher = (url: string) => Promise<unknown>;
 
+function chartUrl(symbol: string, interval: string, range: string): string {
+  return (
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
+    `?interval=${interval}&range=${range}`
+  );
+}
+
+function errorResult(error: unknown): RouteResult {
+  if (error instanceof ChartError) {
+    return { status: error.status, body: { error: error.message } };
+  }
+  return {
+    status: 502,
+    body: { error: "Couldn't reach the market data service. Retrying…" },
+  };
+}
+
 export async function handleChartRequest(
   params: URLSearchParams,
   fetcher: JsonFetcher = fetchJson,
@@ -177,18 +194,57 @@ export async function handleChartRequest(
   try {
     const { symbol, timeframe } = readChartQuery(params);
     const { interval, range } = TIMEFRAMES[timeframe];
-    const url =
-      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
-      `?interval=${interval}&range=${range}`;
-    const json = await fetcher(url);
+    const json = await fetcher(chartUrl(symbol, interval, range));
     return { status: 200, body: parseChart(json, Date.now() / 1000) };
   } catch (error) {
-    if (error instanceof ChartError) {
-      return { status: error.status, body: { error: error.message } };
+    return errorResult(error);
+  }
+}
+
+export type Quote = Omit<ChartData, "candles">;
+
+export const MAX_QUOTE_SYMBOLS = 20;
+
+export function readQuoteSymbols(params: URLSearchParams): string[] {
+  const symbols = (params.get("symbols") ?? "")
+    .split(",")
+    .map((symbol) => symbol.trim().toUpperCase())
+    .filter(Boolean);
+  if (symbols.length === 0 || symbols.length > MAX_QUOTE_SYMBOLS) {
+    throw new ChartError(400, `Ask for 1 to ${MAX_QUOTE_SYMBOLS} symbols.`);
+  }
+  const invalid = symbols.find((symbol) => !SYMBOL_PATTERN.test(symbol));
+  if (invalid) {
+    throw new ChartError(400, `"${invalid}" isn't a ticker symbol.`);
+  }
+  return [...new Set(symbols)];
+}
+
+/** Live prices for several symbols at once. Symbols that fail are left out rather than failing the rest. */
+export async function handleQuotesRequest(
+  params: URLSearchParams,
+  fetcher: JsonFetcher = fetchJson,
+): Promise<RouteResult> {
+  try {
+    const symbols = readQuoteSymbols(params);
+    const now = Date.now() / 1000;
+    const results = await Promise.allSettled(
+      symbols.map(async (symbol) => {
+        const { candles: _candles, ...quote } = parseChart(
+          await fetcher(chartUrl(symbol, "1d", "1d")),
+          now,
+        );
+        return quote;
+      }),
+    );
+    const quotes = results.flatMap((result) =>
+      result.status === "fulfilled" ? [result.value] : [],
+    );
+    if (quotes.length === 0) {
+      throw new Error("Every quote failed");
     }
-    return {
-      status: 502,
-      body: { error: "Couldn't reach the market data service. Retrying…" },
-    };
+    return { status: 200, body: { quotes } };
+  } catch (error) {
+    return errorResult(error);
   }
 }

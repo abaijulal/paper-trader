@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { handleChartRequest, parseChart } from "./marketData";
+import {
+  handleChartRequest,
+  handleQuotesRequest,
+  parseChart,
+} from "./marketData";
 
 const yahooReply = {
   chart: {
@@ -74,5 +78,28 @@ describe("market data", () => {
     );
     expect(result.status).toBe(400);
     expect(called).toBe(false);
+  });
+});
+
+describe("quotes for several symbols", () => {
+  it("leaves out a symbol that fails instead of failing them all", async () => {
+    const result = await handleQuotesRequest(
+      new URLSearchParams({ symbols: "AAPL,ZZZZZZ" }),
+      async (url) =>
+        url.includes("AAPL") ? yahooReply : { chart: { result: null } },
+    );
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({
+      quotes: [{ symbol: "AAPL", price: 101 }],
+    });
+    expect(result.body).not.toHaveProperty("quotes.0.candles");
+  });
+
+  it("refuses too many symbols", async () => {
+    const symbols = Array.from({ length: 21 }, (_, index) => `S${index}`).join(
+      ",",
+    );
+    const result = await handleQuotesRequest(new URLSearchParams({ symbols }));
+    expect(result.status).toBe(400);
   });
 });

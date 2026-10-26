@@ -1,16 +1,24 @@
-import type { ChartData, Timeframe } from "../server/marketData";
+import type { ChartData, Quote, Timeframe } from "../server/marketData";
 
-export type { Candle, ChartData, Timeframe } from "../server/marketData";
+export type { Candle, ChartData, Quote, Timeframe } from "../server/marketData";
 
-export async function fetchChart(
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(path);
+  const body = (await response.json()) as T | { error: string };
+  if (typeof body === "object" && body !== null && "error" in body) {
+    throw new Error(body.error);
+  }
+  return body as T;
+}
+
+export function fetchChart(
   symbol: string,
   timeframe: Timeframe,
 ): Promise<ChartData> {
-  const query = new URLSearchParams({ symbol, timeframe });
-  const response = await fetch(`/api/chart?${query}`);
-  const body = (await response.json()) as ChartData | { error: string };
-  if ("error" in body) {
-    throw new Error(body.error);
-  }
-  return body;
+  return getJson(`/api/chart?${new URLSearchParams({ symbol, timeframe })}`);
+}
+
+export async function fetchQuotes(symbols: string[]): Promise<Quote[]> {
+  const query = new URLSearchParams({ symbols: symbols.join(",") });
+  return (await getJson<{ quotes: Quote[] }>(`/api/quotes?${query}`)).quotes;
 }
