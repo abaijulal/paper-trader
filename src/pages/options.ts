@@ -1,4 +1,8 @@
-import { daysUntil, formatExpiration } from "../../server/optionDates";
+import {
+  daysUntil,
+  formatExpiration,
+  yearsUntil,
+} from "../../server/optionDates";
 import { element, flashPrice, type Page, repeat } from "../dom";
 import {
   direction,
@@ -17,6 +21,7 @@ import {
   recordHeldMarks,
   refreshHeldOptions,
 } from "../optionMarks";
+import { drawPayoff } from "../payoffChart";
 import {
   CONTRACT_SIZE,
   contractLabel,
@@ -318,11 +323,43 @@ export function createOptionsPage(
       quantity > 0 && premium > 0
         ? `Buy cost ≈ ${formatMoney(quantity * premium * CONTRACT_SIZE)} (the most you can lose) · breakeven ${formatMoney(breakeven)} at expiration`
         : "";
+    drawPayoffFor(quote, premium, quantity);
     const held = store.account.options[quote.contractSymbol];
     element("option-holding").textContent = held
       ? `You hold ${held.quantity} at ${formatMoney(held.averageCost)}.`
       : `Cash available: ${formatMoney(store.account.cash)}`;
     element<HTMLButtonElement>("option-sell").disabled = !held;
+  }
+
+  let payoffKey = "";
+
+  /** Redraws the payoff chart only when something visible would change, so hovering isn't interrupted. */
+  function drawPayoffFor(
+    quote: OptionQuote,
+    premium: number,
+    quantity: number,
+  ) {
+    const spot = chain?.underlyingPrice ?? 0;
+    const figure = element("payoff-chart").closest("figure") as HTMLElement;
+    figure.hidden = !(premium > 0 && quantity > 0 && spot > 0);
+    if (figure.hidden) return;
+    const key = [
+      quote.contractSymbol,
+      premium,
+      quantity,
+      spot.toFixed(1),
+    ].join();
+    if (key === payoffKey) return;
+    payoffKey = key;
+    drawPayoff(element("payoff-chart"), element("payoff-readout"), {
+      type: quote.type,
+      strike: quote.strike,
+      premium,
+      contracts: quantity,
+      spot,
+      volatility: quote.impliedVolatility,
+      years: yearsUntil(quote.expiration, Date.now() / 1000),
+    });
   }
 
   function placeOrder(side: Side) {
