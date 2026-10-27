@@ -26,12 +26,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-10-26: Options payoff diagram: picking a contract draws profit/loss at expiration across stock prices (green/red), a dashed "today" curve, and markers for today's price and breakeven; hover reads out the numbers.
 - 2026-10-26: Short selling: Sell on a stock you don't own shorts it (the button says Short), Buy to cover closes it. Stops go above and targets below for shorts, and fill automatically; limit orders can open or cover shorts. Log labels Short/Cover; Analysis groups Shorts. All three checked by Claude with live data; 106 tests pass. Not yet tried by Advait.
 - 2026-10-26: Bar replay: Replay on the Trade toolbar picks a past day (1m candles for the last 30 days, 5m/15m for 60) and shows the previous days plus the day's open with the rest hidden. Play (1×–12×), Step, Space/→ keys; buy, sell, short, and cover with optional stop/target on a separate $100,000 practice balance; stops/targets fill at their own price inside a candle (stop checked first); summary at the end; indicators and Fib work during replay; Exit returns to live. Checked by Claude replaying Oct 22 and 23; 115 tests pass. Not yet tried by Advait.
+- 2026-10-27: Candle patterns: a new option in the Trade chart's Indicators panel labels hammers, shooting stars, and bullish/bearish engulfing candles (arrows: green below = bullish, red above = bearish) and marks dojis with small grey dots; off means plain candles. Asked for in the CS 124 "Discuss ideas" lesson: Advait wants to notice patterns on the chart without clutter. 121 tests pass; checked by Claude on a real AAPL day. Committed at Advait's request before they tried it.
 
 ## Next
 
 Next time:
 
-1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart, the payoff diagram on Options, and bar replay.
+1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.
 4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).

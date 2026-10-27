@@ -3,11 +3,13 @@ import type {
   ISeriesApi,
   LineData,
   HistogramData,
+  SeriesMarker,
   SeriesType,
   UTCTimestamp,
 } from "lightweight-charts";
 import { bollinger, ema, macd, rsi, sma, vwap } from "./indicators";
 import type { Candle } from "./marketApi";
+import { findPatterns } from "./patterns";
 
 export type IndicatorId =
   | "sma20"
@@ -18,7 +20,8 @@ export type IndicatorId =
   | "bollinger"
   | "vwap"
   | "rsi"
-  | "macd";
+  | "macd"
+  | "patterns";
 
 export const INDICATORS: Array<{
   id: IndicatorId;
@@ -38,6 +41,11 @@ export const INDICATORS: Array<{
   { id: "vwap", name: "VWAP", about: "Average price paid today (intraday)" },
   { id: "rsi", name: "RSI 14", about: "Over 70 overbought, under 30 oversold" },
   { id: "macd", name: "MACD", about: "Momentum: line vs signal" },
+  {
+    id: "patterns",
+    name: "Candle patterns",
+    about: "Labels hammers, engulfing candles, dojis, shooting stars",
+  },
 ];
 
 const COLORS: Record<string, string> = {
@@ -51,6 +59,13 @@ const COLORS: Record<string, string> = {
   rsi: "#b388ff",
   macd: "#2962ff",
   signal: "#ff9800",
+  patterns: "#787b86",
+};
+
+const PATTERN_COLORS = {
+  bullish: "#26a69a",
+  bearish: "#ef5350",
+  neutral: "#b2b5be",
 };
 
 /** The share of the chart's height each lower panel (RSI, MACD) takes. */
@@ -85,6 +100,8 @@ export function createIndicatorLayer(
     });
 
   function create(id: IndicatorId): Series[] {
+    // Patterns are markers on the candles themselves, not a series of their own.
+    if (id === "patterns") return [];
     if (id === "bollinger") {
       return [
         line(COLORS.bollinger, undefined, 1),
@@ -156,8 +173,36 @@ export function createIndicatorLayer(
     candles[candles.length - 1].time - candles[candles.length - 2].time <
       20 * 3600;
 
+  function drawPatterns() {
+    if (!enabled.includes("patterns")) {
+      candleSeries.setMarkers([]);
+      return;
+    }
+    const markers: SeriesMarker<UTCTimestamp>[] = findPatterns(candles).map(
+      (pattern) => ({
+        time: candles[pattern.index].time as UTCTimestamp,
+        position: pattern.bias === "bearish" ? "aboveBar" : "belowBar",
+        shape:
+          pattern.bias === "bullish"
+            ? "arrowUp"
+            : pattern.bias === "bearish"
+              ? "arrowDown"
+              : "circle",
+        color: PATTERN_COLORS[pattern.bias],
+        // Dojis are common, so they get a quiet dot; arrows already show direction.
+        text:
+          pattern.bias === "neutral"
+            ? ""
+            : pattern.name.replace(/^(Bullish|Bearish) e/, "E"),
+        size: pattern.bias === "neutral" ? 0.5 : 1,
+      }),
+    );
+    candleSeries.setMarkers(markers);
+  }
+
   function draw() {
     const closes = candles.map((candle) => candle.close);
+    drawPatterns();
     for (const id of enabled) {
       const series = drawn.get(id);
       if (!series) continue;
@@ -255,6 +300,17 @@ export function createIndicatorLayer(
             value: intraday()
               ? price(last(vwap(candles)))
               : "intraday candles only",
+          };
+        }
+        if (id === "patterns") {
+          const found = findPatterns(candles);
+          const latest = found[found.length - 1];
+          return {
+            name,
+            color,
+            value: latest
+              ? `last: ${latest.name} (${latest.bias})`
+              : "none in view",
           };
         }
         if (id === "rsi") {
