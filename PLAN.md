@@ -27,16 +27,18 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-10-26: Short selling: Sell on a stock you don't own shorts it (the button says Short), Buy to cover closes it. Stops go above and targets below for shorts, and fill automatically; limit orders can open or cover shorts. Log labels Short/Cover; Analysis groups Shorts. All three checked by Claude with live data; 106 tests pass. Not yet tried by Advait.
 - 2026-10-26: Bar replay: Replay on the Trade toolbar picks a past day (1m candles for the last 30 days, 5m/15m for 60) and shows the previous days plus the day's open with the rest hidden. Play (1×–12×), Step, Space/→ keys; buy, sell, short, and cover with optional stop/target on a separate $100,000 practice balance; stops/targets fill at their own price inside a candle (stop checked first); summary at the end; indicators and Fib work during replay; Exit returns to live. Checked by Claude replaying Oct 22 and 23; 115 tests pass. Not yet tried by Advait.
 - 2026-10-27: Candle patterns: a new option in the Trade chart's Indicators panel labels hammers, shooting stars, and bullish/bearish engulfing candles (arrows: green below = bullish, red above = bearish) and marks dojis with small grey dots; off means plain candles. Asked for in the CS 124 "Discuss ideas" lesson: Advait wants to notice patterns on the chart without clutter. 121 tests pass; checked by Claude on a real AAPL day. Committed at Advait's request before they tried it.
+- 2026-10-28: Beginner explanations: an ⓘ button next to every indicator in the Indicators panel (what it is, how to read it, how traders use it, watch out) and next to Market/Limit, Stop loss, and Take profit on the order ticket (with an example using the stock and price on screen). Only one is open at a time; it closes on a second click, a click elsewhere, or Esc. From classmate feedback after the 10/27 activity: Nitin got stuck on stop losses and limit orders as a new trader and asked for explanations of indicators and order types. Advait tried it and confirmed Nitin would understand a stop loss from it. 124 tests pass.
 
 ## Next
 
 Next time:
 
-1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
-2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
-3. Advait tries Ideas and Sentiment.
-4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
-5. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
+1. Other first-time-user questions from the 10/27 feedback: which ticker to start with, what the Home dashboard's numbers mean, and when a trade counts as recorded.
+2. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
+3. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
+4. Advait tries Ideas and Sentiment.
+5. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
+6. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
 
 Later ideas: short selling, limit and stop orders, indicators (moving averages, RSI, MACD), watchlist, a real name, hosting on Vercel so classmates can open a link.
 
@@ -64,6 +66,7 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-10-26: Indicators drawn with lightweight-charts v4** using extra price scales stacked under the candles as panels (v4 has no built-in panes).
 
 - **2026-10-26: Replay uses its own practice balance (Claude's choice).** Each session starts at $100,000 and isn't saved, so historical prices never mix with the live account. Inside a candle, the app assumes price went open → the side that hurts the position → the other side → close, so a stop is checked before a target (the cautious guess, since candles don't record the order). Past-day charts skip the live-price stretch on the newest candle, and candles after the chosen day are dropped.
+- **2026-10-28: Explanations open inline under the item, one at a time (Claude's choice).** Advait chose to make indicators beginner friendly so the app works for new traders, not only for Advait; order types were added because that is where Nitin actually got stuck. Market and Limit share one ⓘ so a beginner can compare them side by side. The explanations are fixed text, so they need no AI key.
 
 ## Problems
 

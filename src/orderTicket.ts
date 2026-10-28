@@ -1,6 +1,8 @@
 import type { CandleChart, OrderLine } from "./chartView";
 import { cell, element } from "./dom";
 import { formatMoney, formatSignedMoney } from "./format";
+import { type OrderTerm, orderGuide } from "./guides";
+import { infoButton } from "./infoButton";
 import type { ChartData } from "./marketApi";
 import {
   cancelOrder,
@@ -376,6 +378,22 @@ export function createOrderTicket(
     setOrderType("market"),
   );
   element("type-limit").addEventListener("click", () => setOrderType("limit"));
+
+  /** ⓘ buttons that explain each order choice, with examples using the stock on screen. */
+  function explain(name: string, term: OrderTerm) {
+    return infoButton(
+      name,
+      () => {
+        const data = current();
+        return orderGuide(term, data?.symbol ?? "AAPL", data?.price ?? 200);
+      },
+      () =>
+        element(term === "orderType" ? "order-type-row" : "ticket-plan-row"),
+    );
+  }
+  element("order-type-row").append(explain("Market or Limit", "orderType"));
+  element("ticket-stop-name").append(explain("a stop loss", "stopLoss"));
+  element("ticket-target-name").append(explain("take profit", "takeProfit"));
   for (const id of [
     "order-quantity",
     "limit-price",

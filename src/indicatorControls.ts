@@ -1,6 +1,8 @@
 import type { CandleChart } from "./chartView";
 import { INDICATORS, type IndicatorId } from "./chartIndicators";
 import { element } from "./dom";
+import { INDICATOR_GUIDES } from "./guides";
+import { infoButton } from "./infoButton";
 
 const INDICATORS_KEY = "paper-indicators-v1";
 
@@ -69,7 +71,15 @@ export function createIndicatorControls(chart: CandleChart) {
       const about = document.createElement("small");
       about.textContent = indicator.about;
       text.append(name, about);
-      label.append(box, text);
+      label.append(
+        box,
+        text,
+        infoButton(
+          indicator.name,
+          () => INDICATOR_GUIDES[indicator.id],
+          () => label,
+        ),
+      );
       return label;
     }),
   );

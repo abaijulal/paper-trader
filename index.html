@@ -433,13 +433,15 @@
 
           <section class="card live-only" aria-labelledby="order-heading">
             <h2 id="order-heading">Trade <span id="order-symbol"></span></h2>
-            <div class="segmented" role="group" aria-label="Order type">
-              <button type="button" id="type-market" aria-pressed="true">
-                Market
-              </button>
-              <button type="button" id="type-limit" aria-pressed="false">
-                Limit
-              </button>
+            <div class="order-type-row" id="order-type-row">
+              <div class="segmented" role="group" aria-label="Order type">
+                <button type="button" id="type-market" aria-pressed="true">
+                  Market
+                </button>
+                <button type="button" id="type-limit" aria-pressed="false">
+                  Limit
+                </button>
+              </div>
             </div>
             <div class="ticket-row">
               <label class="field-label">
@@ -466,9 +468,11 @@
             </div>
             <details class="ticket-plan" id="ticket-plan">
               <summary>Exit plan &amp; setup (for new trades)</summary>
-              <div class="ticket-row">
+              <div class="ticket-row" id="ticket-plan-row">
                 <label class="field-label">
-                  Stop loss
+                  <span class="label-with-info" id="ticket-stop-name"
+                    >Stop loss</span
+                  >
                   <input
                     id="ticket-stop"
                     class="quantity-input"
@@ -479,7 +483,9 @@
                   />
                 </label>
                 <label class="field-label">
-                  Take profit
+                  <span class="label-with-info" id="ticket-target-name"
+                    >Take profit</span
+                  >
                   <input
                     id="ticket-target"
                     class="quantity-input"

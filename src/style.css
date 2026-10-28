@@ -1941,3 +1941,79 @@ td.trade-why {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Beginner explanations (ⓘ buttons) ---------- */
+
+.info-button {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font:
+    italic 600 11px/16px Georgia,
+    serif;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.info-button:hover,
+.info-button[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.indicator-list .info-button {
+  margin-left: auto;
+}
+
+.info-panel {
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--background);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.info-panel dl {
+  margin: 6px 0 0;
+}
+
+.info-panel dt {
+  margin-top: 6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.info-panel dd {
+  margin: 0;
+}
+
+.order-type-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.order-type-row .segmented {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.indicators-panel {
+  max-height: calc(100% - 110px);
+  overflow-y: auto;
+}
+
+.label-with-info {
+  display: flex;
+  align-items: center;
+}
