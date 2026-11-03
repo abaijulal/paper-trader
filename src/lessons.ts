@@ -1,6 +1,18 @@
+import type { Account, PendingOrder, Trade } from "./portfolio";
+import { type ClosedTrade, closedTrades } from "./tradeStats";
+
 /** Where a lesson's "Try it" button takes the learner. */
 export type LessonPractice =
   { page: "home" } | { page: "trade"; symbol: string };
+
+/** What the learner has done in the paper account since starting the lessons. */
+export interface Activity {
+  /** Stock trades only (no options), newest first. */
+  trades: Trade[];
+  /** Those trades paired up into round trips. */
+  closed: ClosedTrade[];
+  orders: PendingOrder[];
+}
 
 /** One short beginner lesson on the Start here page. */
 export interface Lesson {
@@ -11,6 +23,18 @@ export interface Lesson {
   /** What to do after pressing Try it. */
   tryIt: string;
   practice: LessonPractice;
+  /**
+   * For lessons about trading: done when the account shows the learner did
+   * it, not when they press Try it. Lessons without one finish on Try it.
+   */
+  check?: { doneWhen: (activity: Activity) => boolean; hint: string };
+}
+
+/** Opening trades (a buy, or a sell that starts a short) with a stop loss set. */
+function tradesWithStop(activity: Activity): number {
+  return activity.trades.filter(
+    (trade) => trade.realizedPnl === undefined && trade.stopLoss !== undefined,
+  ).length;
 }
 
 /**
@@ -53,6 +77,10 @@ export const LESSONS: Lesson[] = [
     tryIt:
       "On the order ticket, leave Market selected, type 1 in Shares, and press Buy. A notice pops up and SPY appears under your positions. Then press Sell to close it.",
     practice: { page: "trade", symbol: "SPY" },
+    check: {
+      doneWhen: (activity) => activity.closed.length > 0,
+      hint: "Checks off once you've bought a stock and sold it.",
+    },
   },
   {
     id: "limit-orders",
@@ -65,6 +93,12 @@ export const LESSONS: Lesson[] = [
     tryIt:
       "On the order ticket, press Limit, type a Limit price a little below the current price, and press Buy. The order waits under Open orders, where you can cancel it.",
     practice: { page: "trade", symbol: "SPY" },
+    check: {
+      doneWhen: (activity) =>
+        activity.orders.length > 0 ||
+        activity.trades.some((trade) => trade.trigger === "limit"),
+      hint: "Checks off once you've placed a limit order.",
+    },
   },
   {
     id: "stops-and-targets",
@@ -77,32 +111,148 @@ export const LESSONS: Lesson[] = [
     tryIt:
       "Before pressing Buy, open Exit plan & setup on the order ticket and fill in Stop loss a little below the price and Take profit a little above it. After you buy, a red Stop line and a green Target line show on the chart.",
     practice: { page: "trade", symbol: "SPY" },
+    check: {
+      doneWhen: (activity) => tradesWithStop(activity) > 0,
+      hint: "Checks off once you've bought with a stop loss set.",
+    },
   },
 ];
 
-const PROGRESS_KEY = "paper-lessons-done-v1";
+/** A practice goal on the Start here page, counted from real trades. */
+export interface Challenge {
+  id: string;
+  title: string;
+  /** Why it's worth doing, in a sentence. */
+  why: string;
+  goal: number;
+  count: (activity: Activity) => number;
+}
 
-/** The ids of finished lessons, or none if nothing is saved. */
-export function loadProgress(storage: Pick<Storage, "getItem">): Set<string> {
+export const CHALLENGES: Challenge[] = [
+  {
+    id: "five-stops",
+    title: "Make 5 trades with a stop loss",
+    why: "Setting a stop every time is the habit that keeps one bad trade from hurting you much.",
+    goal: 5,
+    count: tradesWithStop,
+  },
+  {
+    id: "hit-target",
+    title: "Close a trade at your take-profit target",
+    why: "Planning your exit and letting the app take the gain for you.",
+    goal: 1,
+    count: (activity) =>
+      activity.closed.filter((trade) => trade.exit === "target").length,
+  },
+  {
+    id: "three-stocks",
+    title: "Trade 3 different stocks",
+    why: "Different stocks move differently; SPY is calm, TSLA swings a lot.",
+    goal: 3,
+    count: (activity) =>
+      new Set(activity.trades.map((trade) => trade.symbol)).size,
+  },
+  {
+    id: "hold-a-day",
+    title: "Hold a trade for at least a day",
+    why: "Not every trade has to be quick. Watch how a stock moves overnight.",
+    goal: 1,
+    count: (activity) =>
+      activity.closed.filter((trade) => trade.holdMinutes >= 24 * 60).length,
+  },
+  {
+    id: "three-wins",
+    title: "Win 3 trades",
+    why: "Sell for more than you paid three times. Analysis shows what your winners have in common.",
+    goal: 3,
+    count: (activity) =>
+      activity.closed.filter((trade) => trade.pnl > 0).length,
+  },
+];
+
+/** The learner's progress through lessons and challenges. */
+export interface Progress {
+  /** Ids of finished lessons and challenges. */
+  done: Set<string>;
+  /** Only trades from this time on count (set by Start over), in ms since 1970. */
+  since: number;
+}
+
+const PROGRESS_KEY = "paper-lessons-done-v1";
+const KNOWN_IDS = new Set([
+  ...LESSONS.map((lesson) => lesson.id),
+  ...CHALLENGES.map((challenge) => challenge.id),
+]);
+
+export function loadProgress(storage: Pick<Storage, "getItem">): Progress {
   try {
     const saved: unknown = JSON.parse(storage.getItem(PROGRESS_KEY) ?? "[]");
-    if (!Array.isArray(saved)) return new Set();
-    const known = new Set(LESSONS.map((lesson) => lesson.id));
-    return new Set(saved.filter((id) => known.has(id)));
+    // The first version saved only the list of finished lesson ids.
+    const record = Array.isArray(saved) ? { done: saved, since: 0 } : saved;
+    if (typeof record !== "object" || record === null) throw new Error();
+    const { done, since } = record as { done?: unknown; since?: unknown };
+    return {
+      done: new Set(
+        Array.isArray(done) ? done.filter((id) => KNOWN_IDS.has(id)) : [],
+      ),
+      since: typeof since === "number" && since > 0 ? since : 0,
+    };
   } catch {
-    return new Set();
+    return { done: new Set(), since: 0 };
   }
 }
 
 export function saveProgress(
   storage: Pick<Storage, "setItem">,
-  done: Set<string>,
+  progress: Progress,
 ): void {
   try {
-    storage.setItem(PROGRESS_KEY, JSON.stringify([...done]));
+    storage.setItem(
+      PROGRESS_KEY,
+      JSON.stringify({ done: [...progress.done], since: progress.since }),
+    );
   } catch {
     // Without storage, progress lasts until the page closes.
   }
+}
+
+/** The stock trades and orders made since `since`. */
+export function activitySince(account: Account, since: number): Activity {
+  const trades = account.trades.filter(
+    (trade) => trade.contract === undefined && trade.time >= since,
+  );
+  return {
+    trades,
+    closed: closedTrades(trades),
+    orders: account.orders.filter((order) => order.createdAt >= since),
+  };
+}
+
+/** How far along a challenge is, capped at its goal. */
+export function challengeCount(
+  challenge: Challenge,
+  activity: Activity,
+): number {
+  return Math.min(challenge.goal, challenge.count(activity));
+}
+
+/**
+ * Marks lessons and challenges the activity shows are done, and returns the
+ * ones that just finished. Finished ones stay finished, even if the account
+ * is reset.
+ */
+export function checkProgress(
+  progress: Progress,
+  activity: Activity,
+): (Lesson | Challenge)[] {
+  const finished = [
+    ...LESSONS.filter((lesson) => lesson.check?.doneWhen(activity)),
+    ...CHALLENGES.filter(
+      (challenge) => challengeCount(challenge, activity) >= challenge.goal,
+    ),
+  ].filter((item) => !progress.done.has(item.id));
+  finished.forEach((item) => progress.done.add(item.id));
+  return finished;
 }
 
 /** The first lesson not yet done, or undefined when all are. */

@@ -705,6 +705,89 @@ h1 {
   gap: 10px;
 }
 
+.lesson-check {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lesson-check.done {
+  color: var(--up);
+}
+
+.learn-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.challenges {
+  padding: 20px 24px;
+}
+
+.challenges h2 {
+  margin-bottom: 4px;
+}
+
+.challenges-hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.challenge-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.challenge {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.challenge-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.challenge-text .muted {
+  font-size: 13px;
+}
+
+.challenge-bar {
+  height: 6px;
+  margin-top: 2px;
+  border-radius: 3px;
+  background: var(--background);
+  overflow: hidden;
+}
+
+.challenge-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+.challenge.done .challenge-bar span {
+  background: var(--up);
+}
+
+.challenge-count {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 760px) {
   .learn-layout {
     grid-template-columns: 1fr;

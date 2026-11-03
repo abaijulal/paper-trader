@@ -126,23 +126,39 @@
             <p class="muted lesson-progress" id="lesson-progress"></p>
             <ol id="lesson-list"></ol>
           </nav>
-          <article class="card lesson">
-            <p class="muted lesson-step" id="lesson-step"></p>
-            <h2 id="lesson-title"></h2>
-            <div class="lesson-body" id="lesson-body"></div>
-            <div class="lesson-try">
-              <h3>Try it</h3>
-              <p id="lesson-try-text"></p>
-              <div class="lesson-actions">
-                <button type="button" class="primary-button" id="lesson-try">
-                  Try it
-                </button>
-                <button type="button" class="ghost-button" id="lesson-next">
-                  Next lesson →
-                </button>
+          <div class="learn-main">
+            <article class="card lesson">
+              <p class="muted lesson-step" id="lesson-step"></p>
+              <h2 id="lesson-title"></h2>
+              <div class="lesson-body" id="lesson-body"></div>
+              <div class="lesson-try">
+                <h3>Try it</h3>
+                <p id="lesson-try-text"></p>
+                <p class="lesson-check" id="lesson-check" hidden></p>
+                <div class="lesson-actions">
+                  <button type="button" class="primary-button" id="lesson-try">
+                    Try it
+                  </button>
+                  <button type="button" class="ghost-button" id="lesson-next">
+                    Next lesson →
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
+            </article>
+            <section
+              class="card challenges"
+              aria-labelledby="challenges-heading"
+            >
+              <div class="card-header">
+                <h2 id="challenges-heading">Challenges</h2>
+                <span class="muted" id="challenge-progress"></span>
+              </div>
+              <p class="muted challenges-hint">
+                These fill in by themselves as you trade, on any page.
+              </p>
+              <ul class="challenge-list" id="challenge-list"></ul>
+            </section>
+          </div>
         </div>
       </main>
 

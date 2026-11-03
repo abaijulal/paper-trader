@@ -36,10 +36,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-03: First-visit tour of Home: five cards (account numbers, which ticker to start with, the pages including Start here, when a trade counts, where help is) that show once; the ? button in the top bar replays it, and the last card opens SPY. Answers the other first-timer questions from the 10/27 feedback. Built in an earlier session that wasn't saved; checked by Claude clicking through every card.
 - 2026-11-03: Strategies page: write up to five plans in plain words (entry on RSI, moving averages, EMA/MACD crosses, Bollinger Bands, or breakouts, plus stop, target, and max hold); the app shows how it read each plan and tests it on one or five years of daily candles for up to 10 stocks, with a side-by-side table, results by stock, and loopholes and weak spots (too few trades, buy-and-hold did better, one trade carried the gains, worst drop). Simulated only, separate from the paper account. Built in an earlier session that wasn't saved; Claude tested an RSI plan on five stocks, and Advait read the weak-spots list and said it made sense. 147 tests pass.
 
+- 2026-11-03: Start here checks off from real trades: lessons 3–5 finish when the account shows you did it (bought and sold, placed a limit order, bought with a stop loss), not on Try it, and say what will check them off. A Challenges section under the lesson has five goals with progress bars (5 trades with a stop, close at a target, 3 different stocks, hold a day, win 3), counted from stock trades on any page; a notice pops up wherever you are when one finishes. Start over counts only trades after it. Advait asked for lessons and challenges with checkmarks that update; Advait bought SPY with a stop and saw lesson 5 check off and the stop challenge at 1 of 5. 155 tests pass.
+
 ## Next
 
 Next time:
 
+0. Beginner / Advanced switch: Advanced keeps the app exactly as it is; Beginner adds help on top (a "what this page is for" card on each page and advice from your own trades) without hiding anything. Switch goes in the top bar unless Advait wants a Settings page.
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.
@@ -75,6 +78,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-10-28: Explanations open inline under the item, one at a time (Claude's choice).** Advait chose to make indicators beginner friendly so the app works for new traders, not only for Advait; order types were added because that is where Nitin actually got stuck. Market and Limit share one ⓘ so a beginner can compare them side by side. The explanations are fixed text, so they need no AI key.
 
 - **2026-11-03: A separate Start here page rather than more help on the Trade screen.** Advait chose a beginner tutorial page so new traders aren't overwhelmed when getting into trading; the busy screens stay as they are. Claude's choices: pressing Try it counts a lesson as done, the link sits at the top of the rail, lessons are fixed text (no AI key needed), and Try it only opens existing pages without changing them.
+
+- **2026-11-03: Lessons and challenges check off from the account, not from button presses.** Advait wanted checkmarks that show real progress. Claude's choices: Start over counts only trades after it (otherwise old trades would re-check everything at once), option trades don't count, and finished challenges stay finished even after an account reset.
 
 ## Problems
 
