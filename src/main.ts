@@ -11,6 +11,7 @@ import { createStrategiesPage } from "./pages/strategies";
 import { createTradePage } from "./pages/trade";
 import { createPageGuide } from "./pageGuide";
 import { fetchQuotes } from "./marketApi";
+import { alerts, firedMessage } from "./alerts";
 import { onOrderEvent, onStoreChange, setQuotes, store } from "./store";
 import { hasSeenTour, startTour } from "./tour";
 
@@ -107,12 +108,19 @@ onStoreChange(() => {
   status.dataset.state = open ? "live" : "closed";
 });
 
+/** Sets off price alerts as prices arrive, wherever you are in the app. */
+onStoreChange(() => {
+  for (const alert of alerts.check(store.prices, Date.now())) {
+    showToast(firedMessage(alert), "neutral");
+  }
+});
+
 /** Announces automatic fills (limit orders, stops, targets) wherever you are in the app. */
 onOrderEvent((event) => showToast(event.message, event.tone));
 
 const ORDER_WATCH_MS = 4000;
 
-/** Keeps prices fresh for every stock with an open order or exit plan, on any page, so they fill on time. */
+/** Keeps prices fresh for every stock with an open order, exit plan, or alert, on any page, so they fire on time. */
 repeat(() => {
   const { account } = store;
   const watched = new Set([
@@ -120,6 +128,7 @@ repeat(() => {
     ...Object.values(account.positions)
       .filter((p) => p.stopLoss !== undefined || p.takeProfit !== undefined)
       .map((p) => p.symbol),
+    ...alerts.waiting.map((alert) => alert.symbol),
   ]);
   if (watched.size === 0) return;
   fetchQuotes([...watched].slice(0, 20))

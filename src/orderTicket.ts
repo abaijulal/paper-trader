@@ -357,17 +357,14 @@ export function createOrderTicket(
       : "";
   }
 
-  function showTab(tab: "positions" | "orders") {
-    element("tab-positions").setAttribute(
-      "aria-selected",
-      String(tab === "positions"),
-    );
-    element("tab-orders").setAttribute(
-      "aria-selected",
-      String(tab === "orders"),
-    );
-    element("positions-body").hidden = tab !== "positions";
-    element("orders-body").hidden = tab !== "orders";
+  function showTab(tab: "positions" | "orders" | "alerts") {
+    for (const name of ["positions", "orders", "alerts"]) {
+      element(`tab-${name}`).setAttribute(
+        "aria-selected",
+        String(tab === name),
+      );
+      element(`${name}-body`).hidden = tab !== name;
+    }
   }
 
   // ---------- Wiring ----------
@@ -414,6 +411,7 @@ export function createOrderTicket(
     showTab("positions"),
   );
   element("tab-orders").addEventListener("click", () => showTab("orders"));
+  element("tab-alerts").addEventListener("click", () => showTab("alerts"));
   chart.onOrderLineDragged(lineDragged);
 
   return {

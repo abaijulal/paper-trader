@@ -42,11 +42,12 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Watchlist on Trade: a column on the right (like TradingView) with each stock's last price and today's change, refreshed every 5 seconds; click a stock to open its chart (the one shown is highlighted), add a ticker at the bottom, hover to remove. The Watchlist button in the chart toolbar hides or shows it. Shares one list with the Ideas page. Advait chose the right column over a tab under the chart; Advait clicked AAPL, added a ticker, and saw it on Ideas. 168 tests pass.
 
+- 2026-11-03: Price alerts: set one from a new Alerts tab under the Trade chart or the 🔔 on a watchlist row (opens the tab with the stock and its price filled in). The app decides "rises to" or "falls to" from today's price. Waiting alerts show as a dotted yellow line on the chart and a 🔔 in the watchlist; when the price gets there a notice pops up on any page and the alert moves to "Went off" (the last 10 are kept until cleared). Checked in the background every 4 seconds while the app is open. Claude saw SPY and AAPL alerts go off, one while on Sentiment; Advait set one on SPY and saw it go off. 175 tests pass.
+
 ## Next
 
 Next time:
 
-0. Price alerts (Advait picked these with the watchlist on 11/3).
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.
@@ -88,6 +89,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-11-03: Beginner mode only adds help; nothing is hidden.** Advait wanted the advanced parts kept for now, with Beginner as a help feature beyond the ⓘ buttons. Claude's choices: the app starts in Advanced, the switch sits in the top bar (no Settings page), the card is one strip above every page so it can't break the Trade and Options layouts, advice comes from fixed rules (no AI key), and turning Beginner on again brings back hidden cards.
 
 - **2026-11-03: One watchlist for Ideas and Trade (Claude's choice).** Adding a stock on either page adds it on both, so there's one list to keep. Shown by default; the column narrows on smaller laptops and moves under the ticket on phones.
+
+- **2026-11-03: Alerts only fire while the app is open (Claude's choice).** Like stops and targets, there's no server to watch prices, so an alert passed while the app was closed goes off when it's reopened. Watchlist prices now feed the shared price store too, so alerts, stops, and limits on watchlist stocks are checked every 5 seconds.
 
 ## Problems
 

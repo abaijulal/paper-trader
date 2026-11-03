@@ -1,6 +1,8 @@
 import { element, repeat } from "./dom";
 import { direction, formatPercent } from "./format";
 import { fetchQuotes, type Quote } from "./marketApi";
+import { alerts } from "./alerts";
+import { setQuotes } from "./store";
 import { watchlist } from "./watchlist";
 
 const POLL_MS = 5000;
@@ -32,6 +34,8 @@ function loadShown(): boolean {
 export function createWatchlistPanel(options: {
   open: (symbol: string) => void;
   currentSymbol: () => string;
+  /** Starts setting a price alert on `symbol`. */
+  alert: (symbol: string) => void;
 }): { start(): void; stop(): void; render(): void } {
   const page = element("page-trade");
   const panel = element("watch-panel");
@@ -50,6 +54,8 @@ export function createWatchlistPanel(options: {
     try {
       const fresh = await fetchAllQuotes(symbols);
       fresh.forEach((quote) => quotes.set(quote.symbol, quote));
+      // Shared prices let alerts, stops, and limit orders on these stocks fire.
+      setQuotes(fresh);
       failed = false;
     } catch {
       failed = true;
@@ -68,7 +74,8 @@ export function createWatchlistPanel(options: {
     }
     const name = document.createElement("span");
     name.className = "watch-symbol";
-    name.textContent = symbol;
+    const watching = alerts.waiting.some((alert) => alert.symbol === symbol);
+    name.textContent = watching ? `${symbol} 🔔` : symbol;
     name.title = quote?.name ?? symbol;
     const price = document.createElement("span");
     price.className = "watch-price";
@@ -97,7 +104,14 @@ export function createWatchlistPanel(options: {
     remove.title = `Remove ${symbol}`;
     remove.setAttribute("aria-label", `Remove ${symbol} from the watchlist`);
     remove.addEventListener("click", () => watchlist.remove(symbol));
-    item.append(open, remove);
+    const bell = document.createElement("button");
+    bell.type = "button";
+    bell.className = "watch-bell";
+    bell.textContent = "🔔";
+    bell.title = `Set a price alert on ${symbol}`;
+    bell.setAttribute("aria-label", `Set a price alert on ${symbol}`);
+    bell.addEventListener("click", () => options.alert(symbol));
+    item.append(open, bell, remove);
     return item;
   }
 
@@ -147,6 +161,7 @@ export function createWatchlistPanel(options: {
   });
 
   watchlist.onChange(render);
+  alerts.onChange(render);
 
   return {
     start() {

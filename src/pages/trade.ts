@@ -26,6 +26,7 @@ import {
 import { equity, openPnl, unrealizedPnl } from "../portfolio";
 import { onStoreChange, setQuotes, store } from "../store";
 import { createWatchlistPanel } from "../watchlistPanel";
+import { createAlertsPanel } from "../alertsPanel";
 
 const LIVE_POLL_MS = 2000;
 const HOLDINGS_POLL_MS = 10000;
@@ -74,9 +75,11 @@ export function createTradePage(
     },
   });
 
+  const alertsPanel = createAlertsPanel(chart, () => symbol);
   const watch = createWatchlistPanel({
     open: (next) => void loadView(next, timeframe),
     currentSymbol: () => symbol,
+    alert: (next) => alertsPanel.prepare(next),
   });
 
   const planCell = (price: number | undefined, tone: string) =>
@@ -107,6 +110,7 @@ export function createTradePage(
       if (newSymbol) {
         ticket.symbolChanged();
         watch.render();
+        alertsPanel.render();
       }
     } catch (error) {
       if (version !== viewVersion) return;
@@ -245,6 +249,8 @@ export function createTradePage(
   element("zoom-out").addEventListener("click", () => chart.zoomOut());
   element("zoom-fit").addEventListener("click", () => chart.fit());
   onStoreChange(render);
+  onStoreChange(alertsPanel.render);
+  alertsPanel.render();
   renderTimeframes();
 
   return {

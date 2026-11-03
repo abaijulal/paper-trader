@@ -82,6 +82,8 @@ export function createCandleChart(container: HTMLElement) {
 
   let costLine: IPriceLine | null = null;
   let costLinePrice: number | null = null;
+  let alertLines: IPriceLine[] = [];
+  let alertPrices: number[] = [];
   let fibLines: IPriceLine[] = [];
   let markerLine: IPriceLine | null = null;
   let lastTime = 0;
@@ -361,6 +363,28 @@ export function createCandleChart(container: HTMLElement) {
     /** Called while the user drags a Fib line, and once more (finished) when they let go. */
     onFibDragged(listener: (drawing: FibDrawing, finished: boolean) => void) {
       onFibDragged = listener;
+    },
+
+    /** Dotted yellow lines at the prices of waiting alerts. */
+    setAlertLines(prices: number[]) {
+      if (
+        prices.length === alertPrices.length &&
+        prices.every((price, index) => price === alertPrices[index])
+      ) {
+        return;
+      }
+      alertPrices = prices;
+      alertLines.forEach((line) => candles.removePriceLine(line));
+      alertLines = prices.map((price) =>
+        candles.createPriceLine({
+          price,
+          color: "#f0b90b",
+          lineWidth: 1,
+          lineStyle: 1,
+          axisLabelVisible: true,
+          title: "Alert",
+        }),
+      );
     },
 
     /** A dashed line at the average cost of the shares held, or none. */

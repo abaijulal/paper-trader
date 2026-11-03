@@ -730,6 +730,14 @@
             >
               Open orders <span class="count" id="orders-count"></span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-alerts"
+              aria-selected="false"
+            >
+              Alerts <span class="count" id="alerts-count"></span>
+            </button>
           </div>
           <div class="tab-body" id="positions-body" role="tabpanel">
             <table>
@@ -750,6 +758,54 @@
             <p class="empty" id="positions-empty">
               No positions yet. Buy a stock and it shows up here.
             </p>
+          </div>
+          <div class="tab-body" id="alerts-body" role="tabpanel" hidden>
+            <form class="alert-form" id="alert-form" autocomplete="off">
+              <label>
+                Stock
+                <input
+                  id="alert-symbol"
+                  class="quantity-input"
+                  maxlength="12"
+                  spellcheck="false"
+                  placeholder="TSLA"
+                />
+              </label>
+              <label>
+                Alert me at
+                <input
+                  id="alert-price"
+                  class="quantity-input"
+                  inputmode="decimal"
+                  placeholder="Price, like 400"
+                />
+              </label>
+              <button type="submit" class="primary-button">Set alert</button>
+              <p class="order-status" id="alert-status" role="status"></p>
+            </form>
+            <table>
+              <thead>
+                <tr>
+                  <th>Alert</th>
+                  <th>Price now</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="alert-rows"></tbody>
+            </table>
+            <p class="empty" id="alerts-empty">
+              No alerts yet. Set one above, or click 🔔 next to a stock in your
+              watchlist. A notice pops up on any page when the price gets there.
+            </p>
+            <button
+              type="button"
+              class="text-link alert-clear"
+              id="alert-clear"
+              hidden
+            >
+              Clear finished alerts
+            </button>
           </div>
           <div class="tab-body" id="orders-body" role="tabpanel" hidden>
             <table>
