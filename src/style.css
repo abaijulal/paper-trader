@@ -2564,3 +2564,76 @@ td.trade-why {
 .sharpe-value.warn {
   color: var(--warn);
 }
+
+/* ---------- Beginner mode ---------- */
+
+.mode-switch {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mode-switch button {
+  padding: 4px 10px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mode-switch button:hover {
+  color: var(--text);
+}
+
+.mode-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+
+.page-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+}
+
+.page-guide[hidden] {
+  display: none;
+}
+
+.page-guide-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-guide h2 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.page-guide p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.page-guide-advice {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--warn);
+  line-height: 1.45;
+}
+
+.page-guide-advice[hidden] {
+  display: none;
+}
+
+.page-guide .text-link {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: 0;
+}

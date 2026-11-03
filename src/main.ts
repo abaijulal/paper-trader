@@ -9,6 +9,7 @@ import { createOptionsPage } from "./pages/options";
 import { createSentimentPage } from "./pages/sentiment";
 import { createStrategiesPage } from "./pages/strategies";
 import { createTradePage } from "./pages/trade";
+import { createPageGuide } from "./pageGuide";
 import { fetchQuotes } from "./marketApi";
 import { onOrderEvent, onStoreChange, setQuotes, store } from "./store";
 import { hasSeenTour, startTour } from "./tour";
@@ -53,6 +54,7 @@ const pages: Record<string, { page: Page; elementId: string }> = {
 };
 
 let currentPage: string | null = null;
+const pageGuide = createPageGuide();
 
 function route() {
   const name = location.hash.slice(1);
@@ -64,6 +66,7 @@ function route() {
   }
   currentPage = next;
   element(pages[next].elementId).hidden = false;
+  pageGuide.show(next);
   pages[next].page.show();
   document
     .querySelectorAll<HTMLAnchorElement>("[data-page]")

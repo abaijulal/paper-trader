@@ -95,6 +95,22 @@
           <button type="submit">Go</button>
         </form>
         <span class="market-status" id="market-status"></span>
+        <div class="mode-switch" role="group" aria-label="App mode">
+          <button
+            type="button"
+            id="mode-beginner"
+            title="Adds a short guide and advice at the top of each page"
+          >
+            Beginner
+          </button>
+          <button
+            type="button"
+            id="mode-advanced"
+            title="The app as it is, with no extra guides"
+          >
+            Advanced
+          </button>
+        </div>
         <button
           type="button"
           class="tour-button"
@@ -106,6 +122,21 @@
         </button>
       </header>
       <p class="search-error" id="search-error" role="alert" hidden></p>
+      <aside
+        class="page-guide"
+        id="page-guide"
+        aria-labelledby="page-guide-title"
+        hidden
+      >
+        <div class="page-guide-text">
+          <h2 id="page-guide-title"></h2>
+          <p id="page-guide-body"></p>
+          <ul class="page-guide-advice" id="page-guide-advice"></ul>
+        </div>
+        <button type="button" class="text-link" id="page-guide-hide">
+          Hide on this page
+        </button>
+      </aside>
 
       <!-- ============ Start here ============ -->
       <main class="page page-scroll" id="page-learn" hidden>
