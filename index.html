@@ -12,6 +12,13 @@
       <a class="nav-brand" href="#home" aria-label="Paper Trader home">
         <img src="/icon.svg" alt="" width="28" height="28" />
       </a>
+      <a href="#learn" data-page="learn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9l9-5 9 5-9 5z" />
+          <path d="M7 11v5c3 2 7 2 10 0v-5" />
+        </svg>
+        <span>Start here</span>
+      </a>
       <a href="#home" data-page="home">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />
@@ -81,6 +88,45 @@
         <span class="market-status" id="market-status"></span>
       </header>
       <p class="search-error" id="search-error" role="alert" hidden></p>
+
+      <!-- ============ Start here ============ -->
+      <main class="page page-scroll" id="page-learn" hidden>
+        <div class="page-header">
+          <div>
+            <h1>Start here</h1>
+            <p class="muted learn-intro">
+              New to trading? Five short lessons, one idea at a time. Each one
+              ends with something small to try.
+            </p>
+          </div>
+          <button type="button" class="text-link learn-reset" id="lesson-reset">
+            Start over
+          </button>
+        </div>
+        <div class="learn-layout">
+          <nav class="card learn-list" aria-label="Lessons">
+            <p class="muted lesson-progress" id="lesson-progress"></p>
+            <ol id="lesson-list"></ol>
+          </nav>
+          <article class="card lesson">
+            <p class="muted lesson-step" id="lesson-step"></p>
+            <h2 id="lesson-title"></h2>
+            <div class="lesson-body" id="lesson-body"></div>
+            <div class="lesson-try">
+              <h3>Try it</h3>
+              <p id="lesson-try-text"></p>
+              <div class="lesson-actions">
+                <button type="button" class="primary-button" id="lesson-try">
+                  Try it
+                </button>
+                <button type="button" class="ghost-button" id="lesson-next">
+                  Next lesson →
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </main>
 
       <!-- ============ Home ============ -->
       <main class="page page-scroll" id="page-home" hidden>

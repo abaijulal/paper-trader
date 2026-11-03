@@ -581,6 +581,136 @@ h1 {
   border-color: var(--accent);
 }
 
+/* ---------- Start here ---------- */
+
+.learn-intro {
+  margin: 6px 0 0;
+}
+
+.learn-reset {
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.learn-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 680px);
+  gap: 16px;
+  align-items: start;
+}
+
+.lesson-progress {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.learn-list ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lesson-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+}
+
+.lesson-link:hover,
+.lesson-link[aria-current="step"] {
+  background: var(--background);
+}
+
+.lesson-link[aria-current="step"] {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.lesson-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lesson-mark.done {
+  border-color: var(--up);
+  background: var(--up);
+  color: white;
+}
+
+.lesson-next-tag {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+}
+
+.lesson {
+  padding: 20px 24px;
+}
+
+.lesson-step {
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+
+.lesson h2 {
+  font-size: 20px;
+}
+
+.lesson-body p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.lesson-try {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--background);
+}
+
+.lesson-try h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.lesson-try p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .learn-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Home ---------- */
 
 .home-grid {

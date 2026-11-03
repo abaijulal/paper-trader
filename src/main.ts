@@ -3,6 +3,7 @@ import { element, type Page, repeat, showToast } from "./dom";
 import { createAnalysisPage } from "./pages/analysis";
 import { createHomePage } from "./pages/home";
 import { createIdeasPage } from "./pages/ideas";
+import { createLearnPage } from "./pages/learn";
 import { createLogPage } from "./pages/log";
 import { createOptionsPage } from "./pages/options";
 import { createSentimentPage } from "./pages/sentiment";
@@ -32,6 +33,7 @@ function openOptions(symbol: string) {
 }
 
 const pages: Record<string, { page: Page; elementId: string }> = {
+  learn: { page: createLearnPage(openSymbol), elementId: "page-learn" },
   home: {
     page: createHomePage(openSymbol, openOptions),
     elementId: "page-home",

@@ -31,10 +31,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-02: Sharpe ratio bar at the top of Analysis: a colored bar (Losing / Weak / Decent / Strong) with a marker that moves after every closed trade; click it for the number, what it means, and up to three tips drawn from the trades (losses bigger than wins, few stop losses, wide swings, low win rate). Per trade (average trade return ÷ spread of returns), so it moves after each trade instead of waiting for weeks of daily data. Built test-first in the CS 124 "Validate what it built" lesson; Advait made a trade and saw it update. Not yet checked while prices move live. 143 tests pass.
 
+- 2026-11-03: Start here page (first link in the rail): five short beginner lessons in order (what paper trading is, stocks and tickers, a first market trade, limit orders, stop loss and take profit), one shown at a time. Each ends with a Try it button that opens Home or SPY on Trade to practice, marks the lesson done, and shows the next one when you come back; progress is saved, and Start over clears it. From the 11/3 group feedback ("add a beginners tab so they're not overwhelmed") and Nitin's 10/27 trouble with stop losses and limit orders. Advait tried lesson 1 and saw the checkmark and the next lesson. 134 tests pass.
+
 ## Next
 
 Next time:
 
+0. Unsaved work from an earlier session is still uncommitted and not in this plan: a first-visit tour on Home (`src/tour.ts`) and a Strategies backtest page (`src/backtest.ts`, `src/pages/strategies.ts`), with edits in `index.html`, `main.ts`, `style.css`, `trade.ts`, and `server/marketData.ts`. Decide with Advait whether to keep, finish, and commit it. If kept, the tour's page list should mention Start here.
 1. Other first-time-user questions from the 10/27 feedback: which ticker to start with, what the Home dashboard's numbers mean, and when a trade counts as recorded.
 2. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 3. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
@@ -69,6 +72,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 
 - **2026-10-26: Replay uses its own practice balance (Claude's choice).** Each session starts at $100,000 and isn't saved, so historical prices never mix with the live account. Inside a candle, the app assumes price went open → the side that hurts the position → the other side → close, so a stop is checked before a target (the cautious guess, since candles don't record the order). Past-day charts skip the live-price stretch on the newest candle, and candles after the chosen day are dropped.
 - **2026-10-28: Explanations open inline under the item, one at a time (Claude's choice).** Advait chose to make indicators beginner friendly so the app works for new traders, not only for Advait; order types were added because that is where Nitin actually got stuck. Market and Limit share one ⓘ so a beginner can compare them side by side. The explanations are fixed text, so they need no AI key.
+
+- **2026-11-03: A separate Start here page rather than more help on the Trade screen.** Advait chose a beginner tutorial page so new traders aren't overwhelmed when getting into trading; the busy screens stay as they are. Claude's choices: pressing Try it counts a lesson as done, the link sits at the top of the rail, lessons are fixed text (no AI key needed), and Try it only opens existing pages without changing them.
 
 ## Problems
 
