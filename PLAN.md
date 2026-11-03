@@ -40,10 +40,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Beginner / Advanced switch in the top bar. Beginner adds a guide card under the top bar on every page but Start here (what the page is for and how to use it) plus up to two pieces of advice from your own trades (no trades yet, no stop losses lately, only one stock, most of the account in one stock, losses bigger than wins, too few trades to trust Analysis), updated as you trade; each page's card can be hidden. Advanced is the app unchanged. Advait asked for a guided beginner mode that keeps the advanced parts; Advait switched modes on Trade and saw the card come and go. 164 tests pass.
 
+- 2026-11-03: Watchlist on Trade: a column on the right (like TradingView) with each stock's last price and today's change, refreshed every 5 seconds; click a stock to open its chart (the one shown is highlighted), add a ticker at the bottom, hover to remove. The Watchlist button in the chart toolbar hides or shows it. Shares one list with the Ideas page. Advait chose the right column over a tab under the chart; Advait clicked AAPL, added a ticker, and saw it on Ideas. 168 tests pass.
+
 ## Next
 
 Next time:
 
+0. Price alerts (Advait picked these with the watchlist on 11/3).
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.
@@ -83,6 +86,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-11-03: Lessons and challenges check off from the account, not from button presses.** Advait wanted checkmarks that show real progress. Claude's choices: Start over counts only trades after it (otherwise old trades would re-check everything at once), option trades don't count, and finished challenges stay finished even after an account reset.
 
 - **2026-11-03: Beginner mode only adds help; nothing is hidden.** Advait wanted the advanced parts kept for now, with Beginner as a help feature beyond the ⓘ buttons. Claude's choices: the app starts in Advanced, the switch sits in the top bar (no Settings page), the card is one strip above every page so it can't break the Trade and Options layouts, advice comes from fixed rules (no AI key), and turning Beginner on again brings back hidden cards.
+
+- **2026-11-03: One watchlist for Ideas and Trade (Claude's choice).** Adding a stock on either page adds it on both, so there's one list to keep. Shown by default; the column narrows on smaller laptops and moves under the ticket on phones.
 
 ## Problems
 

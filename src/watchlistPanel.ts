@@ -1,0 +1,163 @@
+import { element, repeat } from "./dom";
+import { direction, formatPercent } from "./format";
+import { fetchQuotes, type Quote } from "./marketApi";
+import { watchlist } from "./watchlist";
+
+const POLL_MS = 5000;
+const SHOWN_KEY = "paper-watchlist-shown-v1";
+/** The quotes route takes at most this many symbols per request. */
+const BATCH = 20;
+
+/** Fetches quotes for any number of symbols, 20 at a time. */
+async function fetchAllQuotes(symbols: readonly string[]): Promise<Quote[]> {
+  const batches: string[][] = [];
+  for (let i = 0; i < symbols.length; i += BATCH) {
+    batches.push(symbols.slice(i, i + BATCH));
+  }
+  return (await Promise.all(batches.map(fetchQuotes))).flat();
+}
+
+function loadShown(): boolean {
+  try {
+    return localStorage.getItem(SHOWN_KEY) !== "no";
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * The watchlist column on the Trade page: live price and today's change for
+ * each stock; clicking one opens its chart.
+ */
+export function createWatchlistPanel(options: {
+  open: (symbol: string) => void;
+  currentSymbol: () => string;
+}): { start(): void; stop(): void; render(): void } {
+  const page = element("page-trade");
+  const panel = element("watch-panel");
+  const toggle = element("watchlist-button");
+  const rows = element("watch-rows");
+  const status = element("watch-status");
+  const quotes = new Map<string, Quote>();
+  let shown = loadShown();
+  let running = false;
+  let stopPolling = () => {};
+  let failed = false;
+
+  async function poll() {
+    const symbols = watchlist.symbols;
+    if (symbols.length === 0) return;
+    try {
+      const fresh = await fetchAllQuotes(symbols);
+      fresh.forEach((quote) => quotes.set(quote.symbol, quote));
+      failed = false;
+    } catch {
+      failed = true;
+    }
+    render();
+  }
+
+  function row(symbol: string): HTMLLIElement {
+    const quote = quotes.get(symbol);
+    const item = document.createElement("li");
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "watch-row";
+    if (symbol === options.currentSymbol()) {
+      open.setAttribute("aria-current", "true");
+    }
+    const name = document.createElement("span");
+    name.className = "watch-symbol";
+    name.textContent = symbol;
+    name.title = quote?.name ?? symbol;
+    const price = document.createElement("span");
+    price.className = "watch-price";
+    price.textContent = quote ? quote.price.toFixed(2) : "—";
+    const change = document.createElement("span");
+    if (quote && quote.previousClose > 0) {
+      const fraction = quote.price / quote.previousClose - 1;
+      change.className = `watch-change ${direction(fraction * 100)}`;
+      change.textContent = formatPercent(fraction);
+    } else {
+      change.className = "watch-change muted";
+      change.textContent = "";
+    }
+    open.append(name, price, change);
+    open.setAttribute(
+      "aria-label",
+      quote
+        ? `Open ${symbol} chart, ${quote.price.toFixed(2)}, ${change.textContent} today`
+        : `Open ${symbol} chart`,
+    );
+    open.addEventListener("click", () => options.open(symbol));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "watch-remove";
+    remove.textContent = "×";
+    remove.title = `Remove ${symbol}`;
+    remove.setAttribute("aria-label", `Remove ${symbol} from the watchlist`);
+    remove.addEventListener("click", () => watchlist.remove(symbol));
+    item.append(open, remove);
+    return item;
+  }
+
+  function render() {
+    page.classList.toggle("with-watchlist", shown);
+    panel.hidden = !shown;
+    toggle.setAttribute("aria-pressed", String(shown));
+    if (!shown) return;
+    const symbols = watchlist.symbols;
+    rows.replaceChildren(...symbols.map(row));
+    element("watch-count").textContent = String(symbols.length);
+    if (symbols.length === 0) {
+      status.textContent = "Your watchlist is empty. Add a ticker below.";
+    } else if (failed) {
+      status.textContent = "Couldn't load prices. Trying again…";
+    } else if (quotes.size === 0) {
+      status.textContent = "Loading prices…";
+    } else {
+      status.textContent = "";
+    }
+  }
+
+  function startPolling() {
+    if (running && shown) stopPolling = repeat(() => void poll(), POLL_MS);
+  }
+
+  toggle.addEventListener("click", () => {
+    shown = !shown;
+    try {
+      localStorage.setItem(SHOWN_KEY, shown ? "yes" : "no");
+    } catch {
+      // Without storage, the choice lasts until the page closes.
+    }
+    stopPolling();
+    startPolling();
+    render();
+  });
+
+  element("watch-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = element<HTMLInputElement>("watch-input");
+    const problem = watchlist.add(input.value);
+    element("watch-message").textContent = problem ?? "";
+    if (problem) return;
+    input.value = "";
+    void poll();
+  });
+
+  watchlist.onChange(render);
+
+  return {
+    start() {
+      running = true;
+      startPolling();
+      render();
+    },
+    stop() {
+      running = false;
+      stopPolling();
+    },
+    render,
+  };
+}

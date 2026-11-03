@@ -25,6 +25,7 @@ import {
 } from "../marketApi";
 import { equity, openPnl, unrealizedPnl } from "../portfolio";
 import { onStoreChange, setQuotes, store } from "../store";
+import { createWatchlistPanel } from "../watchlistPanel";
 
 const LIVE_POLL_MS = 2000;
 const HOLDINGS_POLL_MS = 10000;
@@ -73,6 +74,11 @@ export function createTradePage(
     },
   });
 
+  const watch = createWatchlistPanel({
+    open: (next) => void loadView(next, timeframe),
+    currentSymbol: () => symbol,
+  });
+
   const planCell = (price: number | undefined, tone: string) =>
     price === undefined ? cell("—", "muted") : cell(formatMoney(price), tone);
 
@@ -98,7 +104,10 @@ export function createTradePage(
       message.hidden = data.candles.length > 0;
       message.textContent = "No trades in this period yet.";
       applyQuote(data);
-      if (newSymbol) ticket.symbolChanged();
+      if (newSymbol) {
+        ticket.symbolChanged();
+        watch.render();
+      }
     } catch (error) {
       if (version !== viewVersion) return;
       showSearchError(`${nextSymbol}: ${(error as Error).message}`);
@@ -249,9 +258,11 @@ export function createTradePage(
       render();
       const stopChart = repeat(() => void pollChart(), LIVE_POLL_MS);
       const stopHoldings = repeat(() => void pollHoldings(), HOLDINGS_POLL_MS);
+      watch.start();
       stopPolling = () => {
         stopChart();
         stopHoldings();
+        watch.stop();
       };
     },
     hide() {

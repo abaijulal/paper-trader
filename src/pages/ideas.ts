@@ -3,41 +3,16 @@ import { direction, formatMoney, formatPercent } from "../format";
 import { fetchChart } from "../marketApi";
 import { type Idea, scanSymbol, type Snapshot } from "../signals";
 import { store } from "../store";
+import { watchlist } from "../watchlist";
 
-const WATCHLIST_KEY = "paper-watchlist-v1";
-const DEFAULT_WATCHLIST = [
-  "AAPL",
-  "MSFT",
-  "NVDA",
-  "TSLA",
-  "AMZN",
-  "META",
-  "GOOGL",
-  "AMD",
-  "SPY",
-  "QQQ",
-];
-const MAX_WATCHLIST = 25;
 /** Rescan when the page opens if the last scan is older than this. */
 const STALE_MS = 5 * 60_000;
-const TICKER = /^\^?[A-Z0-9][A-Z0-9.=-]{0,11}$/;
-
-function loadWatchlist(): string[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(WATCHLIST_KEY) ?? "null");
-    return Array.isArray(saved) ? saved : [...DEFAULT_WATCHLIST];
-  } catch {
-    return [...DEFAULT_WATCHLIST];
-  }
-}
-
 const LEAN_LABELS = { bullish: "Bullish", bearish: "Bearish", watch: "Watch" };
 
 export function createIdeasPage(
   openSymbol: (symbol: string) => void,
   openOptions: (symbol: string) => void,
 ): Page {
-  let watchlist = loadWatchlist();
   let snapshots: Snapshot[] = [];
   let ideas: Idea[] = [];
   let lastScan = 0;
@@ -52,11 +27,7 @@ export function createIdeasPage(
         (option) => option.underlying,
       ),
     ];
-    return [...new Set([...watchlist, ...held])];
-  }
-
-  function saveWatchlist() {
-    localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
+    return [...new Set([...watchlist.symbols, ...held])];
   }
 
   async function scan() {
@@ -107,7 +78,7 @@ export function createIdeasPage(
 
   function renderWatchlist() {
     element("watchlist-chips").replaceChildren(
-      ...watchlist.map((symbol) => {
+      ...watchlist.symbols.map((symbol) => {
         const chip = document.createElement("span");
         chip.className = "chip";
         chip.textContent = symbol;
@@ -116,12 +87,7 @@ export function createIdeasPage(
         remove.textContent = "×";
         remove.setAttribute("aria-label", `Remove ${symbol}`);
         remove.addEventListener("click", () => {
-          watchlist = watchlist.filter((item) => item !== symbol);
-          saveWatchlist();
-          snapshots = snapshots.filter(
-            (snapshot) => snapshot.symbol !== symbol,
-          );
-          ideas = ideas.filter((idea) => idea.symbol !== symbol);
+          watchlist.remove(symbol);
           render();
         });
         chip.append(remove);
@@ -224,26 +190,27 @@ export function createIdeasPage(
     const input = element<HTMLInputElement>("watchlist-input");
     const symbol = input.value.trim().toUpperCase();
     const message = element("watchlist-status");
-    if (!TICKER.test(symbol)) {
-      message.textContent = "Type a ticker symbol, like NFLX.";
+    const problem = watchlist.add(symbol);
+    if (problem) {
+      message.textContent = problem;
       return;
     }
-    if (watchlist.includes(symbol)) {
-      message.textContent = `${symbol} is already on your watchlist.`;
-      return;
-    }
-    if (watchlist.length >= MAX_WATCHLIST) {
-      message.textContent = `The watchlist holds up to ${MAX_WATCHLIST} tickers. Remove one first.`;
-      return;
-    }
-    watchlist = [...watchlist, symbol];
-    saveWatchlist();
     input.value = "";
     message.textContent = `Added ${symbol}.`;
     renderWatchlist();
     void scan();
   });
   element("rescan-button").addEventListener("click", () => void scan());
+
+  // The Trade page edits the same list: drop removed stocks, rescan for new ones.
+  watchlist.onChange(() => {
+    const wanted = new Set(symbolsToScan());
+    snapshots = snapshots.filter((snapshot) => wanted.has(snapshot.symbol));
+    ideas = ideas.filter((idea) => wanted.has(idea.symbol));
+    const scanned = new Set(snapshots.map((snapshot) => snapshot.symbol));
+    if ([...wanted].some((symbol) => !scanned.has(symbol))) lastScan = 0;
+    render();
+  });
 
   return {
     show() {

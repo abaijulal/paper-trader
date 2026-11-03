@@ -298,6 +298,17 @@
                 Fit
               </button>
             </div>
+            <div class="tool-group" role="group" aria-label="Watchlist">
+              <button
+                type="button"
+                id="watchlist-button"
+                aria-pressed="true"
+                aria-controls="watch-panel"
+                title="Show or hide your watchlist"
+              >
+                Watchlist
+              </button>
+            </div>
             <div class="tool-group" role="group" aria-label="Replay">
               <button
                 type="button"
@@ -761,6 +772,36 @@
             </p>
           </div>
         </section>
+
+        <aside
+          class="watch-panel"
+          id="watch-panel"
+          aria-labelledby="watch-heading"
+        >
+          <div class="watch-header">
+            <h2 id="watch-heading">Watchlist</h2>
+            <span class="muted" id="watch-count"></span>
+          </div>
+          <div class="watch-columns muted" aria-hidden="true">
+            <span>Symbol</span><span>Last</span><span>Chg%</span>
+          </div>
+          <ul class="watch-rows" id="watch-rows"></ul>
+          <p class="muted watch-status" id="watch-status" role="status"></p>
+          <form class="watch-form" id="watch-form" autocomplete="off">
+            <label class="visually-hidden" for="watch-input"
+              >Add a ticker</label
+            >
+            <input
+              id="watch-input"
+              class="quantity-input"
+              placeholder="Add a ticker"
+              maxlength="12"
+              spellcheck="false"
+            />
+            <button type="submit" class="ghost-button">Add</button>
+          </form>
+          <p class="muted watch-message" id="watch-message" role="status"></p>
+        </aside>
       </main>
 
       <!-- ============ Options ============ -->
