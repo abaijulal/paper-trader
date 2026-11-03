@@ -7,6 +7,8 @@ export const TIMEFRAMES = {
   "15m": { interval: "15m", range: "5d" },
   "1h": { interval: "60m", range: "1mo" },
   "1D": { interval: "1d", range: "1y" },
+  /** Five years of daily candles, for testing strategies on the Strategies page. */
+  "5Y": { interval: "1d", range: "5y" },
 } as const;
 
 export type Timeframe = keyof typeof TIMEFRAMES;

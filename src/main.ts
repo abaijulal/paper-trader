@@ -7,6 +7,7 @@ import { createLearnPage } from "./pages/learn";
 import { createLogPage } from "./pages/log";
 import { createOptionsPage } from "./pages/options";
 import { createSentimentPage } from "./pages/sentiment";
+import { createStrategiesPage } from "./pages/strategies";
 import { createTradePage } from "./pages/trade";
 import { fetchQuotes } from "./marketApi";
 import { onOrderEvent, onStoreChange, setQuotes, store } from "./store";
@@ -47,6 +48,7 @@ const pages: Record<string, { page: Page; elementId: string }> = {
     page: createIdeasPage(openSymbol, openOptions),
     elementId: "page-suggestions",
   },
+  strategies: { page: createStrategiesPage(), elementId: "page-strategies" },
   sentiment: { page: createSentimentPage(), elementId: "page-sentiment" },
 };
 

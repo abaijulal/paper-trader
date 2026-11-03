@@ -2147,6 +2147,138 @@ td.trade-why {
   align-items: center;
 }
 
+/* ---------- Strategies ---------- */
+
+.strategy-form {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.strategy-form textarea,
+.strategy-form input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.strategy-form textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.strategy-hint {
+  margin: 0;
+}
+
+.strategy-slots {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strategy-slot {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.strategy-slot-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.strategy-slot-header input {
+  font-weight: 600;
+}
+
+.strategy-reading:empty {
+  display: none;
+}
+
+.strategy-reading {
+  font-size: 13px;
+}
+
+.strategy-settings {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.strategy-settings input,
+.strategy-settings select {
+  margin-top: 4px;
+}
+
+#strategy-add {
+  justify-self: start;
+}
+
+#strategy-compare-table tr.selected {
+  background: var(--background);
+}
+
+#strategy-compare-table .ghost-button {
+  padding: 2px 10px;
+}
+
+.strategy-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.strategy-actions .status {
+  margin: 0;
+}
+
+#strategy-output > section {
+  margin-bottom: 16px;
+}
+
+.strategy-list {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.strategy-list.missing {
+  color: var(--warn);
+}
+
+.loopholes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loophole {
+  padding: 8px 12px;
+  border-left: 3px solid var(--warn);
+  border-radius: 4px;
+  background: var(--background);
+  line-height: 1.45;
+}
+
+.loophole.note {
+  border-left-color: var(--muted);
+  color: var(--muted);
+}
+
 /* ---------- First-visit tour ---------- */
 
 .tour-button {

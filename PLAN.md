@@ -33,17 +33,18 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Start here page (first link in the rail): five short beginner lessons in order (what paper trading is, stocks and tickers, a first market trade, limit orders, stop loss and take profit), one shown at a time. Each ends with a Try it button that opens Home or SPY on Trade to practice, marks the lesson done, and shows the next one when you come back; progress is saved, and Start over clears it. From the 11/3 group feedback ("add a beginners tab so they're not overwhelmed") and Nitin's 10/27 trouble with stop losses and limit orders. Advait tried lesson 1 and saw the checkmark and the next lesson. 134 tests pass.
 
+- 2026-11-03: First-visit tour of Home: five cards (account numbers, which ticker to start with, the pages including Start here, when a trade counts, where help is) that show once; the ? button in the top bar replays it, and the last card opens SPY. Answers the other first-timer questions from the 10/27 feedback. Built in an earlier session that wasn't saved; checked by Claude clicking through every card.
+- 2026-11-03: Strategies page: write up to five plans in plain words (entry on RSI, moving averages, EMA/MACD crosses, Bollinger Bands, or breakouts, plus stop, target, and max hold); the app shows how it read each plan and tests it on one or five years of daily candles for up to 10 stocks, with a side-by-side table, results by stock, and loopholes and weak spots (too few trades, buy-and-hold did better, one trade carried the gains, worst drop). Simulated only, separate from the paper account. Built in an earlier session that wasn't saved; Claude tested an RSI plan on five stocks, and Advait read the weak-spots list and said it made sense. 147 tests pass.
+
 ## Next
 
 Next time:
 
-0. Unsaved work from an earlier session is still uncommitted and not in this plan: a first-visit tour on Home (`src/tour.ts`) and a Strategies backtest page (`src/backtest.ts`, `src/pages/strategies.ts`), with edits in `index.html`, `main.ts`, `style.css`, `trade.ts`, and `server/marketData.ts`. Decide with Advait whether to keep, finish, and commit it. If kept, the tour's page list should mention Start here.
-1. Other first-time-user questions from the 10/27 feedback: which ticker to start with, what the Home dashboard's numbers mean, and when a trade counts as recorded.
-2. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
-3. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
-4. Advait tries Ideas and Sentiment.
-5. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
-6. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
+1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
+2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
+3. Advait tries Ideas and Sentiment.
+4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
+5. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
 
 Later ideas: short selling, limit and stop orders, indicators (moving averages, RSI, MACD), watchlist, a real name, hosting on Vercel so classmates can open a link.
 

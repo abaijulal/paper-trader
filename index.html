@@ -53,6 +53,15 @@
         </svg>
         <span>Analysis</span>
       </a>
+      <a href="#strategies" data-page="strategies">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M10 3h4M11 3v6l-6 10a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-6-10V3"
+          />
+          <path d="M8 15h8" />
+        </svg>
+        <span>Strategies</span>
+      </a>
       <a href="#suggestions" data-page="suggestions">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -1141,6 +1150,115 @@
       </main>
 
       <!-- ============ Sentiment ============ -->
+      <main class="page page-scroll" id="page-strategies" hidden>
+        <div class="page-header">
+          <div>
+            <h1>Strategies</h1>
+            <p class="muted page-subtitle">
+              Describe up to 5 trading plans in your own words and test them on
+              years of real prices in seconds, to compare them and find their
+              weak spots. Simulated only: no real or paper money is used.
+            </p>
+          </div>
+        </div>
+
+        <section class="card strategy-form" aria-labelledby="strategy-heading">
+          <h2 id="strategy-heading">Your strategies</h2>
+          <p class="muted strategy-hint">
+            For each plan, say when you get in and when you get out.
+          </p>
+          <ol class="strategy-slots" id="strategy-slots"></ol>
+          <button type="button" class="ghost-button" id="strategy-add">
+            + Add a strategy
+          </button>
+          <div class="strategy-settings">
+            <label class="field-label" for="strategy-stocks">
+              Stocks to test on (separate with commas, up to 10)
+              <input
+                id="strategy-stocks"
+                spellcheck="false"
+                autocomplete="off"
+              />
+            </label>
+            <label class="field-label" for="strategy-period">
+              History
+              <select id="strategy-period" class="quantity-input">
+                <option value="1y">Past year (daily candles)</option>
+                <option value="5y">Past 5 years (daily candles)</option>
+              </select>
+            </label>
+          </div>
+          <div class="strategy-actions">
+            <button type="button" class="primary-button" id="strategy-run">
+              Test my strategies
+            </button>
+            <p class="status" id="strategy-status" role="status"></p>
+          </div>
+        </section>
+
+        <div id="strategy-output" hidden>
+          <section class="card" aria-labelledby="compare-heading">
+            <h2 id="compare-heading">Side by side</h2>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Strategy</th>
+                    <th>Trades</th>
+                    <th>Win rate</th>
+                    <th title="The average profit or loss of one trade">
+                      Average trade
+                    </th>
+                    <th
+                      title="Stocks where the strategy did better than buying on the first day and selling on the last"
+                    >
+                      Beat buy &amp; hold
+                    </th>
+                    <th
+                      title="The biggest fall from a high point, on any stock"
+                    >
+                      Worst drop
+                    </th>
+                    <th>Weak spots</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="strategy-compare-table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="loopholes-heading">
+            <h2 id="loopholes-heading">Loopholes and weak spots</h2>
+            <ul class="loopholes" id="strategy-loopholes"></ul>
+          </section>
+
+          <section class="card" aria-labelledby="by-stock-heading">
+            <h2 id="by-stock-heading">Results by stock</h2>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Stock</th>
+                    <th>Trades</th>
+                    <th>Win rate</th>
+                    <th title="Every trade's return added up">Strategy</th>
+                    <th title="Buying on the first day and selling on the last">
+                      Buy &amp; hold
+                    </th>
+                    <th title="The biggest fall from a high point">
+                      Worst drop
+                    </th>
+                    <th>Longest losing streak</th>
+                  </tr>
+                </thead>
+                <tbody id="strategy-results-table"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+
       <main class="page page-scroll" id="page-sentiment" hidden>
         <div class="page-header">
           <div>
