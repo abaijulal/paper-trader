@@ -244,7 +244,8 @@ export function createTradePage(
       document.title = current
         ? `${current.symbol} ${current.price.toFixed(2)} · Paper Trader`
         : "Paper Trader";
-      if (!current) void loadView(symbol, timeframe);
+      // Skip if openSymbol already started loading a chart (search from another page).
+      if (!current && viewVersion === 0) void loadView(symbol, timeframe);
       render();
       const stopChart = repeat(() => void pollChart(), LIVE_POLL_MS);
       const stopHoldings = repeat(() => void pollHoldings(), HOLDINGS_POLL_MS);

@@ -717,7 +717,6 @@ h1 {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
   gap: 16px;
-  max-width: 1300px;
 }
 
 .hero {
@@ -2146,6 +2145,92 @@ td.trade-why {
 .label-with-info {
   display: flex;
   align-items: center;
+}
+
+/* ---------- First-visit tour ---------- */
+
+.tour-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tour-button:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+/* The huge shadow dims everything except the highlighted spot. */
+.tour-spotlight {
+  position: fixed;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65);
+  transition:
+    top 0.25s,
+    left 0.25s,
+    width 0.25s,
+    height 0.25s;
+  pointer-events: none;
+}
+
+.tour-card {
+  position: fixed;
+  width: min(340px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  line-height: 1.5;
+}
+
+.tour-card h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.tour-card p {
+  margin: 0;
+}
+
+.tour-card .tour-count {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tour-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.tour-actions .text-button {
+  margin-right: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tour-actions .text-button:hover {
+  color: var(--text);
 }
 
 /* Sharpe ratio bar on Analysis */

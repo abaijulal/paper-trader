@@ -10,6 +10,7 @@ import { createSentimentPage } from "./pages/sentiment";
 import { createTradePage } from "./pages/trade";
 import { fetchQuotes } from "./marketApi";
 import { onOrderEvent, onStoreChange, setQuotes, store } from "./store";
+import { hasSeenTour, startTour } from "./tour";
 
 function showSearchError(message: string | null) {
   const error = element("search-error");
@@ -123,5 +124,15 @@ repeat(() => {
     });
 }, ORDER_WATCH_MS);
 
+/** The tour runs on Home, where every step's target is on screen. */
+function openTour() {
+  location.hash = "#home";
+  route();
+  startTour(() => openSymbol("SPY"));
+}
+
+element("tour-button").addEventListener("click", openTour);
+
 window.addEventListener("hashchange", route);
 route();
+if (!hasSeenTour(localStorage) && currentPage === "home") openTour();
