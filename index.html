@@ -872,6 +872,38 @@
         </p>
 
         <div id="analysis-body">
+          <section class="card sharpe-card">
+            <button
+              type="button"
+              class="sharpe-toggle"
+              id="sharpe-toggle"
+              aria-expanded="false"
+              aria-controls="sharpe-details"
+            >
+              <span class="sharpe-heading">
+                <strong>Sharpe ratio</strong>
+                <span class="muted" id="sharpe-summary"></span>
+              </span>
+              <span class="sharpe-bar" id="sharpe-bar" aria-hidden="true">
+                <span class="sharpe-marker" id="sharpe-marker"></span>
+              </span>
+              <span class="sharpe-scale muted" id="sharpe-scale"></span>
+            </button>
+            <div class="sharpe-details" id="sharpe-details" hidden>
+              <p class="sharpe-reading">
+                <span class="sharpe-value" id="sharpe-value"></span>
+                <span id="sharpe-rating"></span>
+              </p>
+              <p class="muted">
+                Your average return per closed trade, divided by how much those
+                returns swing. Higher means more profit for the risk you take.
+                Above 0.5 per trade is strong.
+              </p>
+              <h3>How to improve it</h3>
+              <ul class="sharpe-tips" id="sharpe-tips"></ul>
+            </div>
+          </section>
+
           <dl class="summary-tiles stat-grid">
             <div>
               <dt>Closed trades</dt>

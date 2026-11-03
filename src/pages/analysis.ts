@@ -2,6 +2,13 @@ import { cell, element, type Page, setSigned } from "../dom";
 import { direction, formatPercent, formatSignedMoney } from "../format";
 import { analyzeTrades, type TradeAnalysis } from "../marketApi";
 import { contractLabel } from "../portfolio";
+import {
+  BAR_MAX,
+  BAR_MIN,
+  RATING_STARTS,
+  type SharpeRating,
+  sharpeReport,
+} from "../sharpe";
 import { onStoreChange, store } from "../store";
 import {
   type ClosedTrade,
@@ -100,6 +107,63 @@ function item(title: string, detail: string, className = ""): HTMLLIElement {
   return li;
 }
 
+const RATING_CLASSES: Record<SharpeRating, string> = {
+  Losing: "down",
+  Weak: "warn",
+  Decent: "up",
+  Strong: "up",
+};
+
+/** Draws the colored bands and their labels, sized to each rating's range. */
+function drawSharpeBands() {
+  const bar = element("sharpe-bar");
+  const scale = element("sharpe-scale");
+  RATING_STARTS.forEach((band, index) => {
+    const end = RATING_STARTS[index + 1]?.from ?? BAR_MAX;
+    const width = `${((end - band.from) / (BAR_MAX - BAR_MIN)) * 100}%`;
+    const color = document.createElement("span");
+    color.className = `sharpe-band ${band.rating.toLowerCase()}`;
+    color.style.width = width;
+    bar.insertBefore(color, element("sharpe-marker"));
+    const label = document.createElement("span");
+    label.textContent = band.rating;
+    label.style.width = width;
+    scale.append(label);
+  });
+}
+
+function renderSharpe(closed: ClosedTrade[]) {
+  const report = sharpeReport(closed);
+  const marker = element("sharpe-marker");
+  const toggle = element<HTMLButtonElement>("sharpe-toggle");
+  marker.hidden = report === null;
+  toggle.disabled = report === null;
+  if (!report) {
+    toggle.setAttribute("aria-expanded", "false");
+    element("sharpe-details").hidden = true;
+    const needed = 2 - closed.length;
+    element("sharpe-summary").textContent =
+      `Close ${needed} more trade${needed === 1 ? "" : "s"} to see it`;
+    return;
+  }
+  const ratingClass = RATING_CLASSES[report.rating];
+  marker.style.left = `${report.position * 100}%`;
+  element("sharpe-summary").textContent =
+    `${report.value.toFixed(2)} · ${report.rating} · click for tips`;
+  element("sharpe-value").textContent = report.value.toFixed(2);
+  element("sharpe-value").className = `sharpe-value ${ratingClass}`;
+  element("sharpe-rating").textContent =
+    `${report.rating} (per trade, from ${closed.length} closed trades)`;
+  listItems(
+    "sharpe-tips",
+    report.tips.map((tip) => {
+      const li = document.createElement("li");
+      li.textContent = tip;
+      return li;
+    }),
+  );
+}
+
 export function createAnalysisPage(): Page {
   let visible = false;
   let analyzing = false;
@@ -131,6 +195,7 @@ export function createAnalysisPage(): Page {
     element("analysis-body").hidden = closed.length === 0;
     if (closed.length === 0) return;
 
+    renderSharpe(closed);
     element("stat-closed").textContent = `${stats.closed} (${stats.wins} won)`;
     element("stat-win-rate").textContent =
       stats.winRate === null ? "—" : `${Math.round(stats.winRate * 100)}%`;
@@ -262,6 +327,13 @@ export function createAnalysisPage(): Page {
   }
 
   button.addEventListener("click", () => void analyze());
+  drawSharpeBands();
+  const sharpeToggle = element("sharpe-toggle");
+  sharpeToggle.addEventListener("click", () => {
+    const open = sharpeToggle.getAttribute("aria-expanded") !== "true";
+    sharpeToggle.setAttribute("aria-expanded", String(open));
+    element("sharpe-details").hidden = !open;
+  });
   onStoreChange(render);
 
   return {

@@ -29,6 +29,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-10-27: Candle patterns: a new option in the Trade chart's Indicators panel labels hammers, shooting stars, and bullish/bearish engulfing candles (arrows: green below = bullish, red above = bearish) and marks dojis with small grey dots; off means plain candles. Asked for in the CS 124 "Discuss ideas" lesson: Advait wants to notice patterns on the chart without clutter. 121 tests pass; checked by Claude on a real AAPL day. Committed at Advait's request before they tried it.
 - 2026-10-28: Beginner explanations: an ⓘ button next to every indicator in the Indicators panel (what it is, how to read it, how traders use it, watch out) and next to Market/Limit, Stop loss, and Take profit on the order ticket (with an example using the stock and price on screen). Only one is open at a time; it closes on a second click, a click elsewhere, or Esc. From classmate feedback after the 10/27 activity: Nitin got stuck on stop losses and limit orders as a new trader and asked for explanations of indicators and order types. Advait tried it and confirmed Nitin would understand a stop loss from it. 124 tests pass.
 
+- 2026-11-02: Sharpe ratio bar at the top of Analysis: a colored bar (Losing / Weak / Decent / Strong) with a marker that moves after every closed trade; click it for the number, what it means, and up to three tips drawn from the trades (losses bigger than wins, few stop losses, wide swings, low win rate). Per trade (average trade return ÷ spread of returns), so it moves after each trade instead of waiting for weeks of daily data. Built test-first in the CS 124 "Validate what it built" lesson; Advait made a trade and saw it update. Not yet checked while prices move live. 143 tests pass.
+
 ## Next
 
 Next time:
@@ -72,3 +74,4 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 
 - **2026-10-26: Dev server stuck on an error page** after several quick restarts while server files changed; restarting `npm run dev` fixed it.
 - **2026-10-26: Options side panel in the wrong place.** It inherited the Trade page's `grid-area`, which created an extra grid cell; reset to `auto` on the Options page.
+- **2026-11-02: Sharpe bar called break-even trades "Strong".** With the market closed, two $0 trades had no spread, and the code treated zero spread as the top of the bar. The unit tests passed; driving the app caught it. Zero spread now gives 0 when trades broke even; a regression test covers it.

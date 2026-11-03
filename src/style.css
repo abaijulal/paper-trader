@@ -2017,3 +2017,120 @@ td.trade-why {
   display: flex;
   align-items: center;
 }
+
+/* Sharpe ratio bar on Analysis */
+.sharpe-card {
+  margin-bottom: 14px;
+}
+
+.sharpe-toggle {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sharpe-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.sharpe-heading strong::after {
+  content: " ▸";
+  color: var(--muted);
+}
+
+.sharpe-toggle[aria-expanded="true"] .sharpe-heading strong::after {
+  content: " ▾";
+}
+
+.sharpe-bar {
+  position: relative;
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: visible;
+}
+
+.sharpe-band:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.sharpe-band:last-of-type {
+  border-radius: 0 6px 6px 0;
+}
+
+.sharpe-band.losing {
+  background: var(--down);
+}
+
+.sharpe-band.weak {
+  background: var(--warn);
+}
+
+.sharpe-band.decent {
+  background: #8bc34a;
+}
+
+.sharpe-band.strong {
+  background: var(--up);
+}
+
+.sharpe-marker {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 20px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--background);
+  transition: left 0.4s ease;
+}
+
+.sharpe-scale {
+  display: flex;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.sharpe-details {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.sharpe-reading {
+  margin: 0 0 8px;
+}
+
+.sharpe-value {
+  font-size: 22px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.sharpe-details h3 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+
+.sharpe-tips {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.sharpe-tips li + li {
+  margin-top: 6px;
+}
+
+.sharpe-value.warn {
+  color: var(--warn);
+}
