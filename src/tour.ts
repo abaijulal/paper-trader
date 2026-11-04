@@ -24,7 +24,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: ".side-nav",
     title: "The pages",
-    text: "New to trading? Start here, at the top, has five short beginner lessons. Trade has the chart and the buy and sell buttons. Options trades calls and puts. Log lists every trade, Analysis shows how they went, Strategies tests a plan on years of prices, Ideas spots chart signals, and Sentiment shows the market's mood.",
+    text: "New to trading? Start here, at the top, has five short beginner lessons. Trade has the chart and the buy and sell buttons. Options trades calls and puts. Log lists every trade, Analysis shows how they went, Strategies tests a plan on years of prices, Ideas spots chart signals, Practice is a quick chart-reading game, and Sentiment shows the market's mood.",
   },
   {
     target: ".home-positions",

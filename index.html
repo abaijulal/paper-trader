@@ -70,6 +70,14 @@
         </svg>
         <span>Ideas</span>
       </a>
+      <a href="#practice" data-page="practice">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="12" cy="12" r="0.8" />
+        </svg>
+        <span>Practice</span>
+      </a>
       <a href="#sentiment" data-page="sentiment">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 16a8 8 0 0 1 16 0" />
@@ -191,6 +199,47 @@
             </section>
           </div>
         </div>
+      </main>
+
+      <!-- ============ Practice: guess the next candle ============ -->
+      <main class="page page-scroll" id="page-practice" hidden>
+        <div class="page-header">
+          <div>
+            <h1>Guess the next candle</h1>
+            <p class="muted game-intro">
+              A real chart from the last 5 years, with the name and dates
+              hidden. Will it be higher or lower 5 trading days later?
+            </p>
+          </div>
+          <dl class="game-score">
+            <div>
+              <dt>Score</dt>
+              <dd id="game-score"></dd>
+            </div>
+            <div>
+              <dt>Streak</dt>
+              <dd id="game-streak"></dd>
+            </div>
+            <div>
+              <dt>Best streak</dt>
+              <dd id="game-best"></dd>
+            </div>
+          </dl>
+        </div>
+        <section class="card game-card">
+          <div class="game-chart" id="game-chart"></div>
+          <p class="muted game-status" id="game-status" role="status"></p>
+          <div class="game-actions" id="game-guess">
+            <button type="button" class="buy" id="game-up">▲ Higher</button>
+            <button type="button" class="sell" id="game-down">▼ Lower</button>
+          </div>
+          <div class="game-result" id="game-result" hidden>
+            <p id="game-answer"></p>
+            <button type="button" class="primary-button" id="game-next">
+              Next chart
+            </button>
+          </div>
+        </section>
       </main>
 
       <!-- ============ Home ============ -->

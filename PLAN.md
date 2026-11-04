@@ -51,6 +51,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: "What if" review on the Log: closing stock trades get a What if? link that opens that day's 1-minute chart (5-minute for trades 30–60 days old) with Bought/Sold arrows and what other exits would have made: held 30 minutes or an hour longer, held to the close, the best and worst price later that day, and waiting for the trade's target or stop. Each says how much better or worse than the real exit, with a one-line takeaway. Claude checked it on a real SPY trade. Not yet tried by Advait.
 
+- 2026-11-03: Practice tab, Guess the next candle: a random popular stock and day from the last 5 years, 60 daily candles with the name and dates hidden and prices scaled so the last close is 100 (so the price can't give it away). Guess Higher or Lower for 5 trading days later; the answer reveals the next 5 candles, the stock, the date, and the move, with a marker where you guessed. Score, streak, and best streak are saved. Claude played rounds with live data. Not yet tried by Advait.
+
 ## Next
 
 Next time:

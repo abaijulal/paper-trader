@@ -6,6 +6,7 @@ import { createIdeasPage } from "./pages/ideas";
 import { createLearnPage } from "./pages/learn";
 import { createLogPage } from "./pages/log";
 import { createOptionsPage } from "./pages/options";
+import { createPracticePage } from "./pages/practice";
 import { createSentimentPage } from "./pages/sentiment";
 import { createStrategiesPage } from "./pages/strategies";
 import { createTradePage } from "./pages/trade";
@@ -51,6 +52,7 @@ const pages: Record<string, { page: Page; elementId: string }> = {
     elementId: "page-suggestions",
   },
   strategies: { page: createStrategiesPage(), elementId: "page-strategies" },
+  practice: { page: createPracticePage(), elementId: "page-practice" },
   sentiment: { page: createSentimentPage(), elementId: "page-sentiment" },
 };
 

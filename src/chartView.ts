@@ -42,7 +42,10 @@ export interface OrderLine {
 }
 
 /** A TradingView-style candlestick chart with volume bars underneath. */
-export function createCandleChart(container: HTMLElement) {
+export function createCandleChart(
+  container: HTMLElement,
+  options: { hideTimes?: boolean } = {},
+) {
   const chart = createChart(container, {
     autoSize: true,
     layout: {
@@ -61,7 +64,10 @@ export function createCandleChart(container: HTMLElement) {
       borderColor: "#2a2e39",
       timeVisible: true,
       secondsVisible: false,
+      // The guessing game hides dates so the answer can't be looked up.
+      visible: !options.hideTimes,
     },
+    ...(options.hideTimes ? { localization: { timeFormatter: () => "" } } : {}),
   });
 
   const candles = chart.addCandlestickSeries({
