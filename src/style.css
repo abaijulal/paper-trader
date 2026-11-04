@@ -3321,3 +3321,39 @@ td.trade-why {
   border-left-color: var(--border);
   font-size: 12px;
 }
+
+/* ---------- Practice: Daily / Endless ---------- */
+
+.game-mode {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.game-mode button {
+  padding: 6px 14px;
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+
+.game-mode button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+
+.game-share-status {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+.game-share-status:empty {
+  display: none;
+}
+
+#game-share[hidden],
+#game-reset[hidden] {
+  display: none;
+}

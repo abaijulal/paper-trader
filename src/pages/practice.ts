@@ -1,5 +1,16 @@
 import type { UTCTimestamp } from "lightweight-charts";
 import { renderCheatSheet } from "../candleCheatSheet";
+import {
+  type DailyResult,
+  dailyDay,
+  dailyNumber,
+  dailyPick,
+  dailyStats,
+  loadDailyResults,
+  newYorkToday,
+  saveDailyResults,
+  shareText,
+} from "../dailyChart";
 import { type CandleChart, createCandleChart } from "../chartView";
 import {
   candleDate,
@@ -42,9 +53,21 @@ function rebase(candles: Candle[], base: number): Candle[] {
   }));
 }
 
+type Mode = "daily" | "endless";
+const MODE_KEY = "paper-practice-mode-v1";
+
 /** The Practice page: guess whether a mystery chart goes up or down next. */
 export function createPracticePage(): Page {
   let stats = loadStats(localStorage);
+  let dailyResults = loadDailyResults(localStorage);
+  let mode: Mode = "daily";
+  try {
+    if (localStorage.getItem(MODE_KEY) === "endless") mode = "endless";
+  } catch {
+    // Start on Daily.
+  }
+  /** Today's date for the daily round now on screen. */
+  let dailyDate = "";
   let chart: CandleChart | null = null;
   const cache = new Map<string, ChartData>();
   let round: { data: ChartData; day: number } | null = null;
@@ -122,12 +145,50 @@ export function createPracticePage(): Page {
   const result = element("game-result");
 
   function renderScore() {
+    element("game-mode-daily").setAttribute(
+      "aria-pressed",
+      String(mode === "daily"),
+    );
+    element("game-mode-endless").setAttribute(
+      "aria-pressed",
+      String(mode === "endless"),
+    );
+    element("game-reset").hidden = mode === "daily";
+    if (mode === "daily") {
+      const daily = dailyStats(dailyResults);
+      element("game-score-label").textContent = "Days right";
+      element("game-score").textContent = `${daily.right} / ${daily.played}`;
+      element("game-streak-label").textContent = "Daily streak";
+      element("game-streak").textContent = String(daily.streak);
+      element("game-best-label").textContent = "Today";
+      element("game-best").textContent =
+        `#${dailyNumber(newYorkToday(Date.now()))}`;
+      return;
+    }
+    element("game-score-label").textContent = "Score";
     element("game-score").textContent = stats.played
       ? `${stats.correct} / ${stats.played} (${Math.round((stats.correct / stats.played) * 100)}%)`
       : "0 / 0";
+    element("game-streak-label").textContent = "Streak";
     element("game-streak").textContent = String(stats.streak);
+    element("game-best-label").textContent = "Best streak";
     element("game-best").textContent = String(stats.bestStreak);
   }
+
+  function setMode(next: Mode) {
+    mode = next;
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      // The mode lasts until the page closes.
+    }
+    round = null;
+    renderScore();
+    void newRound();
+  }
+
+  const todaysResult = () =>
+    dailyResults.find((result) => result.date === dailyDate);
 
   async function newRound() {
     if (loading) return;
@@ -138,17 +199,33 @@ export function createPracticePage(): Page {
     guessButtons.hidden = true;
     status.textContent = "Picking a mystery chart…";
     void loadBackground();
-    const symbol = GAME_STOCKS[Math.floor(Math.random() * GAME_STOCKS.length)];
+    dailyDate = newYorkToday(Date.now());
+    const pick = mode === "daily" ? dailyPick(dailyDate) : null;
+    const symbol =
+      pick?.symbol ??
+      GAME_STOCKS[Math.floor(Math.random() * GAME_STOCKS.length)];
     try {
       const data = cache.get(symbol) ?? (await fetchChart(symbol, "5Y"));
       cache.set(symbol, data);
-      const day = pickDay(data.candles.length);
+      const day = pick
+        ? dailyDay(data.candles, pick.target)
+        : pickDay(data.candles.length);
       round = { data, day };
       chart ??= createCandleChart(element("game-chart"), { hideTimes: true });
       const base = data.candles[day].close;
       chart.show(rebase(data.candles.slice(day - SHOWN + 1, day + 1), base));
       chart.setMarkers([]);
-      status.textContent = `The last ${SHOWN} trading days, scaled so the last close is 100. Higher or lower ${AHEAD} trading days from now?`;
+      const already = mode === "daily" ? todaysResult() : undefined;
+      if (already) {
+        // One guess a day: show today's answer again.
+        reveal(already.guess);
+        return;
+      }
+      status.textContent =
+        (mode === "daily"
+          ? `Daily #${dailyNumber(dailyDate)}: everyone gets this same chart today. `
+          : "") +
+        `The last ${SHOWN} trading days, scaled so the last close is 100. Higher or lower ${AHEAD} trading days from now?`;
       guessButtons.hidden = false;
     } catch (error) {
       status.textContent = `Couldn't load a chart: ${(error as Error).message}`;
@@ -164,9 +241,29 @@ export function createPracticePage(): Page {
     if (!round) return;
     const { data, day } = round;
     const outcome = judge(data.candles, day, guess);
-    stats = recordGuess(stats, outcome.correct);
-    saveStats(localStorage, stats);
+    if (mode === "daily") {
+      if (!todaysResult()) {
+        const result: DailyResult = {
+          date: dailyDate,
+          guess,
+          correct: outcome.correct,
+        };
+        dailyResults = [...dailyResults, result];
+        saveDailyResults(localStorage, dailyResults);
+      }
+    } else {
+      stats = recordGuess(stats, outcome.correct);
+      saveStats(localStorage, stats);
+    }
     renderScore();
+    reveal(guess);
+  }
+
+  /** Shows what happened after the guess: the next candles, the answer, and the clues. */
+  function reveal(guess: Guess) {
+    if (!round) return;
+    const { data, day } = round;
+    const outcome = judge(data.candles, day, guess);
     const base = data.candles[day].close;
     chart?.show(
       rebase(data.candles.slice(day - SHOWN + 1, day + AHEAD + 1), base),
@@ -190,8 +287,14 @@ export function createPracticePage(): Page {
     element("game-answer").textContent =
       `${outcome.correct ? "✓ Right!" : "✗ Not this time."} It was ${data.symbol} (${data.name}) on ${monthYear.format(data.candles[day].time * 1000)}. Over the next ${AHEAD} trading days it ${moved} ${formatPercent(outcome.change)}.`;
     element("game-answer").className = outcome.correct ? "up" : "down";
-    element("game-next").textContent = "Next chart";
-    status.textContent = `The last ${AHEAD} candles on the right are what happened next.`;
+    element("game-next").textContent =
+      mode === "daily" ? "Play endless" : "Next chart";
+    element("game-share").hidden = mode !== "daily";
+    element("game-share-status").textContent =
+      mode === "daily" ? "A new daily chart comes out tomorrow." : "";
+    status.textContent =
+      (mode === "daily" ? `Daily #${dailyNumber(dailyDate)}. ` : "") +
+      `The last ${AHEAD} candles on the right are what happened next.`;
     result.hidden = false;
     round = null;
     renderBreakdown(data, day, outcome.change);
@@ -244,7 +347,29 @@ export function createPracticePage(): Page {
 
   element("game-up").addEventListener("click", () => answer("up"));
   element("game-down").addEventListener("click", () => answer("down"));
-  element("game-next").addEventListener("click", () => void newRound());
+  element("game-next").addEventListener("click", () => {
+    if (mode === "daily") setMode("endless");
+    else void newRound();
+  });
+  element("game-mode-daily").addEventListener("click", () => setMode("daily"));
+  element("game-mode-endless").addEventListener("click", () =>
+    setMode("endless"),
+  );
+  element("game-share").addEventListener("click", () => {
+    const today = todaysResult();
+    if (!today) return;
+    const text = shareText(today, dailyStats(dailyResults).streak);
+    const note = element("game-share-status");
+    navigator.clipboard.writeText(text).then(
+      () => {
+        note.textContent = "Copied! Paste it in a group chat.";
+      },
+      () => {
+        // Some browsers block the clipboard; show the text to copy by hand.
+        note.textContent = `Copying was blocked. Copy this: ${text.replace("\n", " · ")}`;
+      },
+    );
+  });
 
   renderScore();
   return {

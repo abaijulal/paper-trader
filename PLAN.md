@@ -59,6 +59,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Practice answers explain themselves: after each guess, "What the chart showed" lists the trend (vs the 20- and 50-day averages), candle patterns on the last 3 candles, and the Ideas page's top signals for that day, each tagged Up/Down/Neutral and marked ✓ or ✗ by whether it was right, with a one-line summary. "Market background" gives SPY's move over the same 5 days and the VIX fear gauge that day. Advait asked for pattern and news context; past headlines aren't available from the data source, so the market move and VIX stand in. Advait checked it.
 
+- 2026-11-03: Daily chart in Practice: a Daily / Endless switch. Daily #N (counted from 11/3) is the same mystery chart for everyone that day, picked from the New York date with no server; one guess a day, and reopening shows your result. A Share button copies "Paper Trader Daily #N ✓ · daily streak 3" without the stock name, and Daily has its own days-right and daily-streak stats. Claude played Daily #1 and cleared the result so Advait can play it. Not yet tried by Advait.
+
 ## Next
 
 Next time:
@@ -113,6 +115,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-11-03: The revenge-trade card only slows you down; it never blocks (Claude's choice).** Place it anyway works right away, and closing trades are never held up, so it can't stop you cutting a loss. Rules are fixed (5 minutes after a loss, 3 losses in a row, 1.5× usual size within 30 minutes of a loss).
 
 - **2026-11-03: Market background instead of past news (Claude's choice, Advait agreed).** The app's news feed only has today's headlines and Advait didn't want new data services, so the after-guess context uses SPY's move that week and the VIX level, both from the existing price data.
+
+- **2026-11-03: The daily chart is picked from the date, not a server (Claude's choice).** Seeding the pick with the New York date gives every browser the same stock and day, so classmates can compare results without accounts or hosting. Practice opens on Daily; the share text leaves out the stock so it doesn't spoil the chart.
 
 ## Problems
 

@@ -213,20 +213,36 @@
           </div>
           <dl class="game-score">
             <div>
-              <dt>Score</dt>
+              <dt id="game-score-label">Score</dt>
               <dd id="game-score"></dd>
             </div>
             <div>
-              <dt>Streak</dt>
+              <dt id="game-streak-label">Streak</dt>
               <dd id="game-streak"></dd>
             </div>
             <div>
-              <dt>Best streak</dt>
+              <dt id="game-best-label">Best streak</dt>
               <dd id="game-best"></dd>
             </div>
           </dl>
         </div>
         <div class="game-toolbar">
+          <div class="game-mode" role="group" aria-label="Game mode">
+            <button
+              type="button"
+              id="game-mode-daily"
+              title="The same chart for everyone today: one guess a day"
+            >
+              Daily
+            </button>
+            <button
+              type="button"
+              id="game-mode-endless"
+              title="New charts as fast as you can guess"
+            >
+              Endless
+            </button>
+          </div>
           <button
             type="button"
             class="ghost-button"
@@ -250,9 +266,17 @@
             </div>
             <div class="game-result" id="game-result" hidden>
               <p id="game-answer"></p>
+              <button type="button" class="ghost-button" id="game-share" hidden>
+                Share result
+              </button>
               <button type="button" class="primary-button" id="game-next">
                 Next chart
               </button>
+              <p
+                class="muted game-share-status"
+                id="game-share-status"
+                role="status"
+              ></p>
             </div>
             <div class="game-breakdown" id="game-breakdown" hidden>
               <h3>What the chart showed</h3>
