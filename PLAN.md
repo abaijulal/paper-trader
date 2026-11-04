@@ -59,7 +59,7 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Practice answers explain themselves: after each guess, "What the chart showed" lists the trend (vs the 20- and 50-day averages), candle patterns on the last 3 candles, and the Ideas page's top signals for that day, each tagged Up/Down/Neutral and marked ✓ or ✗ by whether it was right, with a one-line summary. "Market background" gives SPY's move over the same 5 days and the VIX fear gauge that day. Advait asked for pattern and news context; past headlines aren't available from the data source, so the market move and VIX stand in. Advait checked it.
 
-- 2026-11-03: Daily chart in Practice: a Daily / Endless switch. Daily #N (counted from 11/3) is the same mystery chart for everyone that day, picked from the New York date with no server; one guess a day, and reopening shows your result. A Share button copies "Paper Trader Daily #N ✓ · daily streak 3" without the stock name, and Daily has its own days-right and daily-streak stats. Claude played Daily #1 and cleared the result so Advait can play it. Not yet tried by Advait.
+- 2026-11-03: Daily chart in Practice: a Daily / Endless switch. Daily #N (counted from 11/3) is the same mystery chart for everyone that day, picked from the New York date with no server; one guess a day, and reopening shows your result. A Share button copies "Paper Trader Daily #N ✓ · daily streak 3" without the stock name, and Daily has its own days-right and daily-streak stats. Claude played Daily #1 and cleared the result; Advait then played it, shared, and reloaded, and it worked.
 
 ## Next
 
