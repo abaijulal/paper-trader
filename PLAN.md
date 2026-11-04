@@ -69,10 +69,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Time machine tab: pick one of six famous stretches (2022 bear market, NVIDIA's 2023 AI boom, Meta's comeback, Tesla's rebound, the 2024 election rally, the April 2025 tariff shock), each with a setup that doesn't give away the ending. Start with $10,000 and a month of context, then buy or sell at each day's close and step with Next day, Skip 5 days, or Play. Shows your value, cash, holding, and buy-and-hold, with arrows for your trades. At the end: you vs buy-and-hold, days in the market, and what really happened. Runs are saved if you leave. The price server now also serves 10 years of daily candles so the oldest stretch keeps its context. Claude played the 2022 run to the end and loaded all six; Advait tried it and it worked.
 
+- 2026-11-04: Mood tags and a pre-trade checklist on the order ticket (inside Exit plan & setup): tap how you feel (Confident, Calm, Nervous, FOMO, Bored, Revenge) and tick four items. "Stop loss is set" and "Reward is at least 2× the risk" tick themselves from the stop and target; "The trend agrees" and "I'm calm, not chasing a loss" are yours. Shows "n of 4" and never blocks a trade. Both are saved on the opening trade (limit orders too); Analysis adds By mood and By checklist tables, and the Log shows "Felt FOMO · Checklist 2/4". Claude bought and sold 1 SPY with a backed-up account, then restored it. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait wants more features before putting the app online (11/4).
 0. Advait tries the position size calculator (SPY, stop a few dollars below, Risk 1%, press Use) and, during market hours, the revenge-trade card (take a small loss, then press Buy right away).
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.

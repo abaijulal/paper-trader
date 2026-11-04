@@ -89,10 +89,16 @@ export function createLogPage(): Page {
         );
         row.append(
           cell(
-            [trade.setup, trade.reason && `“${trade.reason}”`]
+            [
+              trade.setup,
+              trade.mood &&
+                `Felt ${trade.mood === trade.mood.toUpperCase() ? trade.mood : trade.mood.toLowerCase()}`,
+              trade.checklist && `Checklist ${trade.checklist.length}/4`,
+              trade.reason && `“${trade.reason}”`,
+            ]
               .filter(Boolean)
               .join(" · ") || "—",
-            trade.setup || trade.reason ? "trade-why" : "muted",
+            trade.setup || trade.reason || trade.mood ? "trade-why" : "muted",
           ),
         );
         const action = document.createElement("td");

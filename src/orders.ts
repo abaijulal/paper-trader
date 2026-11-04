@@ -21,6 +21,26 @@ export const SETUPS = [
   "Other",
 ];
 
+/** How you might feel opening a trade, so Analysis can show which moods make money. */
+export const MOODS = [
+  "Confident",
+  "Calm",
+  "Nervous",
+  "FOMO",
+  "Bored",
+  "Revenge",
+];
+
+/** The pre-trade checklist. Stop and reward are ticked from the ticket; the others by you. */
+export const CHECKLIST = [
+  { id: "trend", label: "The trend agrees with my trade" },
+  { id: "stop", label: "Stop loss is set" },
+  { id: "reward", label: "Reward is at least 2× the risk" },
+  { id: "calm", label: "I'm calm, not chasing a loss" },
+] as const;
+
+export type ChecklistId = (typeof CHECKLIST)[number]["id"];
+
 export type Direction = "long" | "short";
 
 /**
@@ -262,4 +282,23 @@ export function processOrders(
   }
 
   return { account: current, events };
+}
+
+/**
+ * The checklist items the ticket can tick by itself: a stop on the losing
+ * side of the price, and a target at least twice as far as the stop.
+ */
+export function autoChecklist(
+  entry: number | undefined,
+  stop: number | undefined,
+  target: number | undefined,
+): { stop: boolean; reward: boolean } {
+  if (!entry || stop === undefined) return { stop: false, reward: false };
+  const long = stop < entry;
+  const risk = Math.abs(entry - stop);
+  const reward =
+    target !== undefined && risk > 0 && (long ? target > entry : target < entry)
+      ? Math.abs(target - entry) / risk >= 2
+      : false;
+  return { stop: risk > 0, reward };
 }

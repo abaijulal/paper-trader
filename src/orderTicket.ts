@@ -16,6 +16,9 @@ import {
   moveOrder,
   placeLimitOrder,
   setExitPlan,
+  autoChecklist,
+  CHECKLIST,
+  MOODS,
   SETUPS,
 } from "./orders";
 import {
@@ -100,6 +103,88 @@ export function createOrderTicket(
   const status = element("order-status");
   const planStatus = element("plan-status");
 
+  // ---------- Mood and pre-trade checklist ----------
+
+  let mood: string | null = null;
+  /** The checklist items only the trader can judge (trend, calm). */
+  const manualChecks = new Set<string>();
+  let autoChecks = { stop: false, reward: false };
+
+  function checklistPassed(): string[] {
+    return CHECKLIST.map((item) => item.id).filter((id) =>
+      id === "stop" || id === "reward" ? autoChecks[id] : manualChecks.has(id),
+    );
+  }
+
+  function renderMoodAndChecklist(entry: number | undefined) {
+    let stop: number | undefined;
+    let target: number | undefined;
+    try {
+      stop = optionalPrice("ticket-stop", "stop loss");
+      target = optionalPrice("ticket-target", "take profit");
+    } catch {
+      // A half-typed price counts as not set yet.
+    }
+    autoChecks = autoChecklist(entry, stop, target);
+    element("ticket-moods")
+      .querySelectorAll<HTMLButtonElement>("button")
+      .forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.mood === mood),
+        ),
+      );
+    element("ticket-checklist")
+      .querySelectorAll<HTMLInputElement>("input")
+      .forEach((box) => {
+        const id = box.value;
+        box.checked =
+          id === "stop" || id === "reward"
+            ? autoChecks[id]
+            : manualChecks.has(id);
+      });
+    element("checklist-score").textContent =
+      `${checklistPassed().length} of ${CHECKLIST.length}`;
+  }
+
+  element("ticket-moods").replaceChildren(
+    ...MOODS.map((name) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mood-chip";
+      button.dataset.mood = name;
+      button.textContent = name;
+      button.addEventListener("click", () => {
+        // A second click clears it.
+        mood = mood === name ? null : name;
+        render();
+      });
+      return button;
+    }),
+  );
+  element("ticket-checklist").replaceChildren(
+    ...CHECKLIST.map((item) => {
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = item.id;
+      const automatic = item.id === "stop" || item.id === "reward";
+      if (automatic) {
+        // Ticked from the stop and target above, so it can't be fudged.
+        box.disabled = true;
+        label.title = "Ticks itself from the stop and take profit above";
+      } else {
+        box.addEventListener("change", () => {
+          if (box.checked) manualChecks.add(item.id);
+          else manualChecks.delete(item.id);
+          render();
+        });
+      }
+      label.append(box, item.label, automatic ? " (auto)" : "");
+      return label;
+    }),
+  );
+
   element<HTMLSelectElement>("ticket-setup").append(
     ...SETUPS.map((setup) => new Option(setup, setup)),
   );
@@ -157,6 +242,9 @@ export function createOrderTicket(
           ? element<HTMLSelectElement>("ticket-setup").value
           : undefined,
         reason: input("ticket-reason").value.trim() || undefined,
+        ...(opening
+          ? { mood: mood ?? undefined, checklist: checklistPassed() }
+          : {}),
       };
       if (orderType === "market") {
         if (opening) {
@@ -190,6 +278,9 @@ export function createOrderTicket(
         input(id).value = "";
       }
       element<HTMLSelectElement>("ticket-setup").value = "";
+      mood = null;
+      manualChecks.clear();
+      render();
     } catch (error) {
       show(status, (error as Error).message, "error");
     }
@@ -297,6 +388,7 @@ export function createOrderTicket(
     }
     element("ticket-risk").textContent = planText;
     renderSize(entry);
+    renderMoodAndChecklist(entry);
     element("order-holding").textContent = held
       ? held.quantity > 0
         ? `You own ${held.quantity} at ${formatMoney(held.averageCost)} avg.`

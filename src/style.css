@@ -3720,3 +3720,61 @@ td.trade-why {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Mood tags and pre-trade checklist (order ticket) ---------- */
+
+.ticket-mood {
+  margin-bottom: 10px;
+}
+
+.mood-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.mood-chip {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mood-chip:hover {
+  color: var(--text);
+}
+
+.mood-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.ticket-checklist {
+  margin: 0 0 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.ticket-checklist legend {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ticket-plan .ticket-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 0;
+  font-size: 12px;
+}
+
+.ticket-checklist input:disabled {
+  opacity: 1;
+}

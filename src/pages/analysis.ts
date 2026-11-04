@@ -235,6 +235,12 @@ export function createAnalysisPage(): Page {
     renderGroups("by-symbol", stats.bySymbol);
     renderGroups("by-time", stats.byTimeOfDay);
     renderGroups("by-setup", stats.bySetup);
+    renderGroups("by-mood", stats.byMood);
+    renderGroups("by-checklist", stats.byChecklist);
+    element("mood-tip").hidden = closed.some((trade) => trade.mood);
+    element("checklist-tip").hidden = !closed.some(
+      (trade) => trade.checklistScore !== undefined,
+    );
     element("setup-tip").hidden = closed.some((trade) => trade.setup);
 
     element("stat-stop-share").textContent =

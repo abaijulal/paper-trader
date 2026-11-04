@@ -58,6 +58,10 @@ export interface Trade {
   setup?: string;
   /** The trader's own one-line reason for the trade. */
   reason?: string;
+  /** How the trader felt when opening it (e.g. "FOMO"). */
+  mood?: string;
+  /** Ids of the pre-trade checklist items that were true when opening it. */
+  checklist?: string[];
   trigger?: Trigger;
   /** The exit plan in force: set by a buy, or held by the position when it was sold. */
   stopLoss?: number;
@@ -89,6 +93,8 @@ export interface Order extends ExitPlan {
   quantity: number;
   setup?: string;
   reason?: string;
+  mood?: string;
+  checklist?: string[];
   trigger?: Trigger;
 }
 
@@ -290,6 +296,8 @@ export function placeMarketOrder(
     ...withoutEmpty({
       setup: opening ? order.setup : undefined,
       reason: order.reason,
+      mood: opening ? order.mood : undefined,
+      checklist: opening ? order.checklist : undefined,
       trigger: order.trigger,
     }),
   };

@@ -934,6 +934,24 @@
                   placeholder="e.g. bounced off the 61.8% Fib with volume"
                 />
               </label>
+              <div class="ticket-mood">
+                <span class="field-label" id="ticket-mood-label"
+                  >How do you feel?</span
+                >
+                <div
+                  class="mood-chips"
+                  id="ticket-moods"
+                  role="group"
+                  aria-labelledby="ticket-mood-label"
+                ></div>
+              </div>
+              <fieldset class="ticket-checklist">
+                <legend>
+                  Pre-trade checklist
+                  <span class="muted" id="checklist-score"></span>
+                </legend>
+                <div id="ticket-checklist"></div>
+              </fieldset>
             </details>
             <p class="order-estimate" id="order-estimate"></p>
             <div class="order-buttons">
@@ -1596,6 +1614,26 @@
               <p class="muted setup-tip" id="setup-tip">
                 Pick a setup on the Trade ticket when you buy, and this shows
                 which ones work for you.
+              </p>
+            </section>
+            <section class="card" aria-labelledby="by-mood-heading">
+              <h2 id="by-mood-heading">By mood</h2>
+              <table>
+                <tbody id="by-mood"></tbody>
+              </table>
+              <p class="muted setup-tip" id="mood-tip">
+                Tap how you feel on the Trade ticket before you buy, and this
+                shows which moods make or lose you money.
+              </p>
+            </section>
+            <section class="card" aria-labelledby="by-checklist-heading">
+              <h2 id="by-checklist-heading">By pre-trade checklist</h2>
+              <table>
+                <tbody id="by-checklist"></tbody>
+              </table>
+              <p class="muted setup-tip" id="checklist-tip">
+                Trades with all 4 checklist items ticked are your most
+                disciplined ones. Compare them with the rest here.
               </p>
             </section>
             <section class="card" aria-labelledby="by-time-heading">

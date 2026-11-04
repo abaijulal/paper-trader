@@ -21,6 +21,10 @@ export interface ClosedTrade {
   setup?: string;
   /** The trader's reason on that buy. */
   entryReason?: string;
+  /** The mood tagged on that buy. */
+  mood?: string;
+  /** How many of the 4 checklist items were ticked on that buy. */
+  checklistScore?: number;
   /** How it was closed. */
   exit: ExitKind;
   /** Whether a stop loss was set when it closed. */
@@ -56,6 +60,8 @@ export interface TradeStats {
   bySymbol: TradeGroup[];
   byTimeOfDay: TradeGroup[];
   bySetup: TradeGroup[];
+  byMood: TradeGroup[];
+  byChecklist: TradeGroup[];
   /** How many closed trades ended each way. */
   exits: Record<ExitKind, number>;
   /** Share of closed stock trades that had a stop loss set. */
@@ -72,6 +78,8 @@ interface Lot {
   time: number;
   setup?: string;
   reason?: string;
+  mood?: string;
+  checklist?: string[];
 }
 
 function exitKind(trade: Trade): ExitKind {
@@ -98,6 +106,8 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
         time: trade.time,
         setup: trade.setup,
         reason: trade.reason,
+        mood: trade.mood,
+        checklist: trade.checklist,
       });
       continue;
     }
@@ -147,6 +157,10 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
       ...(trade.note ? { note: trade.note } : {}),
       ...(firstLot?.setup ? { setup: firstLot.setup } : {}),
       ...(firstLot?.reason ? { entryReason: firstLot.reason } : {}),
+      ...(firstLot?.mood ? { mood: firstLot.mood } : {}),
+      ...(firstLot?.checklist
+        ? { checklistScore: firstLot.checklist.length }
+        : {}),
       exit: exitKind(trade),
       hadStop: trade.stopLoss !== undefined,
     });
@@ -245,6 +259,14 @@ export function tradeStats(closed: ClosedTrade[]): TradeStats {
     bySymbol: group(closed, (trade) => trade.symbol),
     byTimeOfDay: group(closed, (trade) => sessionOf(trade.openedAt)),
     bySetup: group(closed, (trade) => trade.setup ?? "No setup tagged"),
+    byMood: group(closed, (trade) => trade.mood ?? "No mood tagged"),
+    byChecklist: group(closed, (trade) =>
+      trade.checklistScore === undefined
+        ? "No checklist"
+        : trade.checklistScore === 4
+          ? "All 4 ticked"
+          : `${trade.checklistScore} of 4 ticked`,
+    ),
     exits: closed.reduce(
       (counts, trade) => ({ ...counts, [trade.exit]: counts[trade.exit] + 1 }),
       { stop: 0, target: 0, limit: 0, expired: 0, "by hand": 0 },
