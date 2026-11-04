@@ -3498,3 +3498,66 @@ td.trade-why {
 .game-choices .ghost-button:hover {
   border-color: var(--accent);
 }
+
+/* ---------- Beat the bot (Analysis) ---------- */
+
+.bot-view[hidden] {
+  display: none;
+}
+
+.bot-view > * + * {
+  margin-top: 12px;
+}
+
+.bot-pick {
+  display: grid;
+  gap: 6px;
+  max-width: 520px;
+}
+
+.bot-pick select {
+  max-width: 240px;
+}
+
+.bot-pick p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.bot-day {
+  margin: 16px 0 0;
+  font-size: 16px;
+}
+
+.bot-score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.bot-score .card {
+  display: grid;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.bot-score strong {
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bot-vs {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.bot-verdict {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.bot-status {
+  font-size: 12px;
+}

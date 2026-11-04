@@ -1280,8 +1280,53 @@
             <button type="button" id="analysis-tab-report" aria-pressed="false">
               Weekly report card
             </button>
+            <button type="button" id="analysis-tab-bot" aria-pressed="false">
+              Beat the bot
+            </button>
           </div>
         </div>
+
+        <section class="bot-view" id="bot-view" hidden>
+          <div class="card bot-pick">
+            <label class="field-label" for="bot-choice">Your opponent</label>
+            <select id="bot-choice" class="quantity-input"></select>
+            <p class="muted" id="bot-rules"></p>
+          </div>
+          <h2 class="bot-day" id="bot-day"></h2>
+          <div class="bot-score">
+            <div class="card">
+              <span class="muted">You</span>
+              <strong id="bot-you"></strong>
+            </div>
+            <span class="bot-vs" aria-hidden="true">vs</span>
+            <div class="card">
+              <span class="muted" id="bot-bot-label">Bot</span>
+              <strong id="bot-bot"></strong>
+            </div>
+          </div>
+          <p class="bot-verdict" id="bot-verdict"></p>
+          <p class="muted" id="bot-week"></p>
+          <section class="card" aria-labelledby="bot-trades-heading">
+            <h2 id="bot-trades-heading">The bot's trades</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Bought</th>
+                  <th>Stock</th>
+                  <th>Buy</th>
+                  <th>Sell</th>
+                  <th>How it ended</th>
+                  <th>P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody id="bot-trades"></tbody>
+            </table>
+            <p class="empty" id="bot-trades-empty" hidden>
+              No trades yet: its signal hasn't come up on your watchlist.
+            </p>
+          </section>
+          <p class="muted bot-status" id="bot-status" role="status"></p>
+        </section>
 
         <section class="report" id="report-view" hidden>
           <div class="report-nav">

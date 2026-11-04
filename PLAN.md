@@ -65,6 +65,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Spot the pattern, a third Practice mode (Daily / Endless / Patterns): a real 5-year chart with one candle marked and four pattern names to choose from. Questions come from the chart's own pattern detector, picking the pattern name first so dojis don't crowd out the rest. The answer gives the cheat sheet's explanation, reveals the next 5 days, and says whether the pattern worked that time; its own score and streak. Claude played rounds with live data; Advait tried it and it worked.
 
+- 2026-11-03: Beat the bot: a third Analysis view (Stats / Weekly report card / Beat the bot). Pick a rule-following bot (Dip buyer: RSI under 30; Breakout chaser: new 1-hour high; Trend follower: EMA 9 crosses above EMA 21), each with a target, stop, and time limit. It trades the first 10 watchlist stocks with $10,000 a trade on today's real 5-minute candles, using the Strategies backtester, so its result is the same whenever you look. The scoreboard compares your account's change today with the bot's P&L, lists the bot's trades and how each ended, and keeps a weekly win/loss tally. When the market is closed it shows the last trading day. Claude ran all three bots on today's prices. Not yet tried by Advait.
+
 ## Next
 
 Next time:
@@ -121,6 +123,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-11-03: Market background instead of past news (Claude's choice, Advait agreed).** The app's news feed only has today's headlines and Advait didn't want new data services, so the after-guess context uses SPY's move that week and the VIX level, both from the existing price data.
 
 - **2026-11-03: The daily chart is picked from the date, not a server (Claude's choice).** Seeding the pick with the New York date gives every browser the same stock and day, so classmates can compare results without accounts or hosting. Practice opens on Daily; the share text leaves out the stock so it doesn't spoil the chart.
+
+- **2026-11-03: The bot is worked out from real candles, not run live (Claude's choice).** Replaying the day's 5-minute candles with the backtester means the bot needs no server, can't miss trades while the app is closed, and shows the same result for everyone who has the same watchlist.
 
 ## Problems
 
