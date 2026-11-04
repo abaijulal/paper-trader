@@ -57,6 +57,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Practice extras: a Reset score link (needs a second click) and a Candle cheat sheet side panel next to the game: how a candle reads, single-candle shapes (big green/red bodies, hammer, shooting star, doji), two- and three-candle patterns (engulfing, three in a row), and whole-chart tips (trend, support/resistance, volume). Each has a small drawing; a test checks the drawings are what the chart's Candle patterns indicator would label. Advait asked for both.
 
+- 2026-11-03: Practice answers explain themselves: after each guess, "What the chart showed" lists the trend (vs the 20- and 50-day averages), candle patterns on the last 3 candles, and the Ideas page's top signals for that day, each tagged Up/Down/Neutral and marked ✓ or ✗ by whether it was right, with a one-line summary. "Market background" gives SPY's move over the same 5 days and the VIX fear gauge that day. Advait asked for pattern and news context; past headlines aren't available from the data source, so the market move and VIX stand in. Advait checked it.
+
 ## Next
 
 Next time:
@@ -109,6 +111,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-11-03: Tried and dropped a Monte Carlo indicator.** It drew 1,000 simulated futures from the stock's own past moves as a fan of faint paths after the last candle, with a summary bar under the chart. It worked, but Advait didn't like the shadow look on the chart, so it was removed before committing.
 
 - **2026-11-03: The revenge-trade card only slows you down; it never blocks (Claude's choice).** Place it anyway works right away, and closing trades are never held up, so it can't stop you cutting a loss. Rules are fixed (5 minutes after a loss, 3 losses in a row, 1.5× usual size within 30 minutes of a loss).
+
+- **2026-11-03: Market background instead of past news (Claude's choice, Advait agreed).** The app's news feed only has today's headlines and Advait didn't want new data services, so the after-guess context uses SPY's move that week and the VIX level, both from the existing price data.
 
 ## Problems
 

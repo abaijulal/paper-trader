@@ -3259,3 +3259,65 @@ td.trade-why {
   padding-left: 12px;
   border-left: 2px solid var(--accent);
 }
+
+/* ---------- Practice: what the chart showed ---------- */
+
+.game-breakdown {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.game-breakdown[hidden] {
+  display: none;
+}
+
+.game-breakdown h3 {
+  margin: 12px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.game-breakdown h3:first-child {
+  margin-top: 0;
+}
+
+.game-clues,
+.game-market {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.game-clues li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.clue-mark {
+  width: 14px;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.game-clue-summary {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+
+.game-market li {
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+}
+
+.game-market li.muted {
+  border-left-color: var(--border);
+  font-size: 12px;
+}

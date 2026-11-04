@@ -1,6 +1,12 @@
 import type { UTCTimestamp } from "lightweight-charts";
 import { renderCheatSheet } from "../candleCheatSheet";
 import { type CandleChart, createCandleChart } from "../chartView";
+import {
+  candleDate,
+  chartClues,
+  clueSummary,
+  marketBackground,
+} from "../guessReview";
 import { element, type Page } from "../dom";
 import { formatPercent } from "../format";
 import {
@@ -44,6 +50,74 @@ export function createPracticePage(): Page {
   let round: { data: ChartData; day: number } | null = null;
   let loading = false;
   const status = element("game-status");
+  const breakdown = element("game-breakdown");
+  /** SPY and the VIX over 5 years, loaded once, for the market background. */
+  let background: Promise<{
+    spy: Candle[] | null;
+    vix: Candle[] | null;
+  }> | null = null;
+  const loadBackground = () =>
+    (background ??= Promise.all(
+      ["SPY", "^VIX"].map((symbol) =>
+        fetchChart(symbol, "5Y")
+          .then((chart) => chart.candles)
+          .catch(() => null),
+      ),
+    ).then(([spy, vix]) => ({ spy, vix })));
+
+  function listItem(text: string, className = ""): HTMLLIElement {
+    const item = document.createElement("li");
+    item.textContent = text;
+    if (className) item.className = className;
+    return item;
+  }
+
+  function renderBreakdown(data: ChartData, day: number, change: number) {
+    const clues = chartClues(data.symbol, data.candles, day, change);
+    element("game-clues").replaceChildren(
+      ...clues.map((clue) => {
+        const item = document.createElement("li");
+        const mark = document.createElement("span");
+        mark.className = `clue-mark ${clue.agreed === null ? "muted" : clue.agreed ? "up" : "down"}`;
+        mark.textContent = clue.agreed === null ? "•" : clue.agreed ? "✓" : "✗";
+        mark.title =
+          clue.agreed === null
+            ? "Didn't point either way"
+            : clue.agreed
+              ? "Pointed the right way"
+              : "Pointed the wrong way";
+        const text = document.createElement("span");
+        text.textContent = clue.text;
+        const lean = document.createElement("span");
+        lean.className = `cheat-lean lean-${clue.lean === "up" ? "bullish" : clue.lean === "down" ? "bearish" : "neutral"}`;
+        lean.textContent =
+          clue.lean === "up" ? "Up" : clue.lean === "down" ? "Down" : "Neutral";
+        item.append(mark, text, lean);
+        return item;
+      }),
+    );
+    element("game-clue-summary").textContent = clueSummary(clues, change);
+    const market = element("game-market");
+    market.replaceChildren(listItem("Loading the market for that week…"));
+    breakdown.hidden = false;
+    const date = candleDate(data.candles[day]);
+    const shownRound = ++breakdownVersion;
+    void loadBackground().then(({ spy, vix }) => {
+      if (shownRound !== breakdownVersion) return; // A newer answer is showing.
+      const lines = marketBackground(date, data.symbol === "SPY", spy, vix);
+      market.replaceChildren(
+        ...(lines.length
+          ? lines
+          : ["Couldn't load the market for that week."]
+        ).map((line) => listItem(line)),
+        listItem(
+          "Headlines from that day aren't available here, so the market's own move and the fear gauge stand in for the news.",
+          "muted",
+        ),
+      );
+    });
+  }
+  let breakdownVersion = 0;
   const guessButtons = element("game-guess");
   const result = element("game-result");
 
@@ -59,8 +133,11 @@ export function createPracticePage(): Page {
     if (loading) return;
     loading = true;
     result.hidden = true;
+    breakdown.hidden = true;
+    breakdownVersion++;
     guessButtons.hidden = true;
     status.textContent = "Picking a mystery chart…";
+    void loadBackground();
     const symbol = GAME_STOCKS[Math.floor(Math.random() * GAME_STOCKS.length)];
     try {
       const data = cache.get(symbol) ?? (await fetchChart(symbol, "5Y"));
@@ -117,6 +194,7 @@ export function createPracticePage(): Page {
     status.textContent = `The last ${AHEAD} candles on the right are what happened next.`;
     result.hidden = false;
     round = null;
+    renderBreakdown(data, day, outcome.change);
   }
 
   // Reset needs a second click, so one stray click can't wipe a streak.
