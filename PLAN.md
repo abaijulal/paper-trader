@@ -44,10 +44,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Price alerts: set one from a new Alerts tab under the Trade chart or the 🔔 on a watchlist row (opens the tab with the stock and its price filled in). The app decides "rises to" or "falls to" from today's price. Waiting alerts show as a dotted yellow line on the chart and a 🔔 in the watchlist; when the price gets there a notice pops up on any page and the alert moves to "Went off" (the last 10 are kept until cleared). Checked in the background every 4 seconds while the app is open. Claude saw SPY and AAPL alerts go off, one while on Sentiment; Advait set one on SPY and saw it go off. 175 tests pass.
 
+- 2026-11-03: Position size calculator on the order ticket: under Stop loss, set Risk per trade (1% by default, remembered) and the ticket shows how many shares would lose that much at the stop, capped by available cash; Use fills Shares. Works for shorts (stop above the price) and has an ⓘ. Claude checked it on SPY at $754.35 with a $745 stop: 106 shares risking $991.10. Committed before Advait tried it, at Advait's request to move on. 180 tests pass.
+
 ## Next
 
 Next time:
 
+0. Advait tries the position size calculator: SPY, stop a few dollars below, Risk 1%, press Use.
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.

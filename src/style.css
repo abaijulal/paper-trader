@@ -2860,3 +2860,59 @@ td.trade-why {
   background: none;
   padding: 0;
 }
+
+/* ---------- Position size calculator (order ticket) ---------- */
+
+.size-calc {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.size-risk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 12px;
+}
+
+.size-risk-row .size-risk {
+  flex-basis: 100%;
+}
+
+.size-risk {
+  color: var(--muted);
+}
+
+.ticket-plan .size-risk {
+  display: inline;
+  margin: 0;
+}
+
+.size-risk-row .quantity-input {
+  width: 64px;
+  padding: 4px 6px;
+}
+
+.size-result-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.size-result-row .plan-math {
+  flex: 1;
+  margin: 0;
+}
+
+.size-result-row .ghost-button {
+  padding: 4px 12px;
+}
+
+.size-result-row .ghost-button[hidden] {
+  display: none;
+}

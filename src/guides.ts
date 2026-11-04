@@ -98,7 +98,8 @@ export const INDICATOR_GUIDES: Record<IndicatorId, Guide> = {
   ),
 };
 
-export type OrderTerm = "orderType" | "stopLoss" | "takeProfit";
+export type OrderTerm =
+  "orderType" | "stopLoss" | "takeProfit" | "positionSize";
 
 /** Explanations for the order ticket, with examples using the stock on screen. */
 export function orderGuide(
@@ -155,6 +156,31 @@ export function orderGuide(
           },
         ],
       };
+    case "positionSize": {
+      const stop = price * 0.98;
+      const shares = Math.floor(1000 / (price - stop));
+      return {
+        title: "Risk per trade (position size)",
+        points: [
+          {
+            heading: "What it is",
+            text: "Instead of guessing how many shares to buy, decide how much of your account you're willing to lose if the stop is hit. The calculator works out the shares.",
+          },
+          {
+            heading: "Example",
+            text: `With $100,000 and 1% risk, you can lose $1,000. Buying ${symbol} at ${now} with a stop at ${formatMoney(stop)} risks ${formatMoney(price - stop)} a share, so the size is ${shares} shares. If the stop is hit, you lose about $1,000, not more.`,
+          },
+          {
+            heading: "Why traders do it",
+            text: "Every trade risks the same amount, so one bad trade can't sink the account. A wider stop means fewer shares; a tighter stop, more.",
+          },
+          {
+            heading: "Watch out",
+            text: "Many traders risk 0.5% to 2% a trade. A fast move can fill past your stop and lose a little more than planned.",
+          },
+        ],
+      };
+    }
     case "takeProfit":
       return {
         title: "Take profit",

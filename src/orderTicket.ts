@@ -3,6 +3,11 @@ import { cell, element } from "./dom";
 import { formatMoney, formatSignedMoney } from "./format";
 import { type OrderTerm, orderGuide } from "./guides";
 import { infoButton } from "./infoButton";
+import {
+  DEFAULT_RISK_PERCENT,
+  type PositionSize,
+  sizePosition,
+} from "./positionSize";
 import type { ChartData } from "./marketApi";
 import {
   cancelOrder,
@@ -18,6 +23,7 @@ import {
   placeMarketOrder,
   type Side,
   buyingPower,
+  equity,
   isOpening,
 } from "./portfolio";
 import { setAccount, store } from "./store";
@@ -27,6 +33,16 @@ const TARGET_COLOR = "#26a69a";
 const LIMIT_COLOR = "#f0b90b";
 
 const input = (id: string) => element<HTMLInputElement>(id);
+const RISK_KEY = "paper-risk-percent-v1";
+
+function loadRiskPercent(): number {
+  try {
+    const saved = Number(localStorage.getItem(RISK_KEY));
+    return saved > 0 && saved <= 100 ? saved : DEFAULT_RISK_PERCENT;
+  } catch {
+    return DEFAULT_RISK_PERCENT;
+  }
+}
 
 /** A typed price, or undefined if the box is empty. Throws on anything else that isn't a price. */
 function optionalPrice(id: string, label: string): number | undefined {
@@ -255,6 +271,7 @@ export function createOrderTicket(
       // A half-typed price; say nothing until it's a number.
     }
     element("ticket-risk").textContent = planText;
+    renderSize(entry);
     element("order-holding").textContent = held
       ? held.quantity > 0
         ? `You own ${held.quantity} at ${formatMoney(held.averageCost)} avg.`
@@ -357,6 +374,48 @@ export function createOrderTicket(
       : "";
   }
 
+  /** The latest size the calculator suggested, for the Use button. */
+  let suggested: PositionSize | null = null;
+
+  /** The "Risk per trade" line: shares that would lose the chosen % at the stop. */
+  function renderSize(entry: number | undefined) {
+    const { account, prices } = store;
+    const accountValue = equity(account, prices);
+    element("size-account").textContent = formatMoney(accountValue);
+    const result = element("size-result");
+    let stop: number | undefined;
+    try {
+      stop = optionalPrice("ticket-stop", "stop loss");
+    } catch {
+      stop = undefined;
+    }
+    const size =
+      stop === undefined
+        ? "Set a stop loss above to size the trade."
+        : sizePosition({
+            accountValue,
+            riskPercent: Number(input("risk-percent").value),
+            entry: entry ?? 0,
+            stop,
+            available: buyingPower(account),
+          });
+    suggested = typeof size === "string" ? null : size;
+    element("size-use").hidden = suggested === null;
+    if (typeof size === "string") {
+      result.textContent = size;
+      result.classList.add("muted");
+      return;
+    }
+    result.classList.remove("muted");
+    result.textContent =
+      `→ ${size.shares} shares (stop ${formatMoney(size.riskPerShare)} away), ` +
+      `risking ${formatMoney(size.riskAtStop)}` +
+      (size.limitedByCash
+        ? `. Capped by your cash; the full size would risk ${formatMoney(size.riskBudget)}.`
+        : ".");
+    element("size-use").setAttribute("aria-label", `Use ${size.shares} shares`);
+  }
+
   function showTab(tab: "positions" | "orders" | "alerts") {
     for (const name of ["positions", "orders", "alerts"]) {
       element(`tab-${name}`).setAttribute(
@@ -385,12 +444,36 @@ export function createOrderTicket(
         return orderGuide(term, data?.symbol ?? "AAPL", data?.price ?? 200);
       },
       () =>
-        element(term === "orderType" ? "order-type-row" : "ticket-plan-row"),
+        element(
+          term === "orderType"
+            ? "order-type-row"
+            : term === "positionSize"
+              ? "size-calc"
+              : "ticket-plan-row",
+        ),
     );
   }
   element("order-type-row").append(explain("Market or Limit", "orderType"));
   element("ticket-stop-name").append(explain("a stop loss", "stopLoss"));
   element("ticket-target-name").append(explain("take profit", "takeProfit"));
+  element("size-name").append(explain("risk per trade", "positionSize"));
+  input("risk-percent").value = String(loadRiskPercent());
+  input("risk-percent").addEventListener("input", () => {
+    const percent = Number(input("risk-percent").value);
+    if (percent > 0 && percent <= 100) {
+      try {
+        localStorage.setItem(RISK_KEY, String(percent));
+      } catch {
+        // Without storage, the choice lasts until the page closes.
+      }
+    }
+    render();
+  });
+  element("size-use").addEventListener("click", () => {
+    if (!suggested) return;
+    input("order-quantity").value = String(suggested.shares);
+    render();
+  });
   for (const id of [
     "order-quantity",
     "limit-price",

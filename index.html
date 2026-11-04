@@ -619,6 +619,39 @@
                 </label>
               </div>
               <p class="muted plan-math" id="ticket-risk"></p>
+              <div class="size-calc" id="size-calc">
+                <div class="size-risk-row">
+                  <label class="size-risk" for="risk-percent">
+                    <span class="label-with-info" id="size-name"
+                      >Risk per trade</span
+                    >
+                  </label>
+                  <input
+                    id="risk-percent"
+                    class="quantity-input"
+                    type="number"
+                    min="0.1"
+                    max="100"
+                    step="0.1"
+                    value="1"
+                    aria-describedby="size-result"
+                  />
+                  <span class="muted"
+                    >% of <span id="size-account"></span
+                  ></span>
+                </div>
+                <div class="size-result-row">
+                  <p class="plan-math" id="size-result" role="status"></p>
+                  <button
+                    type="button"
+                    class="ghost-button"
+                    id="size-use"
+                    hidden
+                  >
+                    Use
+                  </button>
+                </div>
+              </div>
               <label class="field-label">
                 Setup
                 <select id="ticket-setup" class="quantity-input">
