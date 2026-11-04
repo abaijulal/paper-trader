@@ -61,6 +61,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Daily chart in Practice: a Daily / Endless switch. Daily #N (counted from 11/3) is the same mystery chart for everyone that day, picked from the New York date with no server; one guess a day, and reopening shows your result. A Share button copies "Paper Trader Daily #N ✓ · daily streak 3" without the stock name, and Daily has its own days-right and daily-streak stats. Claude played Daily #1 and cleared the result; Advait then played it, shared, and reloaded, and it worked.
 
+- 2026-11-03: Weekly report card: a Stats / Weekly report card switch on Analysis. Each week (Monday–Sunday, New York) is graded A–F on stop losses (share of new trades with a stop), trade size (share risking 2% or less at the stop), revenge trades (same rules as the Take a breath card), and winners vs losers (average win ÷ average loss), with an overall grade, the week's trades, P&L, and win rate, and a tip for the weakest habit. ‹ › steps through past weeks. Claude checked it on this week's real trades. Not yet tried by Advait.
+
 ## Next
 
 Next time:

@@ -3357,3 +3357,125 @@ td.trade-why {
 #game-reset[hidden] {
   display: none;
 }
+
+/* ---------- Weekly report card (Analysis) ---------- */
+
+.report[hidden] {
+  display: none;
+}
+
+.report-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.report-nav h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.report-nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.report-top {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 12px;
+}
+
+.report-overall {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.report-summary {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+}
+
+.report-summary dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.report-summary dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.report-grades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.report-grade {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.report-grade h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.report-grade p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.report-letter {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.grade-A,
+.grade-B {
+  background: rgba(38, 166, 154, 0.2);
+  color: var(--up);
+}
+
+.grade-C {
+  background: rgba(240, 185, 11, 0.18);
+  color: var(--warn);
+}
+
+.grade-D,
+.grade-F {
+  background: rgba(239, 83, 80, 0.2);
+  color: var(--down);
+}
+
+.grade-none {
+  background: var(--background);
+  color: var(--muted);
+}
+
+.report-focus {
+  margin: 0;
+  line-height: 1.5;
+  border-left: 3px solid var(--accent);
+}

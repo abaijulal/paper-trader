@@ -1261,7 +1261,46 @@
               How your closed trades went, and what you could work on.
             </p>
           </div>
+          <div class="game-mode" role="group" aria-label="Analysis view">
+            <button type="button" id="analysis-tab-stats" aria-pressed="true">
+              Stats
+            </button>
+            <button type="button" id="analysis-tab-report" aria-pressed="false">
+              Weekly report card
+            </button>
+          </div>
         </div>
+
+        <section class="report" id="report-view" hidden>
+          <div class="report-nav">
+            <button type="button" class="ghost-button" id="report-prev">
+              ‹ Previous week
+            </button>
+            <h2 id="report-week"></h2>
+            <button type="button" class="ghost-button" id="report-next">
+              Next week ›
+            </button>
+          </div>
+          <div class="card report-top">
+            <div class="report-overall" id="report-overall"></div>
+            <dl class="report-summary">
+              <div>
+                <dt>Trades</dt>
+                <dd id="report-trades"></dd>
+              </div>
+              <div>
+                <dt>Closed P&amp;L</dt>
+                <dd id="report-pnl"></dd>
+              </div>
+              <div>
+                <dt>Win rate</dt>
+                <dd id="report-win-rate"></dd>
+              </div>
+            </dl>
+          </div>
+          <div class="report-grades" id="report-grades"></div>
+          <p class="card report-focus" id="report-focus"></p>
+        </section>
 
         <p class="empty card" id="analysis-empty" hidden>
           No closed trades yet. Buy something, sell it, and your stats show up

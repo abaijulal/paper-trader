@@ -10,6 +10,7 @@ import {
   sharpeReport,
 } from "../sharpe";
 import { afterLossResults, type GroupResult } from "../revengeGuard";
+import { reportCard, shiftWeek, weekStartOf } from "../reportCard";
 import { onStoreChange, store } from "../store";
 import {
   type ClosedTrade,
@@ -167,6 +168,8 @@ function renderSharpe(closed: ClosedTrade[]) {
 
 export function createAnalysisPage(): Page {
   let visible = false;
+  let view: "stats" | "report" = "stats";
+  let reportWeek = weekStartOf(Date.now());
   let analyzing = false;
   let saved = loadSaved();
   const status = element("ai-status");
@@ -307,9 +310,70 @@ export function createAnalysisPage(): Page {
         : "");
   }
 
+  function renderReport() {
+    const card = reportCard(store.account.trades, reportWeek);
+    const thisWeek = weekStartOf(Date.now());
+    const weekName = new Date(`${reportWeek}T12:00:00Z`).toLocaleDateString(
+      undefined,
+      { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" },
+    );
+    element("report-week").textContent =
+      reportWeek === thisWeek
+        ? `This week (from ${weekName})`
+        : `Week of ${weekName}`;
+    element<HTMLButtonElement>("report-next").disabled = reportWeek >= thisWeek;
+    const overall = element("report-overall");
+    overall.className = `report-overall grade-${card.overall ?? "none"}`;
+    overall.textContent = card.overall ?? "—";
+    overall.setAttribute(
+      "aria-label",
+      card.overall ? `Overall grade ${card.overall}` : "No grade this week",
+    );
+    element("report-trades").textContent = String(card.trades);
+    setSigned("report-pnl", card.pnl, formatSignedMoney(card.pnl));
+    element("report-win-rate").textContent =
+      card.winRate === null ? "—" : `${Math.round(card.winRate * 100)}%`;
+    element("report-grades").replaceChildren(
+      ...card.grades.map((grade) => {
+        const box = document.createElement("article");
+        box.className = "card report-grade";
+        const letter = document.createElement("span");
+        letter.className = `report-letter grade-${grade.letter ?? "none"}`;
+        letter.textContent = grade.letter ?? "—";
+        const text = document.createElement("div");
+        const habit = document.createElement("h3");
+        habit.textContent = grade.habit;
+        const detail = document.createElement("p");
+        detail.textContent = grade.detail;
+        text.append(habit, detail);
+        box.append(letter, text);
+        return box;
+      }),
+    );
+    const focus = element("report-focus");
+    focus.textContent =
+      card.trades === 0
+        ? reportWeek === thisWeek
+          ? "No trades this week yet. Make a few, and your grades show up here."
+          : "No trades that week."
+        : card.focus
+          ? `Work on next: ${card.focus}`
+          : "Straight A's on everything graded. Keep the same habits next week.";
+  }
+
   function render() {
     if (!visible) return;
+    const report = view === "report";
+    element("analysis-tab-stats").setAttribute("aria-pressed", String(!report));
+    element("analysis-tab-report").setAttribute("aria-pressed", String(report));
+    element("report-view").hidden = !report;
     const closed = closedTrades(store.account.trades);
+    if (report) {
+      element("analysis-empty").hidden = true;
+      element("analysis-body").hidden = true;
+      renderReport();
+      return;
+    }
     renderStats(closed);
     renderAi(closed.length);
   }
@@ -346,6 +410,23 @@ export function createAnalysisPage(): Page {
     const open = sharpeToggle.getAttribute("aria-expanded") !== "true";
     sharpeToggle.setAttribute("aria-expanded", String(open));
     element("sharpe-details").hidden = !open;
+  });
+  element("analysis-tab-stats").addEventListener("click", () => {
+    view = "stats";
+    render();
+  });
+  element("analysis-tab-report").addEventListener("click", () => {
+    view = "report";
+    reportWeek = weekStartOf(Date.now());
+    render();
+  });
+  element("report-prev").addEventListener("click", () => {
+    reportWeek = shiftWeek(reportWeek, -1);
+    render();
+  });
+  element("report-next").addEventListener("click", () => {
+    reportWeek = shiftWeek(reportWeek, 1);
+    render();
   });
   onStoreChange(render);
 
