@@ -636,9 +636,7 @@
                     value="1"
                     aria-describedby="size-result"
                   />
-                  <span class="muted"
-                    >% of <span id="size-account"></span
-                  ></span>
+                  <span class="muted">%</span>
                 </div>
                 <div class="size-result-row">
                   <p class="plan-math" id="size-result" role="status"></p>
@@ -1204,6 +1202,7 @@
             </div>
           </dl>
           <p class="muted best-worst" id="stat-best-worst"></p>
+          <p class="muted best-worst" id="stat-after-loss"></p>
 
           <div class="breakdowns">
             <section class="card" aria-labelledby="by-kind-heading">
@@ -1487,6 +1486,27 @@
       </main>
     </div>
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <div class="breathe-layer" id="breathe-layer" hidden>
+      <section
+        class="breathe-card"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="breathe-title"
+        aria-describedby="breathe-reasons"
+      >
+        <h2 id="breathe-title">Take a breath</h2>
+        <ul id="breathe-reasons"></ul>
+        <p class="muted" id="breathe-timer"></p>
+        <div class="breathe-actions">
+          <button type="button" class="primary-button" id="breathe-cancel">
+            Cancel trade
+          </button>
+          <button type="button" class="ghost-button" id="breathe-proceed">
+            Place it anyway
+          </button>
+        </div>
+      </section>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

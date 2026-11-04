@@ -2694,7 +2694,7 @@ td.trade-why {
 }
 
 .watch-rows {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   list-style: none;
@@ -2865,11 +2865,8 @@ td.trade-why {
 
 .size-calc {
   display: grid;
-  gap: 4px;
-  margin: 4px 0 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  gap: 2px;
+  margin: 0 0 10px;
 }
 
 .size-risk-row {
@@ -2878,10 +2875,6 @@ td.trade-why {
   align-items: center;
   gap: 4px 6px;
   font-size: 12px;
-}
-
-.size-risk-row .size-risk {
-  flex-basis: 100%;
 }
 
 .size-risk {
@@ -2915,4 +2908,56 @@ td.trade-why {
 
 .size-result-row .ghost-button[hidden] {
   display: none;
+}
+
+/* ---------- Take a breath card (revenge-trade guard) ---------- */
+
+.breathe-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.breathe-layer[hidden] {
+  display: none;
+}
+
+.breathe-card {
+  width: min(420px, 100%);
+  padding: 20px;
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  line-height: 1.5;
+}
+
+.breathe-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.breathe-card ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+
+.breathe-card li + li {
+  margin-top: 6px;
+}
+
+.breathe-card p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.breathe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }

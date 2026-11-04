@@ -46,11 +46,14 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Position size calculator on the order ticket: under Stop loss, set Risk per trade (1% by default, remembered) and the ticket shows how many shares would lose that much at the stop, capped by available cash; Use fills Shares. Works for shorts (stop above the price) and has an ⓘ. Claude checked it on SPY at $754.35 with a $745 stop: 106 shares risking $991.10. Committed before Advait tried it, at Advait's request to move on. 180 tests pass.
 
+- 2026-11-03: Revenge-trade guard: before a new trade (not a closing one), a "Take a breath" card appears if you closed a loss in the last 5 minutes, have 3 losses in a row, or the trade is over 1.5× your usual size soon after a loss. It says why, counts down a minute, and offers Cancel trade or Place it anyway. Analysis adds a line comparing the win rate of trades opened within 15 minutes of a loss with other times. Claude checked it with a fake loss on a backed-up account, then restored it. Advait approved it from the description; the live loss case waits for market hours.
+- 2026-11-03: Less clutter on Trade: Risk per trade is a plain row instead of a box inside the ticket, and the watchlist's Add box sits right under the list instead of at the bottom of the column. Advait asked to tidy without changing the look much.
+
 ## Next
 
 Next time:
 
-0. Advait tries the position size calculator: SPY, stop a few dollars below, Risk 1%, press Use.
+0. Advait tries the position size calculator (SPY, stop a few dollars below, Risk 1%, press Use) and, during market hours, the revenge-trade card (take a small loss, then press Buy right away).
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.
@@ -96,6 +99,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-11-03: Alerts only fire while the app is open (Claude's choice).** Like stops and targets, there's no server to watch prices, so an alert passed while the app was closed goes off when it's reopened. Watchlist prices now feed the shared price store too, so alerts, stops, and limits on watchlist stocks are checked every 5 seconds.
 
 - **2026-11-03: Tried and dropped a Monte Carlo indicator.** It drew 1,000 simulated futures from the stock's own past moves as a fan of faint paths after the last candle, with a summary bar under the chart. It worked, but Advait didn't like the shadow look on the chart, so it was removed before committing.
+
+- **2026-11-03: The revenge-trade card only slows you down; it never blocks (Claude's choice).** Place it anyway works right away, and closing trades are never held up, so it can't stop you cutting a loss. Rules are fixed (5 minutes after a loss, 3 losses in a row, 1.5× usual size within 30 minutes of a loss).
 
 ## Problems
 

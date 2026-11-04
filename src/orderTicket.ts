@@ -2,6 +2,7 @@ import type { CandleChart, OrderLine } from "./chartView";
 import { cell, element } from "./dom";
 import { formatMoney, formatSignedMoney } from "./format";
 import { type OrderTerm, orderGuide } from "./guides";
+import { confirmAfterBreath } from "./breatheCard";
 import { infoButton } from "./infoButton";
 import {
   DEFAULT_RISK_PERCENT,
@@ -26,6 +27,7 @@ import {
   equity,
   isOpening,
 } from "./portfolio";
+import { revengeWarnings } from "./revengeGuard";
 import { setAccount, store } from "./store";
 
 const STOP_COLOR = "#ef5350";
@@ -111,7 +113,30 @@ export function createOrderTicket(
 
   // ---------- Placing orders ----------
 
-  function placeOrder(side: Side) {
+  /** Places the order, first pausing on a "Take a breath" card if it looks like a revenge trade. */
+  async function placeOrder(side: Side) {
+    const data = current();
+    if (!data) return;
+    // Closing a position is never held up; only new risk is.
+    if (isOpening(store.account, data.symbol, side)) {
+      const price =
+        orderType === "limit"
+          ? Number(input("limit-price").value) || data.price
+          : data.price;
+      const warnings = revengeWarnings(
+        store.account.trades,
+        quantity() * price,
+        Date.now(),
+      );
+      if (warnings.length > 0 && !(await confirmAfterBreath(warnings))) {
+        show(status, "Trade cancelled. Nothing was placed.");
+        return;
+      }
+    }
+    submitOrder(side);
+  }
+
+  function submitOrder(side: Side) {
     const data = current();
     if (!data) return;
     try {
@@ -381,7 +406,8 @@ export function createOrderTicket(
   function renderSize(entry: number | undefined) {
     const { account, prices } = store;
     const accountValue = equity(account, prices);
-    element("size-account").textContent = formatMoney(accountValue);
+    const percent = Number(input("risk-percent").value);
+    const budget = `${percent}% of ${formatMoney(accountValue)} = ${formatMoney((accountValue * percent) / 100)}`;
     const result = element("size-result");
     let stop: number | undefined;
     try {
@@ -391,10 +417,10 @@ export function createOrderTicket(
     }
     const size =
       stop === undefined
-        ? "Set a stop loss above to size the trade."
+        ? `${budget}. Set a stop loss to size the trade.`
         : sizePosition({
             accountValue,
-            riskPercent: Number(input("risk-percent").value),
+            riskPercent: percent,
             entry: entry ?? 0,
             stop,
             available: buyingPower(account),
@@ -428,8 +454,11 @@ export function createOrderTicket(
 
   // ---------- Wiring ----------
 
-  element("buy-button").addEventListener("click", () => placeOrder("buy"));
-  element("sell-button").addEventListener("click", () => placeOrder("sell"));
+  element("buy-button").addEventListener("click", () => void placeOrder("buy"));
+  element("sell-button").addEventListener(
+    "click",
+    () => void placeOrder("sell"),
+  );
   element("type-market").addEventListener("click", () =>
     setOrderType("market"),
   );

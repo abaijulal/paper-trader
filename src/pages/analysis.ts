@@ -9,6 +9,7 @@ import {
   type SharpeRating,
   sharpeReport,
 } from "../sharpe";
+import { afterLossResults, type GroupResult } from "../revengeGuard";
 import { onStoreChange, store } from "../store";
 import {
   type ClosedTrade,
@@ -245,6 +246,18 @@ export function createAnalysisPage(): Page {
     element("stat-top-setup").textContent = topSetup
       ? `${topSetup.name} (${topSetup.trades})`
       : "—";
+    const { afterLoss, others } = afterLossResults(
+      closed.filter(
+        (trade) => trade.kind === "stock" || trade.kind === "short",
+      ),
+    );
+    const won = (group: GroupResult) =>
+      `${Math.round((group.winRate ?? 0) * 100)}% won (${group.trades} trade${group.trades === 1 ? "" : "s"})`;
+    element("stat-after-loss").textContent =
+      afterLoss.trades === 0
+        ? "No trades opened within 15 minutes of a loss so far."
+        : `Trades opened within 15 minutes of a loss: ${won(afterLoss)}` +
+          (others.trades > 0 ? `, vs ${won(others)} at other times.` : ".");
   }
 
   function renderAi(closedCount: number) {
