@@ -78,9 +78,13 @@ export function recordGuess(stats: GameStats, correct: boolean): GameStats {
 
 const STATS_KEY = "paper-guess-stats-v1";
 
-export function loadStats(storage: Pick<Storage, "getItem">): GameStats {
+/** Where Endless keeps its score; the pattern quiz passes its own key. */
+export function loadStats(
+  storage: Pick<Storage, "getItem">,
+  key = STATS_KEY,
+): GameStats {
   try {
-    const saved = JSON.parse(storage.getItem(STATS_KEY) ?? "null");
+    const saved = JSON.parse(storage.getItem(key) ?? "null");
     if (saved && typeof saved.played === "number") {
       return { ...NEW_STATS, ...saved };
     }
@@ -93,9 +97,10 @@ export function loadStats(storage: Pick<Storage, "getItem">): GameStats {
 export function saveStats(
   storage: Pick<Storage, "setItem">,
   stats: GameStats,
+  key = STATS_KEY,
 ): void {
   try {
-    storage.setItem(STATS_KEY, JSON.stringify(stats));
+    storage.setItem(key, JSON.stringify(stats));
   } catch {
     // Without storage the score lasts until the page closes.
   }

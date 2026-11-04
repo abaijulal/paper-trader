@@ -3479,3 +3479,22 @@ td.trade-why {
   line-height: 1.5;
   border-left: 3px solid var(--accent);
 }
+
+/* ---------- Practice: spot the pattern ---------- */
+
+.game-choices[hidden] {
+  display: none;
+}
+
+.game-choices .ghost-button {
+  min-width: 150px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.game-choices .ghost-button:hover {
+  border-color: var(--accent);
+}

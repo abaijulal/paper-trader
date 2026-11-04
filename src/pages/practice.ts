@@ -1,6 +1,14 @@
 import type { UTCTimestamp } from "lightweight-charts";
 import { renderCheatSheet } from "../candleCheatSheet";
 import {
+  choicesFor,
+  CONTEXT,
+  PATTERN_STATS_KEY,
+  patternMeaning,
+  pickQuestion,
+} from "../patternQuiz";
+import type { CandlePattern } from "../patterns";
+import {
   type DailyResult,
   dailyDay,
   dailyNumber,
@@ -53,7 +61,7 @@ function rebase(candles: Candle[], base: number): Candle[] {
   }));
 }
 
-type Mode = "daily" | "endless";
+type Mode = "daily" | "endless" | "patterns";
 const MODE_KEY = "paper-practice-mode-v1";
 
 /** The Practice page: guess whether a mystery chart goes up or down next. */
@@ -62,7 +70,8 @@ export function createPracticePage(): Page {
   let dailyResults = loadDailyResults(localStorage);
   let mode: Mode = "daily";
   try {
-    if (localStorage.getItem(MODE_KEY) === "endless") mode = "endless";
+    const saved = localStorage.getItem(MODE_KEY);
+    if (saved === "endless" || saved === "patterns") mode = saved;
   } catch {
     // Start on Daily.
   }
@@ -71,6 +80,10 @@ export function createPracticePage(): Page {
   let chart: CandleChart | null = null;
   const cache = new Map<string, ChartData>();
   let round: { data: ChartData; day: number } | null = null;
+  let patternStats = loadStats(localStorage, PATTERN_STATS_KEY);
+  /** The pattern question on screen, or null once answered. */
+  let quiz: { data: ChartData; pattern: CandlePattern } | null = null;
+  const choiceButtons = element("game-choices");
   let loading = false;
   const status = element("game-status");
   const breakdown = element("game-breakdown");
@@ -153,7 +166,17 @@ export function createPracticePage(): Page {
       "aria-pressed",
       String(mode === "endless"),
     );
+    element("game-mode-patterns").setAttribute(
+      "aria-pressed",
+      String(mode === "patterns"),
+    );
     element("game-reset").hidden = mode === "daily";
+    element("game-title").textContent =
+      mode === "patterns" ? "Spot the pattern" : "Guess the next candle";
+    element("game-intro").textContent =
+      mode === "patterns"
+        ? "A real chart from the last 5 years with one candle marked. Name the pattern, then see whether it worked."
+        : "A real chart from the last 5 years, with the name and dates hidden. Will it be higher or lower 5 trading days later?";
     if (mode === "daily") {
       const daily = dailyStats(dailyResults);
       element("game-score-label").textContent = "Days right";
@@ -165,14 +188,15 @@ export function createPracticePage(): Page {
         `#${dailyNumber(newYorkToday(Date.now()))}`;
       return;
     }
+    const shown = mode === "patterns" ? patternStats : stats;
     element("game-score-label").textContent = "Score";
-    element("game-score").textContent = stats.played
-      ? `${stats.correct} / ${stats.played} (${Math.round((stats.correct / stats.played) * 100)}%)`
+    element("game-score").textContent = shown.played
+      ? `${shown.correct} / ${shown.played} (${Math.round((shown.correct / shown.played) * 100)}%)`
       : "0 / 0";
     element("game-streak-label").textContent = "Streak";
-    element("game-streak").textContent = String(stats.streak);
+    element("game-streak").textContent = String(shown.streak);
     element("game-best-label").textContent = "Best streak";
-    element("game-best").textContent = String(stats.bestStreak);
+    element("game-best").textContent = String(shown.bestStreak);
   }
 
   function setMode(next: Mode) {
@@ -183,6 +207,7 @@ export function createPracticePage(): Page {
       // The mode lasts until the page closes.
     }
     round = null;
+    quiz = null;
     renderScore();
     void newRound();
   }
@@ -197,6 +222,12 @@ export function createPracticePage(): Page {
     breakdown.hidden = true;
     breakdownVersion++;
     guessButtons.hidden = true;
+    choiceButtons.hidden = true;
+    if (mode === "patterns") {
+      await newPatternQuestion();
+      loading = false;
+      return;
+    }
     status.textContent = "Picking a mystery chart…";
     void loadBackground();
     dailyDate = newYorkToday(Date.now());
@@ -300,6 +331,104 @@ export function createPracticePage(): Page {
     renderBreakdown(data, day, outcome.change);
   }
 
+  /** Finds a real chart with a pattern and asks which one it is. */
+  async function newPatternQuestion() {
+    status.textContent = "Finding a pattern on a real chart…";
+    try {
+      // Most charts have patterns; try a few stocks in case one doesn't.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const symbol =
+          GAME_STOCKS[Math.floor(Math.random() * GAME_STOCKS.length)];
+        const data = cache.get(symbol) ?? (await fetchChart(symbol, "5Y"));
+        cache.set(symbol, data);
+        const pattern = pickQuestion(data.candles);
+        if (!pattern) continue;
+        quiz = { data, pattern };
+        const { index } = pattern;
+        chart ??= createCandleChart(element("game-chart"), {
+          hideTimes: true,
+        });
+        const base = data.candles[index].close;
+        chart.show(
+          rebase(data.candles.slice(index - CONTEXT, index + 1), base),
+        );
+        chart.setMarkers([
+          {
+            time: data.candles[index].time as UTCTimestamp,
+            position: "aboveBar",
+            shape: "arrowDown",
+            color: "#f0b90b",
+            text: "?",
+          },
+        ]);
+        choiceButtons.replaceChildren(
+          ...choicesFor(pattern.name).map((name) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "ghost-button";
+            button.textContent = name;
+            button.addEventListener("click", () => answerPattern(name));
+            return button;
+          }),
+        );
+        choiceButtons.hidden = false;
+        status.textContent =
+          "Which pattern is the marked candle? Two-candle patterns use the candle before it too. The cheat sheet can help.";
+        return;
+      }
+      throw new Error("no patterns found; try again");
+    } catch (error) {
+      status.textContent = `Couldn't load a chart: ${(error as Error).message}`;
+      result.hidden = false;
+      element("game-answer").textContent = "";
+      element("game-next").textContent = "Try again";
+      element("game-share").hidden = true;
+    }
+  }
+
+  function answerPattern(name: string) {
+    if (!quiz) return;
+    const { data, pattern } = quiz;
+    const correct = name === pattern.name;
+    patternStats = recordGuess(patternStats, correct);
+    saveStats(localStorage, patternStats, PATTERN_STATS_KEY);
+    renderScore();
+    const { index } = pattern;
+    const base = data.candles[index].close;
+    chart?.show(
+      rebase(data.candles.slice(index - CONTEXT, index + AHEAD + 1), base),
+    );
+    chart?.setMarkers([
+      {
+        time: data.candles[index].time as UTCTimestamp,
+        position: "aboveBar",
+        shape: "arrowDown",
+        color: "#f0b90b",
+        text: pattern.name,
+      },
+    ]);
+    choiceButtons.hidden = true;
+    const change =
+      data.candles[index + AHEAD].close / data.candles[index].close - 1;
+    const moved =
+      change > 0 ? "went up" : change < 0 ? "went down" : "stayed flat";
+    const worked =
+      pattern.bias === "neutral"
+        ? ""
+        : (pattern.bias === "bullish") === change > 0
+          ? " This time the pattern worked."
+          : " This time the pattern didn't work, which happens often.";
+    element("game-answer").textContent =
+      `${correct ? "✓ Right!" : `✗ You picked ${name}.`} It was a ${pattern.name.toLowerCase()}: ${patternMeaning(pattern.name)} It was ${data.symbol} on ${monthYear.format(data.candles[index].time * 1000)}, and over the next ${AHEAD} trading days it ${moved} ${formatPercent(change)}.${worked}`;
+    element("game-answer").className = correct ? "up" : "down";
+    element("game-next").textContent = "Next pattern";
+    element("game-share").hidden = true;
+    element("game-share-status").textContent = "";
+    status.textContent = `The last ${AHEAD} candles on the right are what happened next.`;
+    result.hidden = false;
+    quiz = null;
+  }
+
   // Reset needs a second click, so one stray click can't wipe a streak.
   const resetButton = element("game-reset");
   let resetArmed = false;
@@ -315,8 +444,13 @@ export function createPracticePage(): Page {
     }
     resetArmed = false;
     resetButton.textContent = "Score reset";
-    stats = { ...NEW_STATS };
-    saveStats(localStorage, stats);
+    if (mode === "patterns") {
+      patternStats = { ...NEW_STATS };
+      saveStats(localStorage, patternStats, PATTERN_STATS_KEY);
+    } else {
+      stats = { ...NEW_STATS };
+      saveStats(localStorage, stats);
+    }
     renderScore();
     setTimeout(() => (resetButton.textContent = "Reset score"), 2000);
   });
@@ -355,6 +489,9 @@ export function createPracticePage(): Page {
   element("game-mode-endless").addEventListener("click", () =>
     setMode("endless"),
   );
+  element("game-mode-patterns").addEventListener("click", () =>
+    setMode("patterns"),
+  );
   element("game-share").addEventListener("click", () => {
     const today = todaysResult();
     if (!today) return;
@@ -375,7 +512,7 @@ export function createPracticePage(): Page {
   return {
     show() {
       renderScore();
-      if (!round && result.hidden) void newRound();
+      if (!round && !quiz && result.hidden) void newRound();
     },
     hide() {
       // Nothing to stop: the game has no live prices.
