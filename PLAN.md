@@ -92,6 +92,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 
 - **2026-11-03: Alerts only fire while the app is open (Claude's choice).** Like stops and targets, there's no server to watch prices, so an alert passed while the app was closed goes off when it's reopened. Watchlist prices now feed the shared price store too, so alerts, stops, and limits on watchlist stocks are checked every 5 seconds.
 
+- **2026-11-03: Tried and dropped a Monte Carlo indicator.** It drew 1,000 simulated futures from the stock's own past moves as a fan of faint paths after the last candle, with a summary bar under the chart. It worked, but Advait didn't like the shadow look on the chart, so it was removed before committing.
+
 ## Problems
 
 - **2026-10-26: Dev server stuck on an error page** after several quick restarts while server files changed; restarting `npm run dev` fixed it.
