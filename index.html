@@ -379,8 +379,38 @@
               </button>
             </div>
             <div class="tool-group" role="group" aria-label="Drawing tools">
-              <button type="button" id="fib-button" aria-pressed="false">
-                Fib retracement
+              <span class="lines-tool">
+                <button
+                  type="button"
+                  id="lines-button"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  aria-controls="lines-menu"
+                  title="Draw trend lines and support or resistance lines"
+                >
+                  Lines
+                </button>
+                <span class="lines-menu" id="lines-menu" hidden>
+                  <button type="button" id="lines-trend">
+                    Trend line <small>click two candles</small>
+                  </button>
+                  <button type="button" id="lines-level">
+                    Flat line <small>support or resistance</small>
+                  </button>
+                  <button type="button" id="lines-undo">Undo last line</button>
+                  <button type="button" id="lines-clear" class="danger">
+                    Delete all
+                  </button>
+                </span>
+              </span>
+              <button
+                type="button"
+                id="fib-button"
+                aria-pressed="false"
+                title="Fib retracement: click a swing low and high"
+                aria-label="Fib retracement"
+              >
+                Fib
               </button>
               <button
                 type="button"

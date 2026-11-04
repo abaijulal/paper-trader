@@ -4,6 +4,7 @@ import {
   CrosshairMode,
   createChart,
   type IPriceLine,
+  type ISeriesApi,
   type SeriesMarker,
   type UTCTimestamp,
 } from "lightweight-charts";
@@ -34,6 +35,23 @@ const GRAB_DISTANCE_PX = 6;
 const ZOOM_STEP = 0.6;
 
 /** A draggable horizontal line for a stop, target, or limit order. */
+/** A point the trader clicked: its price and the time of the candle under it. */
+export interface PickedPoint {
+  price: number;
+  time: number | null;
+}
+
+/** A trend line between two candles, or a flat support/resistance line. */
+export type ChartDrawing =
+  | {
+      kind: "trend";
+      from: { time: number; price: number };
+      to: { time: number; price: number };
+    }
+  | { kind: "level"; price: number };
+
+const DRAWING_COLOR = "#e0e3eb";
+
 export interface OrderLine {
   id: string;
   price: number;
@@ -97,7 +115,10 @@ export function createCandleChart(
   /** Every candle shown, oldest first, so indicators can be recalculated. */
   let history: Candle[] = [];
   const indicators = createIndicatorLayer(chart, candles, volume);
-  let pendingPick: ((price: number | null) => void) | null = null;
+  let pendingPick: ((point: PickedPoint | null) => void) | null = null;
+  /** Trend lines and flat lines the trader drew. */
+  let drawingSeries: ISeriesApi<"Line">[] = [];
+  let levelLines: IPriceLine[] = [];
   let fib: FibDrawing | null = null;
   let onFibDragged: (drawing: FibDrawing, finished: boolean) => void = () => {};
   /** Stop, target, and limit-order lines, which can be dragged to new prices. */
@@ -213,14 +234,15 @@ export function createCandleChart(
         ? bar.high
         : bar.low
       : clicked;
-    finishPick(price);
+    const time = typeof param.time === "number" ? param.time : null;
+    finishPick({ price, time });
   });
 
-  function finishPick(price: number | null) {
+  function finishPick(point: PickedPoint | null) {
     const resolve = pendingPick;
     pendingPick = null;
     container.classList.remove("picking");
-    resolve?.(price);
+    resolve?.(point);
   }
 
   const toBar = (candle: Candle) => ({
@@ -302,10 +324,57 @@ export function createCandleChart(
     },
 
     /** Waits for a click on the chart and returns its price, or null if cancelled. */
-    pickPrice(): Promise<number | null> {
+    async pickPrice(): Promise<number | null> {
+      return (await this.pickPoint())?.price ?? null;
+    },
+
+    /** Waits for a click on the chart and returns its price and candle time, or null if cancelled. */
+    pickPoint(): Promise<PickedPoint | null> {
       finishPick(null);
       container.classList.add("picking");
       return new Promise((resolve) => (pendingPick = resolve));
+    },
+
+    /** Draws the trader's trend lines (between two candles) and flat lines (one price). */
+    setDrawings(drawings: ChartDrawing[]) {
+      drawingSeries.forEach((series) => chart.removeSeries(series));
+      levelLines.forEach((line) => candles.removePriceLine(line));
+      drawingSeries = [];
+      levelLines = [];
+      for (const drawing of drawings) {
+        if (drawing.kind === "level") {
+          levelLines.push(
+            candles.createPriceLine({
+              price: drawing.price,
+              color: DRAWING_COLOR,
+              lineWidth: 1,
+              lineStyle: 0,
+              axisLabelVisible: true,
+              title: "",
+            }),
+          );
+          continue;
+        }
+        const series = chart.addLineSeries({
+          color: DRAWING_COLOR,
+          lineWidth: 2,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+          // A drawing shouldn't stretch the price axis.
+          autoscaleInfoProvider: () => null,
+        });
+        const points = [drawing.from, drawing.to].sort(
+          (a, b) => a.time - b.time,
+        );
+        series.setData(
+          points.map((point) => ({
+            time: point.time as UTCTimestamp,
+            value: point.price,
+          })),
+        );
+        drawingSeries.push(series);
+      }
     },
 
     cancelPick() {

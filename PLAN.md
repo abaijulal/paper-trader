@@ -53,11 +53,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Practice tab, Guess the next candle: a random popular stock and day from the last 5 years, 60 daily candles with the name and dates hidden and prices scaled so the last close is 100 (so the price can't give it away). Guess Higher or Lower for 5 trading days later; the answer reveals the next 5 candles, the stock, the date, and the move, with a marker where you guessed. Score, streak, and best streak are saved. Claude played rounds with live data. Not yet tried by Advait.
 
+- 2026-11-03: Drawing lines on the Trade chart: a Lines button opens a small menu: Trend line (click two candles), Flat line (one click, for support or resistance), Undo last line, Delete all. Lines are saved per stock; flat lines show on every candle size, trend lines on the candle size they were drawn on, and lines hide during bar replay. Clicks snap to the candle's high or low like the Fib. The Fib button is now just "Fib" (full name in its tooltip) so the toolbar fits on one row. Claude drew both kinds, reloaded, switched candle sizes, undid, and redrew a Fib. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
-0. Advait tries the position size calculator (SPY, stop a few dollars below, Risk 1%, press Use) and, during market hours, the revenge-trade card (take a small loss, then press Buy right away).
+0. Advait tries the 11/3 features: What if? on a Log sell, a round of Practice, and Lines on the Trade chart. Also the position size calculator (SPY, stop a few dollars below, Risk 1%, press Use) and, during market hours, the revenge-trade card (take a small loss, then press Buy right away).
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.

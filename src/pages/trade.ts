@@ -1,4 +1,5 @@
 import { createCandleChart } from "../chartView";
+import { createDrawingControls } from "../drawingControls";
 import { createFibControls } from "../fibControls";
 import { createIndicatorControls } from "../indicatorControls";
 import { createReplayControls } from "../replayControls";
@@ -61,12 +62,15 @@ export function createTradePage(
   let visible = false;
   let stopPolling = () => {};
   const fib = createFibControls(chart);
+  const lines = createDrawingControls(chart, () => fib.cancel());
   const ticket = createOrderTicket(chart, () => current);
   const indicators = createIndicatorControls(chart);
   const replay = createReplayControls(chart, {
     symbol: () => symbol,
     onEnter() {
       element("page-trade").classList.add("replaying");
+      // Today's lines would stretch a past day's chart, so hide them during replay.
+      chart.setDrawings([]);
     },
     onExit(reload) {
       element("page-trade").classList.remove("replaying");
@@ -104,6 +108,7 @@ export function createTradePage(
       localStorage.setItem(VIEW_KEY, JSON.stringify({ symbol, timeframe }));
       showSearchError(null);
       chart.show(data.candles);
+      lines.load(data.symbol, nextTimeframe);
       message.hidden = data.candles.length > 0;
       message.textContent = "No trades in this period yet.";
       applyQuote(data);
@@ -275,6 +280,7 @@ export function createTradePage(
       visible = false;
       replay.pause();
       fib.cancel();
+      lines.cancel();
       stopPolling();
       document.title = "Paper Trader";
     },

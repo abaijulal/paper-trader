@@ -3099,3 +3099,57 @@ td.trade-why {
   margin: 0;
   line-height: 1.5;
 }
+
+/* ---------- Lines menu (Trade chart drawing tools) ---------- */
+
+.lines-tool {
+  position: relative;
+  display: inline-flex;
+}
+
+.lines-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 6;
+  display: grid;
+  min-width: 210px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.lines-menu[hidden] {
+  display: none;
+}
+
+.lines-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lines-menu button:hover:not(:disabled) {
+  background: var(--background);
+}
+
+.lines-menu button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.lines-menu small {
+  color: var(--muted);
+}
+
+.lines-menu .danger:not(:disabled) {
+  color: var(--down);
+}
