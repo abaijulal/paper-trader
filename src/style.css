@@ -3561,3 +3561,162 @@ td.trade-why {
 .bot-status {
   font-size: 12px;
 }
+
+/* ---------- Time machine ---------- */
+
+.tm-pick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.tm-scenario {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  border: 1px solid transparent;
+  text-align: left;
+}
+
+.tm-scenario:hover {
+  border-color: var(--accent);
+}
+
+.tm-scenario strong {
+  font-size: 16px;
+}
+
+.tm-scenario span {
+  font-size: 12px;
+}
+
+.tm-scenario p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#tm-pick[hidden],
+#tm-play[hidden],
+.tm-end[hidden] {
+  display: none;
+}
+
+.tm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.tm-header h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.tm-setup {
+  margin: 0;
+  max-width: 760px;
+  line-height: 1.45;
+}
+
+.tm-header .text-link,
+.tm-shares-row .text-link {
+  border: none;
+  background: none;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.tm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 12px;
+  align-items: start;
+}
+
+.tm-chart {
+  height: 380px;
+  margin: 8px 0 12px;
+}
+
+.tm-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tm-steps button:disabled,
+.tm-side button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tm-account {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.tm-account div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tm-account dt {
+  color: var(--muted);
+}
+
+.tm-account dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tm-shares-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tm-afford {
+  margin: 4px 0 10px;
+  font-size: 12px;
+}
+
+.tm-sell-all {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.tm-end {
+  margin-top: 12px;
+  line-height: 1.5;
+  border-left: 3px solid var(--accent);
+}
+
+.tm-end h2 {
+  margin: 0 0 6px;
+}
+
+.tm-end h3 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.tm-end p {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 900px) {
+  .tm-layout {
+    grid-template-columns: 1fr;
+  }
+}

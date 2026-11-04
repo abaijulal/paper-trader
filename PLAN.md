@@ -67,6 +67,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Beat the bot: a third Analysis view (Stats / Weekly report card / Beat the bot). Pick a rule-following bot (Dip buyer: RSI under 30; Breakout chaser: new 1-hour high; Trend follower: EMA 9 crosses above EMA 21), each with a target, stop, and time limit. It trades the first 10 watchlist stocks with $10,000 a trade on today's real 5-minute candles, using the Strategies backtester, so its result is the same whenever you look. The scoreboard compares your account's change today with the bot's P&L, lists the bot's trades and how each ended, and keeps a weekly win/loss tally. When the market is closed it shows the last trading day. Claude ran all three bots on today's prices; Advait tried it and it worked.
 
+- 2026-11-03: Time machine tab: pick one of six famous stretches (2022 bear market, NVIDIA's 2023 AI boom, Meta's comeback, Tesla's rebound, the 2024 election rally, the April 2025 tariff shock), each with a setup that doesn't give away the ending. Start with $10,000 and a month of context, then buy or sell at each day's close and step with Next day, Skip 5 days, or Play. Shows your value, cash, holding, and buy-and-hold, with arrows for your trades. At the end: you vs buy-and-hold, days in the market, and what really happened. Runs are saved if you leave. The price server now also serves 10 years of daily candles so the oldest stretch keeps its context. Claude played the 2022 run to the end and loaded all six. Not yet tried by Advait.
+
 ## Next
 
 Next time:

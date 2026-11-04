@@ -40,6 +40,10 @@ export const PAGE_GUIDES: Record<string, PageGuide> = {
     title: "Ideas: chart signals worth a look",
     text: "The app scans a watchlist for chart signals and explains each one, including what could go wrong. They're ideas to practice on, not advice to follow.",
   },
+  time: {
+    title: "Time machine: trade real history",
+    text: "Pick a famous stretch, like the 2022 bear market. Each day you can buy or sell at the close, then press Next day. The goal is to beat simply buying on day one and holding.",
+  },
   practice: {
     title: "Practice: guess the next candle",
     text: "Look at the trend, the last few candles, and any support or resistance, then guess whether the price will be higher or lower 5 trading days later. The answer shows the stock and what really happened.",

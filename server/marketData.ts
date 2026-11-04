@@ -9,6 +9,8 @@ export const TIMEFRAMES = {
   "1D": { interval: "1d", range: "1y" },
   /** Five years of daily candles, for testing strategies on the Strategies page. */
   "5Y": { interval: "1d", range: "5y" },
+  /** Ten years of daily candles, so the Time machine's oldest stretches keep a month of context. */
+  "10Y": { interval: "1d", range: "10y" },
 } as const;
 
 export type Timeframe = keyof typeof TIMEFRAMES;
