@@ -63,7 +63,7 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Weekly report card: a Stats / Weekly report card switch on Analysis. Each week (Monday–Sunday, New York) is graded A–F on stop losses (share of new trades with a stop), trade size (share risking 2% or less at the stop), revenge trades (same rules as the Take a breath card), and winners vs losers (average win ÷ average loss), with an overall grade, the week's trades, P&L, and win rate, and a tip for the weakest habit. ‹ › steps through past weeks. Claude checked it on this week's real trades; Advait tried it and it worked.
 
-- 2026-11-03: Spot the pattern, a third Practice mode (Daily / Endless / Patterns): a real 5-year chart with one candle marked and four pattern names to choose from. Questions come from the chart's own pattern detector, picking the pattern name first so dojis don't crowd out the rest. The answer gives the cheat sheet's explanation, reveals the next 5 days, and says whether the pattern worked that time; its own score and streak. Claude played rounds with live data. Not yet tried by Advait.
+- 2026-11-03: Spot the pattern, a third Practice mode (Daily / Endless / Patterns): a real 5-year chart with one candle marked and four pattern names to choose from. Questions come from the chart's own pattern detector, picking the pattern name first so dojis don't crowd out the rest. The answer gives the cheat sheet's explanation, reveals the next 5 days, and says whether the pattern worked that time; its own score and streak. Claude played rounds with live data; Advait tried it and it worked.
 
 ## Next
 
