@@ -226,20 +226,50 @@
             </div>
           </dl>
         </div>
-        <section class="card game-card">
-          <div class="game-chart" id="game-chart"></div>
-          <p class="muted game-status" id="game-status" role="status"></p>
-          <div class="game-actions" id="game-guess">
-            <button type="button" class="buy" id="game-up">▲ Higher</button>
-            <button type="button" class="sell" id="game-down">▼ Lower</button>
-          </div>
-          <div class="game-result" id="game-result" hidden>
-            <p id="game-answer"></p>
-            <button type="button" class="primary-button" id="game-next">
-              Next chart
-            </button>
-          </div>
-        </section>
+        <div class="game-toolbar">
+          <button
+            type="button"
+            class="ghost-button"
+            id="cheat-toggle"
+            aria-expanded="false"
+            aria-controls="cheat-sheet"
+          >
+            Candle cheat sheet
+          </button>
+          <button type="button" class="text-link" id="game-reset">
+            Reset score
+          </button>
+        </div>
+        <div class="game-layout">
+          <section class="card game-card">
+            <div class="game-chart" id="game-chart"></div>
+            <p class="muted game-status" id="game-status" role="status"></p>
+            <div class="game-actions" id="game-guess">
+              <button type="button" class="buy" id="game-up">▲ Higher</button>
+              <button type="button" class="sell" id="game-down">▼ Lower</button>
+            </div>
+            <div class="game-result" id="game-result" hidden>
+              <p id="game-answer"></p>
+              <button type="button" class="primary-button" id="game-next">
+                Next chart
+              </button>
+            </div>
+          </section>
+          <aside
+            class="card cheat-sheet"
+            id="cheat-sheet"
+            aria-labelledby="cheat-heading"
+            hidden
+          >
+            <div class="card-header">
+              <h2 id="cheat-heading">Reading candles</h2>
+              <button type="button" class="text-link" id="cheat-close">
+                Close
+              </button>
+            </div>
+            <div id="cheat-body"></div>
+          </aside>
+        </div>
       </main>
 
       <!-- ============ Home ============ -->

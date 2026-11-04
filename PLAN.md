@@ -55,6 +55,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-03: Drawing lines on the Trade chart: a Lines button opens a small menu: Trend line (click two candles), Flat line (one click, for support or resistance), Undo last line, Delete all. Lines are saved per stock; flat lines show on every candle size, trend lines on the candle size they were drawn on, and lines hide during bar replay. Clicks snap to the candle's high or low like the Fib. The Fib button is now just "Fib" (full name in its tooltip) so the toolbar fits on one row. Claude drew both kinds, reloaded, switched candle sizes, undid, and redrew a Fib. Advait tried it and it worked.
 
+- 2026-11-03: Practice extras: a Reset score link (needs a second click) and a Candle cheat sheet side panel next to the game: how a candle reads, single-candle shapes (big green/red bodies, hammer, shooting star, doji), two- and three-candle patterns (engulfing, three in a row), and whole-chart tips (trend, support/resistance, volume). Each has a small drawing; a test checks the drawings are what the chart's Candle patterns indicator would label. Advait asked for both.
+
 ## Next
 
 Next time:

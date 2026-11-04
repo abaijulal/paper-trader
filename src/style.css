@@ -3153,3 +3153,109 @@ td.trade-why {
 .lines-menu .danger:not(:disabled) {
   color: var(--down);
 }
+
+/* ---------- Practice: score reset and candle cheat sheet ---------- */
+
+.game-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.game-toolbar .text-link,
+.cheat-sheet .text-link {
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.game-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.game-layout .game-card {
+  flex: 1 1 560px;
+  min-width: 0;
+}
+
+.cheat-sheet {
+  flex: 0 1 360px;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  line-height: 1.45;
+}
+
+.cheat-sheet[hidden] {
+  display: none;
+}
+
+.cheat-sheet h3 {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cheat-anatomy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cheat-anatomy p,
+.cheat-list p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.cheat-list,
+.cheat-tips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.cheat-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cheat-list svg {
+  flex-shrink: 0;
+}
+
+.cheat-lean {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.cheat-lean.lean-bullish {
+  background: rgba(38, 166, 154, 0.2);
+  color: var(--up);
+}
+
+.cheat-lean.lean-bearish {
+  background: rgba(239, 83, 80, 0.2);
+  color: var(--down);
+}
+
+.cheat-lean.lean-neutral {
+  background: rgba(178, 181, 190, 0.15);
+  color: var(--muted);
+}
+
+.cheat-tips li {
+  font-size: 13px;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+}

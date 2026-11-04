@@ -1,4 +1,5 @@
 import type { UTCTimestamp } from "lightweight-charts";
+import { renderCheatSheet } from "../candleCheatSheet";
 import { type CandleChart, createCandleChart } from "../chartView";
 import { element, type Page } from "../dom";
 import { formatPercent } from "../format";
@@ -8,6 +9,7 @@ import {
   type Guess,
   judge,
   loadStats,
+  NEW_STATS,
   pickDay,
   recordGuess,
   saveStats,
@@ -115,6 +117,51 @@ export function createPracticePage(): Page {
     status.textContent = `The last ${AHEAD} candles on the right are what happened next.`;
     result.hidden = false;
     round = null;
+  }
+
+  // Reset needs a second click, so one stray click can't wipe a streak.
+  const resetButton = element("game-reset");
+  let resetArmed = false;
+  resetButton.addEventListener("click", () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetButton.textContent = "Click again to reset";
+      setTimeout(() => {
+        resetArmed = false;
+        resetButton.textContent = "Reset score";
+      }, 4000);
+      return;
+    }
+    resetArmed = false;
+    resetButton.textContent = "Score reset";
+    stats = { ...NEW_STATS };
+    saveStats(localStorage, stats);
+    renderScore();
+    setTimeout(() => (resetButton.textContent = "Reset score"), 2000);
+  });
+
+  const cheatSheet = element("cheat-sheet");
+  const cheatToggle = element("cheat-toggle");
+  const CHEAT_KEY = "paper-cheat-sheet-open-v1";
+  function showCheatSheet(open: boolean) {
+    cheatSheet.hidden = !open;
+    cheatToggle.setAttribute("aria-expanded", String(open));
+    cheatToggle.textContent = open ? "Hide cheat sheet" : "Candle cheat sheet";
+    try {
+      localStorage.setItem(CHEAT_KEY, open ? "yes" : "no");
+    } catch {
+      // Without storage, the panel starts closed next time.
+    }
+  }
+  renderCheatSheet(element("cheat-body"));
+  cheatToggle.addEventListener("click", () =>
+    showCheatSheet(cheatSheet.hidden),
+  );
+  element("cheat-close").addEventListener("click", () => showCheatSheet(false));
+  try {
+    showCheatSheet(localStorage.getItem(CHEAT_KEY) === "yes");
+  } catch {
+    showCheatSheet(false);
   }
 
   element("game-up").addEventListener("click", () => answer("up"));
