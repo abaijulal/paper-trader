@@ -107,7 +107,8 @@ export function createTimeMachinePage(): Page {
     say(`Loading ${item.symbol}…`);
     try {
       const data =
-        cache.get(item.symbol) ?? (await fetchChart(item.symbol, "10Y")).candles;
+        cache.get(item.symbol) ??
+        (await fetchChart(item.symbol, "10Y")).candles;
       cache.set(item.symbol, data);
       candles = data;
       const range = scenarioRange(candles, item);
