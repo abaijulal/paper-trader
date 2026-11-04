@@ -9,6 +9,7 @@ import {
   tradeTotal,
 } from "../portfolio";
 import { onStoreChange, resetAccount, store } from "../store";
+import { createTradeReview } from "../tradeReview";
 
 const TRIGGER_LABELS: Record<string, string> = {
   stop: "Stop loss hit",
@@ -20,6 +21,7 @@ export function createLogPage(): Page {
   const symbolSelect = element<HTMLSelectElement>("log-symbol");
   const sideSelect = element<HTMLSelectElement>("log-side");
   let visible = false;
+  const review = createTradeReview();
 
   function renderSymbolOptions() {
     const symbols = [
@@ -93,6 +95,21 @@ export function createLogPage(): Page {
             trade.setup || trade.reason ? "trade-why" : "muted",
           ),
         );
+        const action = document.createElement("td");
+        // Closing stock trades can be compared with other exits.
+        if (trade.realizedPnl !== undefined && !trade.contract) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "text-link";
+          button.textContent = "What if?";
+          button.setAttribute(
+            "aria-label",
+            `What if: review the ${trade.symbol} trade closed ${tradeTimeFormat.format(trade.time)}`,
+          );
+          button.addEventListener("click", () => void review.open(trade));
+          action.append(button);
+        }
+        row.append(action);
         return row;
       }),
     );

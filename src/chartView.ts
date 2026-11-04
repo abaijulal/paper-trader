@@ -4,6 +4,7 @@ import {
   CrosshairMode,
   createChart,
   type IPriceLine,
+  type SeriesMarker,
   type UTCTimestamp,
 } from "lightweight-charts";
 import {
@@ -385,6 +386,11 @@ export function createCandleChart(container: HTMLElement) {
           title: "Alert",
         }),
       );
+    },
+
+    /** Arrows on candles, such as where a reviewed trade was bought and sold. */
+    setMarkers(markers: SeriesMarker<UTCTimestamp>[]) {
+      candles.setMarkers(markers);
     },
 
     /** A dashed line at the average cost of the shares held, or none. */

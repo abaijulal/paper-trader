@@ -1063,6 +1063,23 @@
             <dd id="log-realized"></dd>
           </div>
         </dl>
+        <section
+          class="card review-card"
+          id="review-card"
+          aria-labelledby="review-title"
+          hidden
+        >
+          <div class="card-header">
+            <h2 id="review-title"></h2>
+            <button type="button" class="text-link" id="review-close">
+              Close
+            </button>
+          </div>
+          <p class="muted review-note" id="review-status" role="status"></p>
+          <div class="review-chart" id="review-chart"></div>
+          <ul class="review-list" id="review-list"></ul>
+          <p class="review-takeaway" id="review-takeaway"></p>
+        </section>
         <section class="card">
           <table>
             <thead>
@@ -1075,6 +1092,7 @@
                 <th>Total</th>
                 <th>Realized P&amp;L</th>
                 <th>Setup / why</th>
+                <th><span class="visually-hidden">Review</span></th>
               </tr>
             </thead>
             <tbody id="log-rows"></tbody>

@@ -49,6 +49,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-03: Revenge-trade guard: before a new trade (not a closing one), a "Take a breath" card appears if you closed a loss in the last 5 minutes, have 3 losses in a row, or the trade is over 1.5× your usual size soon after a loss. It says why, counts down a minute, and offers Cancel trade or Place it anyway. Analysis adds a line comparing the win rate of trades opened within 15 minutes of a loss with other times. Claude checked it with a fake loss on a backed-up account, then restored it. Advait approved it from the description; the live loss case waits for market hours.
 - 2026-11-03: Less clutter on Trade: Risk per trade is a plain row instead of a box inside the ticket, and the watchlist's Add box sits right under the list instead of at the bottom of the column. Advait asked to tidy without changing the look much.
 
+- 2026-11-03: "What if" review on the Log: closing stock trades get a What if? link that opens that day's 1-minute chart (5-minute for trades 30–60 days old) with Bought/Sold arrows and what other exits would have made: held 30 minutes or an hour longer, held to the close, the best and worst price later that day, and waiting for the trade's target or stop. Each says how much better or worse than the real exit, with a one-line takeaway. Claude checked it on a real SPY trade. Not yet tried by Advait.
+
 ## Next
 
 Next time:
@@ -107,3 +109,4 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-10-26: Dev server stuck on an error page** after several quick restarts while server files changed; restarting `npm run dev` fixed it.
 - **2026-10-26: Options side panel in the wrong place.** It inherited the Trade page's `grid-area`, which created an extra grid cell; reset to `auto` on the Options page.
 - **2026-11-02: Sharpe bar called break-even trades "Strong".** With the market closed, two $0 trades had no spread, and the code treated zero spread as the top of the bar. The unit tests passed; driving the app caught it. Zero spread now gives 0 when trades broke even; a regression test covers it.
+- **2026-11-03: What if put trades at the end of the day.** The server labels candles with New York clock time written as UTC (so the chart axis reads 9:30–4:00), but trades are stored in real time, so a 12:58 sale was compared with candles 5 hours off. Trade times are now converted to the New York clock before comparing (handles daylight saving); a regression test covers it.
