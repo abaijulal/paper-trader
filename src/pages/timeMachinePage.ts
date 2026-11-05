@@ -1,6 +1,7 @@
 import type { SeriesMarker, UTCTimestamp } from "lightweight-charts";
 import { type CandleChart, createCandleChart } from "../chartView";
 import { element, type Page, setSigned } from "../dom";
+import { createInvestPanel } from "../investPanel";
 import { formatMoney, formatPercent, formatSignedMoney } from "../format";
 import { type Candle, fetchChart } from "../marketApi";
 import {
@@ -265,6 +266,59 @@ export function createTimeMachinePage(): Page {
     if (!run) return;
     sharesInput.value = String(Math.floor(run.cash / candles[run.index].close));
   });
+  // ---------- Famous stretches / What if I'd invested ----------
+
+  const VIEW_KEY = "paper-time-view-v1";
+  let view: "stretches" | "invest" = "stretches";
+  try {
+    if (localStorage.getItem(VIEW_KEY) === "invest") view = "invest";
+  } catch {
+    // Start on Famous stretches.
+  }
+  const invest = createInvestPanel();
+  const subtitles = {
+    stretches:
+      "Trade through a famous stretch of market history one day at a time, with $10,000 of practice money. You can't see the future, just like back then.",
+    invest:
+      "See what money put into a stock in the past would be worth today: once, or a little every month.",
+  };
+
+  function showView(next: typeof view) {
+    view = next;
+    try {
+      localStorage.setItem(VIEW_KEY, view);
+    } catch {
+      // The view lasts until the page closes.
+    }
+    element("tm-view-stretches").setAttribute(
+      "aria-pressed",
+      String(view === "stretches"),
+    );
+    element("tm-view-invest").setAttribute(
+      "aria-pressed",
+      String(view === "invest"),
+    );
+    element("tm-subtitle").textContent = subtitles[view];
+    element("tm-stretches").hidden = view !== "stretches";
+    element("tm-invest").hidden = view !== "invest";
+    if (view === "invest") {
+      stop();
+      invest.show();
+    }
+  }
+
+  element("tm-view-stretches").addEventListener("click", () => {
+    showView("stretches");
+    if (!(scenario && run)) {
+      const savedScenario = SCENARIOS.find(
+        (item) => item.id === run?.scenarioId,
+      );
+      if (run && savedScenario) void begin(savedScenario, run);
+      else showPicker();
+    }
+  });
+  element("tm-view-invest").addEventListener("click", () => showView("invest"));
+
   for (const id of ["tm-back", "tm-again"]) {
     element(id).addEventListener("click", () => {
       run = null;
@@ -275,6 +329,8 @@ export function createTimeMachinePage(): Page {
 
   return {
     show() {
+      showView(view);
+      if (view === "invest") return;
       if (scenario && run) return;
       const saved = run;
       const savedScenario = SCENARIOS.find(

@@ -213,109 +213,188 @@
         <div class="page-header">
           <div>
             <h1>Time machine</h1>
-            <p class="muted page-subtitle">
+            <p class="muted page-subtitle" id="tm-subtitle">
               Trade through a famous stretch of market history one day at a
               time, with $10,000 of practice money. You can't see the future,
               just like back then.
             </p>
           </div>
+          <div class="game-mode" role="group" aria-label="Time machine view">
+            <button type="button" id="tm-view-stretches" aria-pressed="true">
+              Famous stretches
+            </button>
+            <button type="button" id="tm-view-invest" aria-pressed="false">
+              What if I'd invested
+            </button>
+          </div>
         </div>
-        <section id="tm-pick">
-          <div class="tm-pick-list" id="tm-pick-list"></div>
+        <section class="card invest" id="tm-invest" hidden>
+          <form class="invest-form" id="invest-form" autocomplete="off">
+            <label>
+              Stock
+              <input
+                id="invest-symbol"
+                class="quantity-input"
+                maxlength="12"
+                spellcheck="false"
+                value="SPY"
+              />
+            </label>
+            <label>
+              Amount ($)
+              <input
+                id="invest-amount"
+                class="quantity-input"
+                type="number"
+                min="1"
+                step="1"
+                value="100"
+              />
+            </label>
+            <label>
+              How often
+              <select id="invest-mode" class="quantity-input">
+                <option value="monthly">Every month</option>
+                <option value="once">Just once</option>
+              </select>
+            </label>
+            <label>
+              Starting
+              <input id="invest-start" class="quantity-input" type="date" />
+            </label>
+            <button type="submit" class="primary-button">Show me</button>
+          </form>
+          <p class="order-status" id="invest-status" role="status"></p>
+          <div id="invest-result" hidden>
+            <dl class="invest-summary">
+              <div>
+                <dt>It would be worth</dt>
+                <dd id="invest-value"></dd>
+              </div>
+              <div>
+                <dt>You'd have put in</dt>
+                <dd id="invest-invested"></dd>
+              </div>
+              <div>
+                <dt>Gain</dt>
+                <dd id="invest-gain"></dd>
+              </div>
+            </dl>
+            <p class="invest-sentence" id="invest-sentence"></p>
+            <div class="invest-chart" id="invest-chart"></div>
+            <p class="muted invest-legend">
+              <span class="swatch invest-swatch-value"></span> What it's worth
+              <span class="swatch invest-swatch-invested"></span> Money put in
+              (kept as cash)
+            </p>
+            <p class="muted invest-note">
+              Uses each day's closing price and fractional shares. Dividends and
+              fees aren't counted, so a real account would differ a little.
+            </p>
+          </div>
         </section>
-        <section id="tm-play" hidden>
-          <div class="tm-header">
-            <div>
-              <h2 id="tm-title"></h2>
-              <p class="muted tm-setup" id="tm-setup"></p>
-            </div>
-            <button type="button" class="text-link" id="tm-back">
-              Choose another
-            </button>
-          </div>
-          <div class="tm-layout">
-            <section class="card tm-chart-card">
-              <div class="card-header">
-                <strong id="tm-day"></strong>
-                <span class="muted" id="tm-price"></span>
-              </div>
-              <div class="tm-chart" id="tm-chart"></div>
-              <div class="tm-steps">
-                <button type="button" class="primary-button" id="tm-next">
-                  Next day →
-                </button>
-                <button type="button" class="ghost-button" id="tm-skip">
-                  Skip 5 days
-                </button>
-                <button type="button" class="ghost-button" id="tm-play-button">
-                  ▶ Play
-                </button>
-              </div>
-            </section>
-            <aside class="card tm-side">
-              <dl class="tm-account">
-                <div>
-                  <dt>Your value</dt>
-                  <dd id="tm-value"></dd>
-                </div>
-                <div>
-                  <dt>Change</dt>
-                  <dd id="tm-change"></dd>
-                </div>
-                <div>
-                  <dt>Cash</dt>
-                  <dd id="tm-cash"></dd>
-                </div>
-                <div>
-                  <dt>Holding</dt>
-                  <dd id="tm-holding"></dd>
-                </div>
-                <div>
-                  <dt title="$10,000 bought on day one and never sold">
-                    Buy &amp; hold
-                  </dt>
-                  <dd id="tm-hold"></dd>
-                </div>
-              </dl>
-              <label class="field-label" for="tm-shares">Shares</label>
-              <div class="tm-shares-row">
-                <input
-                  id="tm-shares"
-                  class="quantity-input"
-                  type="number"
-                  min="1"
-                  step="1"
-                  value="10"
-                />
-                <button type="button" class="text-link" id="tm-buy-max">
-                  Max
-                </button>
-              </div>
-              <p class="muted tm-afford" id="tm-afford"></p>
-              <div class="order-buttons">
-                <button type="button" class="buy" id="tm-buy">Buy</button>
-                <button type="button" class="sell" id="tm-sell">Sell</button>
-              </div>
-              <button
-                type="button"
-                class="ghost-button tm-sell-all"
-                id="tm-sell-all"
-              >
-                Sell everything
-              </button>
-              <p class="order-status" id="tm-status" role="status"></p>
-            </aside>
-          </div>
-          <section class="card tm-end" id="tm-end" hidden>
-            <h2 id="tm-end-headline"></h2>
-            <p id="tm-end-numbers"></p>
-            <h3>What happened</h3>
-            <p id="tm-end-story"></p>
-            <button type="button" class="primary-button" id="tm-again">
-              Try another stretch
-            </button>
+        <div id="tm-stretches">
+          <section id="tm-pick">
+            <div class="tm-pick-list" id="tm-pick-list"></div>
           </section>
-        </section>
+          <section id="tm-play" hidden>
+            <div class="tm-header">
+              <div>
+                <h2 id="tm-title"></h2>
+                <p class="muted tm-setup" id="tm-setup"></p>
+              </div>
+              <button type="button" class="text-link" id="tm-back">
+                Choose another
+              </button>
+            </div>
+            <div class="tm-layout">
+              <section class="card tm-chart-card">
+                <div class="card-header">
+                  <strong id="tm-day"></strong>
+                  <span class="muted" id="tm-price"></span>
+                </div>
+                <div class="tm-chart" id="tm-chart"></div>
+                <div class="tm-steps">
+                  <button type="button" class="primary-button" id="tm-next">
+                    Next day →
+                  </button>
+                  <button type="button" class="ghost-button" id="tm-skip">
+                    Skip 5 days
+                  </button>
+                  <button
+                    type="button"
+                    class="ghost-button"
+                    id="tm-play-button"
+                  >
+                    ▶ Play
+                  </button>
+                </div>
+              </section>
+              <aside class="card tm-side">
+                <dl class="tm-account">
+                  <div>
+                    <dt>Your value</dt>
+                    <dd id="tm-value"></dd>
+                  </div>
+                  <div>
+                    <dt>Change</dt>
+                    <dd id="tm-change"></dd>
+                  </div>
+                  <div>
+                    <dt>Cash</dt>
+                    <dd id="tm-cash"></dd>
+                  </div>
+                  <div>
+                    <dt>Holding</dt>
+                    <dd id="tm-holding"></dd>
+                  </div>
+                  <div>
+                    <dt title="$10,000 bought on day one and never sold">
+                      Buy &amp; hold
+                    </dt>
+                    <dd id="tm-hold"></dd>
+                  </div>
+                </dl>
+                <label class="field-label" for="tm-shares">Shares</label>
+                <div class="tm-shares-row">
+                  <input
+                    id="tm-shares"
+                    class="quantity-input"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="10"
+                  />
+                  <button type="button" class="text-link" id="tm-buy-max">
+                    Max
+                  </button>
+                </div>
+                <p class="muted tm-afford" id="tm-afford"></p>
+                <div class="order-buttons">
+                  <button type="button" class="buy" id="tm-buy">Buy</button>
+                  <button type="button" class="sell" id="tm-sell">Sell</button>
+                </div>
+                <button
+                  type="button"
+                  class="ghost-button tm-sell-all"
+                  id="tm-sell-all"
+                >
+                  Sell everything
+                </button>
+                <p class="order-status" id="tm-status" role="status"></p>
+              </aside>
+            </div>
+            <section class="card tm-end" id="tm-end" hidden>
+              <h2 id="tm-end-headline"></h2>
+              <p id="tm-end-numbers"></p>
+              <h3>What happened</h3>
+              <p id="tm-end-story"></p>
+              <button type="button" class="primary-button" id="tm-again">
+                Try another stretch
+              </button>
+            </section>
+          </section>
+        </div>
       </main>
 
       <!-- ============ Practice: guess the next candle ============ -->
