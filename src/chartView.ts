@@ -5,6 +5,7 @@ import {
   createChart,
   type IPriceLine,
   type ISeriesApi,
+  PriceScaleMode,
   type SeriesMarker,
   type UTCTimestamp,
 } from "lightweight-charts";
@@ -51,6 +52,13 @@ export type ChartDrawing =
   | { kind: "level"; price: number };
 
 const DRAWING_COLOR = "#e0e3eb";
+
+/** Another stock drawn over the chart as a line, for comparing moves. */
+export interface Comparison {
+  symbol: string;
+  color: string;
+  candles: Candle[];
+}
 
 export interface OrderLine {
   id: string;
@@ -119,6 +127,8 @@ export function createCandleChart(
   /** Trend lines and flat lines the trader drew. */
   let drawingSeries: ISeriesApi<"Line">[] = [];
   let levelLines: IPriceLine[] = [];
+  /** One line per compared stock, by symbol. */
+  const compareSeries = new Map<string, ISeriesApi<"Line">>();
   let fib: FibDrawing | null = null;
   let onFibDragged: (drawing: FibDrawing, finished: boolean) => void = () => {};
   /** Stop, target, and limit-order lines, which can be dragged to new prices. */
@@ -335,6 +345,42 @@ export function createCandleChart(
       return new Promise((resolve) => (pendingPick = resolve));
     },
 
+    /**
+     * Draws other stocks as lines over the chart. With any shown, the price
+     * axis switches to % change from the left edge so they can be compared.
+     */
+    setComparisons(list: Comparison[]) {
+      for (const [symbol, series] of compareSeries) {
+        if (!list.some((item) => item.symbol === symbol)) {
+          chart.removeSeries(series);
+          compareSeries.delete(symbol);
+        }
+      }
+      for (const item of list) {
+        let series = compareSeries.get(item.symbol);
+        if (!series) {
+          series = chart.addLineSeries({
+            color: item.color,
+            lineWidth: 2,
+            priceLineVisible: false,
+            lastValueVisible: true,
+            crosshairMarkerVisible: false,
+            title: item.symbol,
+          });
+          compareSeries.set(item.symbol, series);
+        }
+        series.setData(
+          item.candles.map((candle) => ({
+            time: candle.time as UTCTimestamp,
+            value: candle.close,
+          })),
+        );
+      }
+      candles.priceScale().applyOptions({
+        mode: list.length ? PriceScaleMode.Percentage : PriceScaleMode.Normal,
+      });
+    },
+
     /** Draws the trader's trend lines (between two candles) and flat lines (one price). */
     setDrawings(drawings: ChartDrawing[]) {
       drawingSeries.forEach((series) => chart.removeSeries(series));
@@ -466,6 +512,11 @@ export function createCandleChart(
     /** Arrows on candles, such as where a reviewed trade was bought and sold. */
     setMarkers(markers: SeriesMarker<UTCTimestamp>[]) {
       candles.setMarkers(markers);
+    },
+
+    /** Every candle on the chart now, oldest first. */
+    candles(): Candle[] {
+      return history;
     },
 
     /** A dashed line at the average cost of the shares held, or none. */

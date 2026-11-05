@@ -654,6 +654,42 @@
               >
                 Indicators
               </button>
+              <span class="lines-tool">
+                <button
+                  type="button"
+                  id="compare-button"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  aria-controls="compare-menu"
+                  title="Draw other stocks on this chart to compare their moves"
+                >
+                  Compare
+                </button>
+                <span class="lines-menu compare-menu" id="compare-menu" hidden>
+                  <form
+                    class="compare-form"
+                    id="compare-form"
+                    autocomplete="off"
+                  >
+                    <label class="visually-hidden" for="compare-input"
+                      >Ticker to compare</label
+                    >
+                    <input
+                      id="compare-input"
+                      class="quantity-input"
+                      maxlength="12"
+                      spellcheck="false"
+                      placeholder="Add a ticker, like AMD"
+                    />
+                    <button type="submit" class="ghost-button">Add</button>
+                  </form>
+                  <span class="compare-chips" id="compare-chips"></span>
+                  <small class="muted compare-help" id="compare-help"
+                    >Up to 3. The price axis shows % change from the left edge
+                    of the chart.</small
+                  >
+                </span>
+              </span>
             </div>
             <div class="tool-group" role="group" aria-label="Drawing tools">
               <span class="lines-tool">
@@ -768,6 +804,7 @@
             <div class="indicator-list" id="indicator-list"></div>
           </section>
           <ul class="indicator-legend" id="indicator-legend"></ul>
+          <ul class="compare-legend" id="compare-legend" hidden></ul>
           <section
             class="fib-panel"
             id="fib-panel"

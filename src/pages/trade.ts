@@ -1,4 +1,5 @@
 import { createCandleChart } from "../chartView";
+import { createCompareControls } from "../compareControls";
 import { createDrawingControls } from "../drawingControls";
 import { createFibControls } from "../fibControls";
 import { createIndicatorControls } from "../indicatorControls";
@@ -63,6 +64,7 @@ export function createTradePage(
   let stopPolling = () => {};
   const fib = createFibControls(chart);
   const lines = createDrawingControls(chart, () => fib.cancel());
+  const compare = createCompareControls(chart);
   const ticket = createOrderTicket(chart, () => current);
   const indicators = createIndicatorControls(chart);
   const replay = createReplayControls(chart, {
@@ -71,9 +73,11 @@ export function createTradePage(
       element("page-trade").classList.add("replaying");
       // Today's lines would stretch a past day's chart, so hide them during replay.
       chart.setDrawings([]);
+      compare.pause(true);
     },
     onExit(reload) {
       element("page-trade").classList.remove("replaying");
+      compare.pause(false);
       ticket.attachLineDrag();
       if (reload) void loadView(symbol, timeframe);
     },
@@ -109,6 +113,7 @@ export function createTradePage(
       showSearchError(null);
       chart.show(data.candles);
       lines.load(data.symbol, nextTimeframe);
+      compare.load(data.symbol, nextTimeframe);
       message.hidden = data.candles.length > 0;
       message.textContent = "No trades in this period yet.";
       applyQuote(data);
@@ -270,10 +275,12 @@ export function createTradePage(
       const stopChart = repeat(() => void pollChart(), LIVE_POLL_MS);
       const stopHoldings = repeat(() => void pollHoldings(), HOLDINGS_POLL_MS);
       watch.start();
+      compare.start();
       stopPolling = () => {
         stopChart();
         stopHoldings();
         watch.stop();
+        compare.stop();
       };
     },
     hide() {

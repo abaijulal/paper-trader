@@ -77,6 +77,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-05: "How to read a candle" pop-up on Practice: a button next to the cheat sheet opens a labeled drawing of a green and a red candle (open, close, high, low, body, upper and lower wick) with four short points on what green/red, the body, and the wicks mean. Opens by itself once on the first Practice visit; closes with ✕, Esc, or a click outside; fits phone screens. Advait asked for it to explain candle basics and tried it; he didn't follow "buyers/sellers stepping in", so a "Wicks as a story" box now walks through a $100 → $90 → $99 day (long lower wick) and a $100 → $110 → $101 day (long upper wick). Advait read it and said it makes sense.
 
+- 2026-11-05: Compare stocks on the Trade chart: a Compare button (next to Indicators) adds up to 3 tickers as colored lines over the main stock, the price axis switches to % change from the left edge, and a legend shows each stock's move. Same candle size as the chart, refreshed every 30 seconds, remembered after reload, hidden during bar replay; × removes one and the axis goes back to dollars. Toolbar button padding trimmed slightly so everything stays on one row. Claude compared AAPL with AMD and SPY on 1m and 1D. Not yet tried by Advait.
+
 ## Next
 
 Next time:
