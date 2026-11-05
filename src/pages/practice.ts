@@ -1,4 +1,5 @@
 import type { UTCTimestamp } from "lightweight-charts";
+import { createCandleHelp } from "../candleHelp";
 import { renderCheatSheet } from "../candleCheatSheet";
 import {
   choicesFor,
@@ -509,8 +510,11 @@ export function createPracticePage(): Page {
   });
 
   renderScore();
+  const candleHelp = createCandleHelp();
+
   return {
     show() {
+      candleHelp.openFirstTime();
       renderScore();
       if (!round && !quiz && result.hidden) void newRound();
     },

@@ -455,6 +455,14 @@
           >
             Candle cheat sheet
           </button>
+          <button
+            type="button"
+            class="ghost-button"
+            id="candle-help-open"
+            aria-haspopup="dialog"
+          >
+            How to read a candle
+          </button>
           <button type="button" class="text-link" id="game-reset">
             Reset score
           </button>
@@ -2039,6 +2047,109 @@
       </main>
     </div>
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <div class="candle-help-layer" id="candle-help" hidden>
+      <section
+        class="candle-help-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="candle-help-title"
+      >
+        <div class="card-header">
+          <h2 id="candle-help-title">How to read a candle</h2>
+          <button
+            type="button"
+            class="candle-help-close"
+            id="candle-help-close"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="candle-help-body">
+          <svg
+            class="candle-diagram"
+            viewBox="0 0 420 250"
+            role="img"
+            aria-labelledby="candle-diagram-title"
+          >
+            <title id="candle-diagram-title">
+              A green candle that opened low and closed high, and a red candle
+              that opened high and closed low, with the open, close, high, low,
+              body, and wicks labeled.
+            </title>
+            <!-- Green candle: opened at the bottom of the body, closed at the top. -->
+            <line x1="120" y1="20" x2="120" y2="225" class="cd-up" />
+            <rect
+              x="100"
+              y="65"
+              width="40"
+              height="105"
+              rx="2"
+              class="cd-up-fill"
+            />
+            <text x="120" y="244" class="cd-caption">Went up</text>
+            <g class="cd-label">
+              <line x1="70" y1="20" x2="112" y2="20" />
+              <text x="64" y="24" text-anchor="end">High</text>
+              <line x1="70" y1="65" x2="96" y2="65" />
+              <text x="64" y="69" text-anchor="end">Close</text>
+              <line x1="70" y1="170" x2="96" y2="170" />
+              <text x="64" y="174" text-anchor="end">Open</text>
+              <line x1="70" y1="225" x2="112" y2="225" />
+              <text x="64" y="229" text-anchor="end">Low</text>
+            </g>
+            <!-- Red candle: opened at the top of the body, closed at the bottom. -->
+            <line x1="260" y1="30" x2="260" y2="215" class="cd-down" />
+            <rect
+              x="240"
+              y="70"
+              width="40"
+              height="95"
+              rx="2"
+              class="cd-down-fill"
+            />
+            <text x="260" y="244" class="cd-caption">Went down</text>
+            <g class="cd-label">
+              <path d="M292 30 h8 v38 h-8" />
+              <text x="306" y="53">Upper wick</text>
+              <path d="M292 72 h8 v91 h-8" />
+              <text x="306" y="122">Body</text>
+              <path d="M292 168 h8 v47 h-8" />
+              <text x="306" y="195">Lower wick</text>
+              <line x1="206" y1="70" x2="236" y2="70" />
+              <text x="200" y="74" text-anchor="end">Open</text>
+              <line x1="206" y1="165" x2="236" y2="165" />
+              <text x="200" y="169" text-anchor="end">Close</text>
+            </g>
+          </svg>
+          <ul class="candle-help-points">
+            <li>
+              <strong>One candle is one stretch of time:</strong> one day on
+              daily charts, one minute on 1m charts.
+            </li>
+            <li>
+              <strong class="up">Green</strong> means the price ended higher
+              than it started (close above open).
+              <strong class="down">Red</strong> means it ended lower.
+            </li>
+            <li>
+              <strong>The body</strong> (the thick part) runs from where the
+              price opened to where it closed. A long body is a strong move; a
+              tiny one means buyers and sellers were about even.
+            </li>
+            <li>
+              <strong>The wicks</strong> (the thin lines) reach the highest and
+              lowest prices traded. A long wick means price got there but was
+              pushed back: a long lower wick shows buyers stepping in, a long
+              upper wick shows sellers.
+            </li>
+          </ul>
+        </div>
+        <p class="muted candle-help-more">
+          For patterns built from these shapes, open the Candle cheat sheet.
+        </p>
+      </section>
+    </div>
     <div class="breathe-layer" id="breathe-layer" hidden>
       <section
         class="breathe-card"
