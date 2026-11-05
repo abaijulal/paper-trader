@@ -29,6 +29,8 @@ export interface Snapshot {
   macdRising: boolean | null;
   /** How far price is below its 52-week high, as a fraction (0 at the high). */
   fromHigh: number;
+  /** How far price is above its 52-week low, as a fraction (0 at the low). */
+  fromLow: number;
   /** Today's volume compared with the 20-day average. */
   volumeRatio: number | null;
 }
@@ -71,6 +73,7 @@ export function scanSymbol(
     macdRising:
       macdNow === null || signalNow === null ? null : macdNow > signalNow,
     fromHigh: price / yearHigh - 1,
+    fromLow: price / yearLow - 1,
     volumeRatio:
       averageVolume > 0 ? volumes[volumes.length - 1] / averageVolume : null,
   };

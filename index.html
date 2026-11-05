@@ -1865,60 +1865,100 @@
         <div class="page-header">
           <div>
             <h1>Ideas</h1>
-            <p class="muted page-subtitle">
+            <p class="muted page-subtitle" id="ideas-subtitle">
               Chart signals on your watchlist, explained. Practice ideas to
               learn from, not financial advice.
             </p>
           </div>
-          <button type="button" class="ghost-button" id="rescan-button">
-            Rescan
-          </button>
+          <div class="ideas-actions">
+            <div class="game-mode" role="group" aria-label="Ideas view">
+              <button type="button" id="ideas-view-ideas" aria-pressed="true">
+                Ideas
+              </button>
+              <button
+                type="button"
+                id="ideas-view-screener"
+                aria-pressed="false"
+              >
+                Screener
+              </button>
+            </div>
+            <button type="button" class="ghost-button" id="rescan-button">
+              Rescan
+            </button>
+          </div>
         </div>
+        <div id="ideas-view">
+          <section
+            class="card watchlist-editor"
+            aria-labelledby="watchlist-heading"
+          >
+            <h2 id="watchlist-heading">Watchlist</h2>
+            <div class="chips" id="watchlist-chips"></div>
+            <form class="watchlist-add" id="watchlist-form" autocomplete="off">
+              <label class="visually-hidden" for="watchlist-input"
+                >Ticker to add</label
+              >
+              <input
+                id="watchlist-input"
+                placeholder="Add a ticker"
+                maxlength="12"
+                spellcheck="false"
+              />
+              <button type="submit" class="ghost-button">Add</button>
+            </form>
+            <p class="status" id="watchlist-status" role="status"></p>
+          </section>
 
-        <section
-          class="card watchlist-editor"
-          aria-labelledby="watchlist-heading"
-        >
-          <h2 id="watchlist-heading">Watchlist</h2>
-          <div class="chips" id="watchlist-chips"></div>
-          <form class="watchlist-add" id="watchlist-form" autocomplete="off">
-            <label class="visually-hidden" for="watchlist-input"
-              >Ticker to add</label
-            >
-            <input
-              id="watchlist-input"
-              placeholder="Add a ticker"
-              maxlength="12"
-              spellcheck="false"
-            />
-            <button type="submit" class="ghost-button">Add</button>
-          </form>
-          <p class="status" id="watchlist-status" role="status"></p>
-        </section>
+          <p class="status scan-status" id="scan-status" role="status"></p>
+          <div class="idea-grid" id="idea-grid"></div>
 
-        <p class="status scan-status" id="scan-status" role="status"></p>
-        <div class="idea-grid" id="idea-grid"></div>
-
-        <section class="card" aria-labelledby="signals-heading">
-          <h2 id="signals-heading">Where each stock stands</h2>
-          <div class="table-scroll">
-            <table>
+          <section class="card" aria-labelledby="signals-heading">
+            <h2 id="signals-heading">Where each stock stands</h2>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>Price</th>
+                    <th>Today</th>
+                    <th title="Under 30 oversold, over 70 overbought">RSI</th>
+                    <th>vs 50-day avg</th>
+                    <th>vs 200-day avg</th>
+                    <th title="MACD above its signal line means momentum is up">
+                      Momentum
+                    </th>
+                    <th>From 52-wk high</th>
+                  </tr>
+                </thead>
+                <tbody id="signal-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <section id="screener-view" hidden>
+          <div class="card screener-filters">
+            <h2>Show stocks that are…</h2>
+            <div class="mood-chips" id="screener-filters"></div>
+            <p
+              class="muted screener-count"
+              id="screener-count"
+              role="status"
+            ></p>
+          </div>
+          <div class="card">
+            <table class="screener-table">
               <thead>
-                <tr>
-                  <th>Symbol</th>
-                  <th>Price</th>
-                  <th>Today</th>
-                  <th title="Under 30 oversold, over 70 overbought">RSI</th>
-                  <th>vs 50-day avg</th>
-                  <th>vs 200-day avg</th>
-                  <th title="MACD above its signal line means momentum is up">
-                    Momentum
-                  </th>
-                  <th>From 52-wk high</th>
-                </tr>
+                <tr id="screener-head"></tr>
               </thead>
-              <tbody id="signal-rows"></tbody>
+              <tbody id="screener-rows"></tbody>
             </table>
+            <p class="empty" id="screener-empty" hidden></p>
+            <p class="muted screener-note">
+              Checks about 40 popular stocks plus your watchlist on daily
+              candles. Click a stock to open its chart. Practice ideas, not
+              financial advice.
+            </p>
           </div>
         </section>
       </main>

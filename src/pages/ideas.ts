@@ -3,6 +3,7 @@ import { direction, formatMoney, formatPercent } from "../format";
 import { fetchChart } from "../marketApi";
 import { type Idea, scanSymbol, type Snapshot } from "../signals";
 import { store } from "../store";
+import { createScreenerPanel } from "../screenerPanel";
 import { watchlist } from "../watchlist";
 
 /** Rescan when the page opens if the last scan is older than this. */
@@ -200,7 +201,52 @@ export function createIdeasPage(
     renderWatchlist();
     void scan();
   });
-  element("rescan-button").addEventListener("click", () => void scan());
+  // ---------- Ideas / Screener ----------
+
+  const VIEW_KEY = "paper-ideas-view-v1";
+  let view: "ideas" | "screener" = "ideas";
+  try {
+    if (localStorage.getItem(VIEW_KEY) === "screener") view = "screener";
+  } catch {
+    // Start on Ideas.
+  }
+  const screener = createScreenerPanel(openSymbol);
+
+  function showView(next: typeof view) {
+    view = next;
+    try {
+      localStorage.setItem(VIEW_KEY, view);
+    } catch {
+      // The view lasts until the page closes.
+    }
+    element("ideas-view-ideas").setAttribute(
+      "aria-pressed",
+      String(view === "ideas"),
+    );
+    element("ideas-view-screener").setAttribute(
+      "aria-pressed",
+      String(view === "screener"),
+    );
+    element("ideas-subtitle").textContent =
+      view === "ideas"
+        ? "Chart signals on your watchlist, explained. Practice ideas to learn from, not financial advice."
+        : "Filter popular stocks by what their charts are doing, then click one to open it. Practice ideas, not financial advice.";
+    element("ideas-view").hidden = view !== "ideas";
+    element("screener-view").hidden = view !== "screener";
+    if (view === "screener") screener.show();
+    else if (Date.now() - lastScan > STALE_MS) void scan();
+  }
+
+  element("ideas-view-ideas").addEventListener("click", () =>
+    showView("ideas"),
+  );
+  element("ideas-view-screener").addEventListener("click", () =>
+    showView("screener"),
+  );
+  element("rescan-button").addEventListener("click", () => {
+    if (view === "screener") screener.rescan();
+    else void scan();
+  });
 
   // The Trade page edits the same list: drop removed stocks, rescan for new ones.
   watchlist.onChange(() => {
@@ -216,7 +262,7 @@ export function createIdeasPage(
     show() {
       element("watchlist-status").textContent = "";
       render();
-      if (Date.now() - lastScan > STALE_MS) void scan();
+      showView(view);
     },
     hide() {},
   };

@@ -4169,3 +4169,73 @@ td.trade-why {
 .compare-legend strong {
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Screener (Ideas) ---------- */
+
+.ideas-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#ideas-view[hidden],
+#screener-view[hidden] {
+  display: none;
+}
+
+#screener-view > * + * {
+  margin-top: 12px;
+}
+
+.screener-filters h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.screener-filters .mood-chip {
+  padding: 5px 11px;
+  font-size: 13px;
+}
+
+.screener-count {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+.screener-table {
+  width: 100%;
+}
+
+.screener-table th {
+  padding: 0;
+}
+
+.screener-sort {
+  width: 100%;
+  padding: 6px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.screener-sort:hover {
+  color: var(--text);
+}
+
+.screener-row {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.screener-row:hover,
+.screener-row:focus-visible {
+  background: var(--background);
+}
+
+.screener-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}

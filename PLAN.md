@@ -79,6 +79,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-05: Compare stocks on the Trade chart: a Compare button (next to Indicators) adds up to 3 tickers as colored lines over the main stock, the price axis switches to % change from the left edge, and a legend shows each stock's move. Same candle size as the chart, refreshed every 30 seconds, remembered after reload, hidden during bar replay; × removes one and the axis goes back to dollars. Toolbar button padding trimmed slightly so everything stays on one row. Claude compared AAPL with AMD and SPY on 1m and 1D. Not yet tried by Advait.
 
+- 2026-11-05: Stock screener, a second view on Ideas (Ideas / Screener): checks 40 popular stocks plus the watchlist on daily candles and filters them with chips (RSI under 30 / over 70, above or below the 200-day average, above the 50-day, volume 2× normal, up or down 2% today, within 3% of the 52-week high or low; opposites untick each other). The table shows price, today's change, RSI, distance from the 50- and 200-day averages, volume, and distance from the 52-week high; click a column to sort, a row to open its chart. Reuses the Ideas page's signal numbers; results are kept 5 minutes; Rescan refreshes. Claude checked filters, sorting, and opening MCD with live data. Not yet tried by Advait.
+
 ## Next
 
 Next time:
