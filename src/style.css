@@ -3861,3 +3861,91 @@ td.trade-why {
   margin: 4px 0 0;
   font-size: 12px;
 }
+
+/* ---------- P&L calendar (Analysis) ---------- */
+
+.calendar-view[hidden],
+#cal-day[hidden] {
+  display: none;
+}
+
+.calendar-view > * + * {
+  margin-top: 12px;
+}
+
+.cal-summary {
+  flex-wrap: wrap;
+}
+
+.cal-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+.cal-grid th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.cal-grid td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  text-align: left;
+}
+
+.cal-day:hover {
+  border-color: var(--muted);
+}
+
+.cal-day.today {
+  border-color: var(--accent);
+}
+
+.cal-day[aria-pressed="true"] {
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+.cal-number {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cal-pnl {
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-week {
+  padding: 6px 4px;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: right;
+  vertical-align: middle !important;
+}
+
+.cal-hint {
+  margin: 8px 4px 0;
+  font-size: 13px;
+}
+
+.cal-hint[hidden] {
+  display: none;
+}

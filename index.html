@@ -1497,8 +1497,73 @@
             <button type="button" id="analysis-tab-bot" aria-pressed="false">
               Beat the bot
             </button>
+            <button
+              type="button"
+              id="analysis-tab-calendar"
+              aria-pressed="false"
+            >
+              Calendar
+            </button>
           </div>
         </div>
+
+        <section class="calendar-view" id="calendar-view" hidden>
+          <div class="report-nav">
+            <button type="button" class="ghost-button" id="cal-prev">
+              ‹ Previous month
+            </button>
+            <h2 id="cal-month"></h2>
+            <button type="button" class="ghost-button" id="cal-next">
+              Next month ›
+            </button>
+          </div>
+          <dl class="card report-summary cal-summary">
+            <div>
+              <dt>Month P&amp;L</dt>
+              <dd id="cal-total"></dd>
+            </div>
+            <div>
+              <dt>Green days</dt>
+              <dd class="up" id="cal-green"></dd>
+            </div>
+            <div>
+              <dt>Red days</dt>
+              <dd class="down" id="cal-red"></dd>
+            </div>
+            <div>
+              <dt>Best day</dt>
+              <dd id="cal-best"></dd>
+            </div>
+            <div>
+              <dt>Worst day</dt>
+              <dd id="cal-worst"></dd>
+            </div>
+          </dl>
+          <div class="card cal-card">
+            <table class="cal-grid">
+              <thead>
+                <tr id="cal-head"></tr>
+              </thead>
+              <tbody id="cal-body"></tbody>
+            </table>
+            <p class="muted cal-hint" id="cal-empty">
+              No trades this month. Days you trade fill in green or red by how
+              much you made or lost.
+            </p>
+          </div>
+          <section
+            class="card"
+            id="cal-day"
+            aria-labelledby="cal-day-title"
+            hidden
+          >
+            <h2 id="cal-day-title"></h2>
+            <table>
+              <tbody id="cal-day-trades"></tbody>
+            </table>
+            <p class="empty" id="cal-day-empty">No trades this day.</p>
+          </section>
+        </section>
 
         <section class="bot-view" id="bot-view" hidden>
           <div class="card bot-pick">

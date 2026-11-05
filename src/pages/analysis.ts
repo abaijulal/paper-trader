@@ -11,6 +11,7 @@ import {
 } from "../sharpe";
 import { afterLossResults, type GroupResult } from "../revengeGuard";
 import { createBotPanel } from "../botPanel";
+import { createCalendarPanel } from "../calendarPanel";
 import { reportCard, shiftWeek, weekStartOf } from "../reportCard";
 import { onStoreChange, store } from "../store";
 import {
@@ -169,7 +170,8 @@ function renderSharpe(closed: ClosedTrade[]) {
 
 export function createAnalysisPage(): Page {
   let visible = false;
-  let view: "stats" | "report" | "bot" = "stats";
+  let view: "stats" | "report" | "bot" | "calendar" = "stats";
+  const calendarPanel = createCalendarPanel();
   const botPanel = createBotPanel();
   let reportWeek = weekStartOf(Date.now());
   let analyzing = false;
@@ -382,8 +384,19 @@ export function createAnalysisPage(): Page {
       String(view === "bot"),
     );
     element("report-view").hidden = !report;
+    element("analysis-tab-calendar").setAttribute(
+      "aria-pressed",
+      String(view === "calendar"),
+    );
     element("bot-view").hidden = view !== "bot";
+    element("calendar-view").hidden = view !== "calendar";
     const closed = closedTrades(store.account.trades);
+    if (view === "calendar") {
+      element("analysis-empty").hidden = true;
+      element("analysis-body").hidden = true;
+      calendarPanel.render();
+      return;
+    }
     if (view === "bot") {
       element("analysis-empty").hidden = true;
       element("analysis-body").hidden = true;
@@ -439,6 +452,10 @@ export function createAnalysisPage(): Page {
   element("analysis-tab-report").addEventListener("click", () => {
     view = "report";
     reportWeek = weekStartOf(Date.now());
+    render();
+  });
+  element("analysis-tab-calendar").addEventListener("click", () => {
+    view = "calendar";
     render();
   });
   element("analysis-tab-bot").addEventListener("click", () => {

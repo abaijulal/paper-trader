@@ -73,6 +73,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-05: "What if I'd invested" calculator, a second view on the Time machine tab (Famous stretches / What if I'd invested): pick a stock, an amount, once or every month, and a start date in the last 10 years. Shows what it would be worth today, the money put in, and the gain, a chart of value against money kept as cash, and for single stocks the same plan in SPY for comparison. Uses daily closes and fractional shares; dividends and fees aren't counted (the page says so). Claude checked SPY $100/month since 2017 and NVDA $1,000 in 2020; Advait tried it and it works well.
 
+- 2026-11-05: P&L calendar, a fourth Analysis view (Stats / Weekly report card / Beat the bot / Calendar): a Monday-first month grid with each day's realized P&L, colored green or red (stronger for bigger days), a grey dot for days with trades but nothing closed, weekly totals, the month's P&L, green and red days, best and worst day, ‹ › months, and click a day to list its trades. Days use New York time. Tested (5 tests) and checked empty in the browser; Advait opened it after resetting his account, so a colored day hasn't been seen yet.
+
 ## Next
 
 Next time:
