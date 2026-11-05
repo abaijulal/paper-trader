@@ -1571,8 +1571,75 @@
             >
               Calendar
             </button>
+            <button type="button" id="analysis-tab-risk" aria-pressed="false">
+              Risk
+            </button>
           </div>
         </div>
+
+        <section class="risk-view" id="risk-view" hidden>
+          <dl class="card report-summary risk-summary">
+            <div>
+              <dt title="Stocks, shorts, and options as a share of the account">
+                Invested
+              </dt>
+              <dd id="risk-invested"></dd>
+            </div>
+            <div>
+              <dt>Cash</dt>
+              <dd id="risk-cash"></dd>
+            </div>
+            <div>
+              <dt>Long / short</dt>
+              <dd id="risk-long-short"></dd>
+            </div>
+            <div>
+              <dt
+                title="What you'd lose if every stop loss filled right at its price"
+              >
+                If every stop hit
+              </dt>
+              <dd id="risk-stops"></dd>
+            </div>
+            <div>
+              <dt
+                title="The biggest fall from a high point in your account's history"
+              >
+                Worst drop from a peak
+              </dt>
+              <dd id="risk-worst"></dd>
+            </div>
+            <div>
+              <dt>Below peak now</dt>
+              <dd id="risk-now"></dd>
+            </div>
+          </dl>
+          <section class="card" aria-labelledby="risk-warnings-heading">
+            <h2 id="risk-warnings-heading">What to watch</h2>
+            <ul class="risk-warnings" id="risk-warnings"></ul>
+          </section>
+          <p class="card empty" id="risk-empty" hidden>
+            You don't hold anything, so nothing is at risk. Buy a stock on Trade
+            and this shows how much of your account it is, what its stop would
+            lose, and how it moves with the market.
+          </p>
+          <div class="risk-detail" id="risk-detail" hidden>
+            <section class="card" aria-labelledby="risk-holdings-heading">
+              <h2 id="risk-holdings-heading">By holding</h2>
+              <ul class="risk-bars" id="risk-holdings"></ul>
+              <p class="muted risk-options" id="risk-options" hidden></p>
+            </section>
+            <section class="card" aria-labelledby="risk-sectors-heading">
+              <h2 id="risk-sectors-heading">By sector</h2>
+              <ul class="risk-bars" id="risk-sectors"></ul>
+            </section>
+          </div>
+          <section class="card" aria-labelledby="risk-beta-heading">
+            <h2 id="risk-beta-heading">Market sensitivity</h2>
+            <p id="risk-beta"></p>
+            <p class="muted risk-beta-each" id="risk-beta-each"></p>
+          </section>
+        </section>
 
         <section class="calendar-view" id="calendar-view" hidden>
           <div class="report-nav">

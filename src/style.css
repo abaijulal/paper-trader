@@ -4250,3 +4250,107 @@ td.trade-why {
 .game-difficulty[hidden] {
   display: none;
 }
+
+/* ---------- Risk (Analysis) ---------- */
+
+.risk-view[hidden],
+.risk-detail[hidden],
+#risk-empty[hidden],
+.risk-options[hidden] {
+  display: none;
+}
+
+.risk-view > * + * {
+  margin-top: 12px;
+}
+
+.risk-summary {
+  flex-wrap: wrap;
+}
+
+.risk-view h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.risk-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.risk-bars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.risk-bars li {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.risk-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.risk-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--background);
+  overflow: hidden;
+}
+
+.risk-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.risk-fill.short {
+  background: var(--down);
+}
+
+.risk-fill.big {
+  background: var(--warn);
+}
+
+.risk-value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.risk-warnings {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.5;
+  color: var(--warn);
+}
+
+.risk-warnings.calm {
+  color: var(--up);
+}
+
+.risk-warnings li + li {
+  margin-top: 6px;
+}
+
+#risk-beta {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.risk-beta-each,
+.risk-options {
+  margin: 6px 0 0;
+  font-size: 13px;
+}

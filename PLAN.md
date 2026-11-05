@@ -83,6 +83,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-05: 17 candle patterns and a Hard mode. The detector learned 12 more (inverted hammer, hanging man, bullish/bearish marubozu, bullish/bearish harami, piercing line, dark cloud cover, morning/evening star, three white soldiers, three black crows), each checked against the trend before it so look-alikes like hammer vs hanging man get the right name; a harami check runs last so a hammer inside the last candle keeps its name. The cheat sheet draws all 17 in One / Two / Three candles sections with "after a rise/drop" tags (tested against the detector). Spot the pattern has Normal (5 patterns, marked candle, 4 choices) and Hard (all 17, no marker: click the candle where the pattern finishes among the last 6, then pick from 6 names that always include the look-alike), with separate scores. On the Trade chart only the 8 newest patterns get short labels so long charts stay readable. Advait asked for harder practice and more patterns, tried Hard, and it worked.
 
+- 2026-11-05: Risk dashboard, a fifth Analysis view (… / Calendar / Risk): invested share, cash, long vs short, what you'd lose if every stop hit, worst drop from a peak and how far below the peak you are now; bars by holding and by sector (over 25% flagged; sectors from a built-in list of ~60 popular stocks, others "Other"); options value shown as fully at risk; market sensitivity (beta against SPY over ~6 months, weighted by value, shorts counting against) in plain words; and a What to watch list (concentration, missing stops, one sector over half, stops risking over 5%, 5%+ below peak). Fetches fresh prices when opened. Claude checked it with a test account holding NVDA with a stop and a TSLA short without one. Not yet tried by Advait.
+
 ## Next
 
 Next time:
@@ -142,6 +144,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-11-03: The daily chart is picked from the date, not a server (Claude's choice).** Seeding the pick with the New York date gives every browser the same stock and day, so classmates can compare results without accounts or hosting. Practice opens on Daily; the share text leaves out the stock so it doesn't spoil the chart.
 
 - **2026-11-03: The bot is worked out from real candles, not run live (Claude's choice).** Replaying the day's 5-minute candles with the backtester means the bot needs no server, can't miss trades while the app is closed, and shows the same result for everyone who has the same watchlist.
+
+- **2026-11-05: Sectors come from a built-in list (Claude's choice).** The price service doesn't give a stock's sector and Advait wanted no new data services, so ~60 popular stocks are mapped by hand; anything else shows as "Other".
 
 ## Problems
 

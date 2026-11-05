@@ -12,6 +12,7 @@ import {
 import { afterLossResults, type GroupResult } from "../revengeGuard";
 import { createBotPanel } from "../botPanel";
 import { createCalendarPanel } from "../calendarPanel";
+import { createRiskPanel } from "../riskPanel";
 import { reportCard, shiftWeek, weekStartOf } from "../reportCard";
 import { onStoreChange, store } from "../store";
 import {
@@ -170,7 +171,8 @@ function renderSharpe(closed: ClosedTrade[]) {
 
 export function createAnalysisPage(): Page {
   let visible = false;
-  let view: "stats" | "report" | "bot" | "calendar" = "stats";
+  let view: "stats" | "report" | "bot" | "calendar" | "risk" = "stats";
+  const riskPanel = createRiskPanel();
   const calendarPanel = createCalendarPanel();
   const botPanel = createBotPanel();
   let reportWeek = weekStartOf(Date.now());
@@ -390,6 +392,16 @@ export function createAnalysisPage(): Page {
     );
     element("bot-view").hidden = view !== "bot";
     element("calendar-view").hidden = view !== "calendar";
+    element("analysis-tab-risk").setAttribute(
+      "aria-pressed",
+      String(view === "risk"),
+    );
+    element("risk-view").hidden = view !== "risk";
+    if (view === "risk") {
+      element("analysis-empty").hidden = true;
+      element("analysis-body").hidden = true;
+      return;
+    }
     const closed = closedTrades(store.account.trades);
     if (view === "calendar") {
       element("analysis-empty").hidden = true;
@@ -453,6 +465,11 @@ export function createAnalysisPage(): Page {
     view = "report";
     reportWeek = weekStartOf(Date.now());
     render();
+  });
+  element("analysis-tab-risk").addEventListener("click", () => {
+    view = "risk";
+    render();
+    void riskPanel.show();
   });
   element("analysis-tab-calendar").addEventListener("click", () => {
     view = "calendar";
