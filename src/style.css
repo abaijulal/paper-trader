@@ -4062,3 +4062,25 @@ td.trade-why {
   margin: 12px 0 0;
   font-size: 13px;
 }
+
+.candle-help-story {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--background);
+  line-height: 1.5;
+}
+
+.candle-help-story h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.candle-help-story p {
+  margin: 0 0 8px;
+}
+
+.candle-help-story p:last-child {
+  margin-bottom: 0;
+}

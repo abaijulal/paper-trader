@@ -75,7 +75,7 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-05: P&L calendar, a fourth Analysis view (Stats / Weekly report card / Beat the bot / Calendar): a Monday-first month grid with each day's realized P&L, colored green or red (stronger for bigger days), a grey dot for days with trades but nothing closed, weekly totals, the month's P&L, green and red days, best and worst day, ‹ › months, and click a day to list its trades. Days use New York time. Tested (5 tests) and checked empty in the browser; Advait opened it after resetting his account, so a colored day hasn't been seen yet.
 
-- 2026-11-05: "How to read a candle" pop-up on Practice: a button next to the cheat sheet opens a labeled drawing of a green and a red candle (open, close, high, low, body, upper and lower wick) with four short points on what green/red, the body, and the wicks mean. Opens by itself once on the first Practice visit; closes with ✕, Esc, or a click outside; fits phone screens. Advait asked for it to explain candle basics. Not yet tried by Advait.
+- 2026-11-05: "How to read a candle" pop-up on Practice: a button next to the cheat sheet opens a labeled drawing of a green and a red candle (open, close, high, low, body, upper and lower wick) with four short points on what green/red, the body, and the wicks mean. Opens by itself once on the first Practice visit; closes with ✕, Esc, or a click outside; fits phone screens. Advait asked for it to explain candle basics and tried it; he didn't follow "buyers/sellers stepping in", so a "Wicks as a story" box now walks through a $100 → $90 → $99 day (long lower wick) and a $100 → $110 → $101 day (long upper wick).
 
 ## Next
 
