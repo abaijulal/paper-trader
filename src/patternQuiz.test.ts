@@ -3,6 +3,9 @@ import type { Candle } from "./marketApi";
 import {
   choicesFor,
   CONTEXT,
+  HARD_PATTERNS,
+  hardTail,
+  LOOKALIKES,
   patternMeaning,
   pickQuestion,
   QUIZ_PATTERNS,
@@ -62,6 +65,39 @@ describe("spot the pattern quiz", () => {
 
   it("explains every pattern with the cheat sheet's words", () => {
     for (const name of QUIZ_PATTERNS) {
+      expect(patternMeaning(name), name).not.toBe("");
+    }
+  });
+
+  it("hard mode offers six choices, always including the look-alike", () => {
+    for (const answer of HARD_PATTERNS) {
+      const choices = choicesFor(answer, Math.random, "hard");
+      expect(choices, answer).toHaveLength(6);
+      expect(new Set(choices).size).toBe(6);
+      expect(choices).toContain(answer);
+      if (LOOKALIKES[answer]) expect(choices).toContain(LOOKALIKES[answer]);
+    }
+    expect(choicesFor("Hammer", Math.random, "hard")).toContain("Hanging man");
+  });
+
+  it("hard mode can ask about any of the 17 patterns, normal only the basic 5", () => {
+    expect(HARD_PATTERNS).toHaveLength(17);
+    for (const name of QUIZ_PATTERNS) expect(HARD_PATTERNS).toContain(name);
+    for (const name of Object.keys(LOOKALIKES)) {
+      expect(HARD_PATTERNS, name).toContain(name);
+      expect(HARD_PATTERNS, name).toContain(LOOKALIKES[name]);
+    }
+    const hardQuestion = pickQuestion(candles, Math.random, HARD_PATTERNS);
+    expect(HARD_PATTERNS).toContain(hardQuestion?.name);
+  });
+
+  it("shows 0 to 5 candles after the pattern in hard mode", () => {
+    expect(hardTail(() => 0)).toBe(0);
+    expect(hardTail(() => 0.999)).toBe(5);
+  });
+
+  it("explains every hard pattern with the cheat sheet's words", () => {
+    for (const name of HARD_PATTERNS) {
       expect(patternMeaning(name), name).not.toBe("");
     }
   });

@@ -4,8 +4,12 @@ import { renderCheatSheet } from "../candleCheatSheet";
 import {
   choicesFor,
   CONTEXT,
+  type Difficulty,
+  HARD_STATS_KEY,
+  hardTail,
   PATTERN_STATS_KEY,
   patternMeaning,
+  patternsFor,
   pickQuestion,
 } from "../patternQuiz";
 import type { CandlePattern } from "../patterns";
@@ -81,9 +85,29 @@ export function createPracticePage(): Page {
   let chart: CandleChart | null = null;
   const cache = new Map<string, ChartData>();
   let round: { data: ChartData; day: number } | null = null;
-  let patternStats = loadStats(localStorage, PATTERN_STATS_KEY);
+  const DIFFICULTY_KEY = "paper-pattern-difficulty-v1";
+  let difficulty: Difficulty = "normal";
+  try {
+    if (localStorage.getItem(DIFFICULTY_KEY) === "hard") difficulty = "hard";
+  } catch {
+    // Start on Normal.
+  }
+  /** Normal and Hard keep separate scores. */
+  const patternScores = {
+    normal: loadStats(localStorage, PATTERN_STATS_KEY),
+    hard: loadStats(localStorage, HARD_STATS_KEY),
+  };
+  const patternKey = () =>
+    difficulty === "hard" ? HARD_STATS_KEY : PATTERN_STATS_KEY;
   /** The pattern question on screen, or null once answered. */
-  let quiz: { data: ChartData; pattern: CandlePattern } | null = null;
+  let quiz: {
+    data: ChartData;
+    pattern: CandlePattern;
+    /** Candles shown after the pattern (Hard hides which one it is). */
+    tail: number;
+    /** In Hard, whether the clicked candle was the right one (null until clicked). */
+    candleRight: boolean | null;
+  } | null = null;
   const choiceButtons = element("game-choices");
   let loading = false;
   const status = element("game-status");
@@ -176,7 +200,9 @@ export function createPracticePage(): Page {
       mode === "patterns" ? "Spot the pattern" : "Guess the next candle";
     element("game-intro").textContent =
       mode === "patterns"
-        ? "A real chart from the last 5 years with one candle marked. Name the pattern, then see whether it worked."
+        ? difficulty === "hard"
+          ? "Hard: all 17 patterns, no marker. Find the candle where a pattern finishes, then name it from 6 choices."
+          : "A real chart from the last 5 years with one candle marked. Name the pattern, then see whether it worked."
         : "A real chart from the last 5 years, with the name and dates hidden. Will it be higher or lower 5 trading days later?";
     if (mode === "daily") {
       const daily = dailyStats(dailyResults);
@@ -189,7 +215,16 @@ export function createPracticePage(): Page {
         `#${dailyNumber(newYorkToday(Date.now()))}`;
       return;
     }
-    const shown = mode === "patterns" ? patternStats : stats;
+    element("pattern-difficulty").hidden = mode !== "patterns";
+    element("difficulty-normal").setAttribute(
+      "aria-pressed",
+      String(difficulty === "normal"),
+    );
+    element("difficulty-hard").setAttribute(
+      "aria-pressed",
+      String(difficulty === "hard"),
+    );
+    const shown = mode === "patterns" ? patternScores[difficulty] : stats;
     element("game-score-label").textContent = "Score";
     element("game-score").textContent = shown.played
       ? `${shown.correct} / ${shown.played} (${Math.round((shown.correct / shown.played) * 100)}%)`
@@ -224,6 +259,8 @@ export function createPracticePage(): Page {
     breakdownVersion++;
     guessButtons.hidden = true;
     choiceButtons.hidden = true;
+    // A Hard question waiting for a candle click is replaced by the new round.
+    chart?.cancelPick();
     if (mode === "patterns") {
       await newPatternQuestion();
       loading = false;
@@ -342,28 +379,38 @@ export function createPracticePage(): Page {
           GAME_STOCKS[Math.floor(Math.random() * GAME_STOCKS.length)];
         const data = cache.get(symbol) ?? (await fetchChart(symbol, "5Y"));
         cache.set(symbol, data);
-        const pattern = pickQuestion(data.candles);
+        const pattern = pickQuestion(
+          data.candles,
+          Math.random,
+          patternsFor(difficulty),
+        );
         if (!pattern) continue;
-        quiz = { data, pattern };
+        const hard = difficulty === "hard";
+        const tail = hard ? hardTail() : 0;
+        quiz = { data, pattern, tail, candleRight: null };
         const { index } = pattern;
         chart ??= createCandleChart(element("game-chart"), {
           hideTimes: true,
         });
         const base = data.candles[index].close;
         chart.show(
-          rebase(data.candles.slice(index - CONTEXT, index + 1), base),
+          rebase(data.candles.slice(index - CONTEXT, index + tail + 1), base),
         );
-        chart.setMarkers([
-          {
-            time: data.candles[index].time as UTCTimestamp,
-            position: "aboveBar",
-            shape: "arrowDown",
-            color: "#f0b90b",
-            text: "?",
-          },
-        ]);
+        chart.setMarkers(
+          hard
+            ? []
+            : [
+                {
+                  time: data.candles[index].time as UTCTimestamp,
+                  position: "aboveBar",
+                  shape: "arrowDown",
+                  color: "#f0b90b",
+                  text: "?",
+                },
+              ],
+        );
         choiceButtons.replaceChildren(
-          ...choicesFor(pattern.name).map((name) => {
+          ...choicesFor(pattern.name, Math.random, difficulty).map((name) => {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "ghost-button";
@@ -372,9 +419,16 @@ export function createPracticePage(): Page {
             return button;
           }),
         );
-        choiceButtons.hidden = false;
-        status.textContent =
-          "Which pattern is the marked candle? Two-candle patterns use the candle before it too. The cheat sheet can help.";
+        if (hard) {
+          choiceButtons.hidden = true;
+          status.textContent =
+            "Hard: one of the last 6 candles finishes a pattern. Click that candle, then name the pattern.";
+          void waitForCandleClick();
+        } else {
+          choiceButtons.hidden = false;
+          status.textContent =
+            "Which pattern is the marked candle? Two-candle patterns use the candle before it too. The cheat sheet can help.";
+        }
         return;
       }
       throw new Error("no patterns found; try again");
@@ -387,12 +441,53 @@ export function createPracticePage(): Page {
     }
   }
 
+  /** Hard: waits for a click on a candle, marks it, then shows the names. */
+  async function waitForCandleClick() {
+    const asked = quiz;
+    if (!asked || !chart) return;
+    const point = await chart.pickPoint();
+    if (quiz !== asked) return; // A new question started meanwhile.
+    if (!point || point.time === null) {
+      // Clicked off the candles: keep waiting.
+      if (point) void waitForCandleClick();
+      return;
+    }
+    const { data, pattern } = asked;
+    const right = point.time === data.candles[pattern.index].time;
+    asked.candleRight = right;
+    const markers = [
+      {
+        time: point.time as UTCTimestamp,
+        position: "aboveBar" as const,
+        shape: "arrowDown" as const,
+        color: right ? "#26a69a" : "#2962ff",
+        text: right ? "✓ That's it" : "You picked",
+      },
+    ];
+    if (!right) {
+      markers.push({
+        time: data.candles[pattern.index].time as UTCTimestamp,
+        position: "aboveBar",
+        shape: "arrowDown",
+        color: "#f0b90b",
+        text: "Pattern here",
+      });
+    }
+    chart.setMarkers(markers.sort((a, b) => a.time - b.time));
+    status.textContent = right
+      ? "Right candle! Now, which pattern is it?"
+      : "Not that one: the pattern finishes on the yellow candle. Which pattern is it? (This round won't count as right.)";
+    choiceButtons.hidden = false;
+  }
+
   function answerPattern(name: string) {
     if (!quiz) return;
     const { data, pattern } = quiz;
-    const correct = name === pattern.name;
-    patternStats = recordGuess(patternStats, correct);
-    saveStats(localStorage, patternStats, PATTERN_STATS_KEY);
+    const nameRight = name === pattern.name;
+    const hard = difficulty === "hard";
+    const correct = nameRight && (!hard || quiz.candleRight === true);
+    patternScores[difficulty] = recordGuess(patternScores[difficulty], correct);
+    saveStats(localStorage, patternScores[difficulty], patternKey());
     renderScore();
     const { index } = pattern;
     const base = data.candles[index].close;
@@ -419,8 +514,15 @@ export function createPracticePage(): Page {
         : (pattern.bias === "bullish") === change > 0
           ? " This time the pattern worked."
           : " This time the pattern didn't work, which happens often.";
+    const verdict = correct
+      ? hard
+        ? "✓ Right candle and right name!"
+        : "✓ Right!"
+      : hard && quiz.candleRight === false && nameRight
+        ? "✗ Right name, but not the right candle."
+        : `✗ You picked ${name}.`;
     element("game-answer").textContent =
-      `${correct ? "✓ Right!" : `✗ You picked ${name}.`} It was a ${pattern.name.toLowerCase()}: ${patternMeaning(pattern.name)} It was ${data.symbol} on ${monthYear.format(data.candles[index].time * 1000)}, and over the next ${AHEAD} trading days it ${moved} ${formatPercent(change)}.${worked}`;
+      `${verdict} It was a ${pattern.name.toLowerCase()}: ${patternMeaning(pattern.name)} It was ${data.symbol} on ${monthYear.format(data.candles[index].time * 1000)}, and over the next ${AHEAD} trading days it ${moved} ${formatPercent(change)}.${worked}`;
     element("game-answer").className = correct ? "up" : "down";
     element("game-next").textContent = "Next pattern";
     element("game-share").hidden = true;
@@ -446,8 +548,8 @@ export function createPracticePage(): Page {
     resetArmed = false;
     resetButton.textContent = "Score reset";
     if (mode === "patterns") {
-      patternStats = { ...NEW_STATS };
-      saveStats(localStorage, patternStats, PATTERN_STATS_KEY);
+      patternScores[difficulty] = { ...NEW_STATS };
+      saveStats(localStorage, patternScores[difficulty], patternKey());
     } else {
       stats = { ...NEW_STATS };
       saveStats(localStorage, stats);
@@ -490,6 +592,20 @@ export function createPracticePage(): Page {
   element("game-mode-endless").addEventListener("click", () =>
     setMode("endless"),
   );
+  for (const level of ["normal", "hard"] as const) {
+    element(`difficulty-${level}`).addEventListener("click", () => {
+      if (difficulty === level) return;
+      difficulty = level;
+      try {
+        localStorage.setItem(DIFFICULTY_KEY, level);
+      } catch {
+        // The choice lasts until the page closes.
+      }
+      quiz = null;
+      renderScore();
+      void newRound();
+    });
+  }
   element("game-mode-patterns").addEventListener("click", () =>
     setMode("patterns"),
   );

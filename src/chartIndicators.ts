@@ -44,7 +44,7 @@ export const INDICATORS: Array<{
   {
     id: "patterns",
     name: "Candle patterns",
-    about: "Labels hammers, engulfing candles, dojis, shooting stars",
+    about: "Labels 17 patterns: hammers, engulfing, stars, harami, and more",
   },
 ];
 
@@ -61,6 +61,21 @@ const COLORS: Record<string, string> = {
   signal: "#ff9800",
   patterns: "#787b86",
 };
+
+/** How many of the newest patterns get a text label on the chart. */
+const LABELED_PATTERNS = 8;
+
+/**
+ * A short chart label: the arrow's color already says bullish or bearish,
+ * so "Bullish engulfing" becomes "Engulfing".
+ */
+export function shortPatternName(name: string): string {
+  return name
+    .replace(/^(Bullish|Bearish) /, "")
+    .replace(/^Three white soldiers$/, "3 soldiers")
+    .replace(/^Three black crows$/, "3 crows")
+    .replace(/^(\w)/, (letter) => letter.toUpperCase());
+}
 
 const PATTERN_COLORS = {
   bullish: "#26a69a",
@@ -178,8 +193,9 @@ export function createIndicatorLayer(
       candleSeries.setMarkers([]);
       return;
     }
-    const markers: SeriesMarker<UTCTimestamp>[] = findPatterns(candles).map(
-      (pattern) => ({
+    const found = findPatterns(candles);
+    const markers: SeriesMarker<UTCTimestamp>[] = found.map(
+      (pattern, position) => ({
         time: candles[pattern.index].time as UTCTimestamp,
         position: pattern.bias === "bearish" ? "aboveBar" : "belowBar",
         shape:
@@ -189,11 +205,13 @@ export function createIndicatorLayer(
               ? "arrowDown"
               : "circle",
         color: PATTERN_COLORS[pattern.bias],
-        // Dojis are common, so they get a quiet dot; arrows already show direction.
+        // Only the newest few get a name, so a long chart doesn't drown in
+        // labels; dojis are common, so they always get just a quiet dot.
         text:
-          pattern.bias === "neutral"
+          pattern.bias === "neutral" ||
+          position < found.length - LABELED_PATTERNS
             ? ""
-            : pattern.name.replace(/^(Bullish|Bearish) e/, "E"),
+            : shortPatternName(pattern.name),
         size: pattern.bias === "neutral" ? 0.5 : 1,
       }),
     );

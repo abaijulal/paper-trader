@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHEAT_SHEET } from "./candleCheatSheet";
 import type { Candle } from "./marketApi";
-import { findPatterns } from "./patterns";
+import { findPatterns, PATTERN_NAMES } from "./patterns";
 
 /** Ten small candles trending up or down, then the cheat sheet's shapes shifted to `base`. */
 function chartEndingWith(
@@ -29,14 +29,8 @@ function chartEndingWith(
 }
 
 const entries = CHEAT_SHEET.flatMap((section) => section.entries);
-/** The ones the chart's Candle patterns indicator also labels. */
-const detected = [
-  "Hammer",
-  "Shooting star",
-  "Doji",
-  "Bullish engulfing",
-  "Bearish engulfing",
-];
+/** Every pattern the chart's Candle patterns indicator labels. */
+const detected = [...PATTERN_NAMES];
 
 describe("candle cheat sheet", () => {
   it.each(detected)(
@@ -44,7 +38,14 @@ describe("candle cheat sheet", () => {
     (name) => {
       const entry = entries.find((item) => item.name === name);
       expect(entry, name).toBeDefined();
-      const trend = entry!.lean === "bearish" ? "up" : "down";
+      // Reversal patterns come after the move they reverse; marubozu follows its own way.
+      const trend = entry!.after
+        ? entry!.after === "rise"
+          ? "up"
+          : "down"
+        : entry!.lean === "bullish"
+          ? "up"
+          : "down";
       const found = findPatterns(chartEndingWith(entry!.candles, trend));
       expect(found[found.length - 1]?.name).toBe(name);
     },

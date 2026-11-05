@@ -4239,3 +4239,14 @@ td.trade-why {
   margin: 10px 0 0;
   font-size: 12px;
 }
+
+.cheat-after {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-style: italic;
+}
+
+.game-difficulty[hidden] {
+  display: none;
+}

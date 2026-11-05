@@ -91,7 +91,7 @@ export const INDICATOR_GUIDES: Record<IndicatorId, Guide> = {
   ),
   patterns: indicatorGuide(
     "Candle patterns",
-    "Marks single candles or pairs whose shape hints that buyers or sellers are taking over: hammers, shooting stars, engulfing candles, and dojis.",
+    "Marks one, two, or three candles whose shape hints that buyers or sellers are taking over: hammers, shooting stars, engulfing candles, dojis, harami, morning and evening stars, three white soldiers, and more. The Practice page's cheat sheet draws all 17.",
     "Green arrow below a candle: a bullish pattern (buyers stepping in). Red arrow above: bearish (sellers stepping in). Grey dot: a doji, where buyers and sellers were even.",
     "Patterns matter most at a level you already care about, like a hammer right on the SMA 50 or a Fib line after a drop.",
     "A pattern alone is a weak signal. Wait for the next candle to confirm it before trading.",
