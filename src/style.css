@@ -4354,3 +4354,144 @@ td.trade-why {
   margin: 6px 0 0;
   font-size: 13px;
 }
+
+/* ---------- Seasonality (Ideas) ---------- */
+
+#season-view[hidden],
+#season-result[hidden],
+#rescan-button[hidden] {
+  display: none;
+}
+
+#season-view > * + *,
+#season-result > * + * {
+  margin-top: 12px;
+}
+
+.season-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.season-form .field-label {
+  margin: 0;
+}
+
+.season-form .quantity-input {
+  width: 140px;
+}
+
+#season-view h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.season-summary {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.season-months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.season-month {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+}
+
+.season-month.now {
+  border-color: var(--accent);
+}
+
+.season-month strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.season-label,
+.season-years {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.season-weekdays {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.season-weekdays li {
+  display: grid;
+  grid-template-columns: 40px 1fr 200px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+/* A track with a line in the middle: up bars grow right, down bars grow left. */
+.season-track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--background);
+}
+
+.season-track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--border);
+}
+
+.season-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 6px;
+}
+
+.season-bar.up {
+  left: 50%;
+  background: var(--up);
+}
+
+.season-bar.down {
+  right: 50%;
+  background: var(--down);
+}
+
+.season-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.season-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .season-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .season-weekdays li {
+    grid-template-columns: 40px 1fr;
+  }
+  .season-value {
+    grid-column: 2;
+    text-align: left;
+  }
+}

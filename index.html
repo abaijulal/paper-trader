@@ -1971,6 +1971,9 @@
               >
                 Screener
               </button>
+              <button type="button" id="ideas-view-season" aria-pressed="false">
+                Seasonality
+              </button>
             </div>
             <button type="button" class="ghost-button" id="rescan-button">
               Rescan
@@ -2025,6 +2028,35 @@
             </div>
           </section>
         </div>
+        <section id="season-view" hidden>
+          <form class="card season-form" id="season-form" autocomplete="off">
+            <label class="field-label" for="season-symbol">Stock</label>
+            <input
+              id="season-symbol"
+              class="quantity-input"
+              maxlength="12"
+              spellcheck="false"
+              value="SPY"
+            />
+            <button type="submit" class="primary-button">Show</button>
+            <span class="order-status" id="season-status" role="status"></span>
+          </form>
+          <div id="season-result" hidden>
+            <section class="card" aria-labelledby="season-title">
+              <h2 id="season-title"></h2>
+              <p class="season-summary" id="season-summary"></p>
+              <div class="season-months" id="season-months"></div>
+            </section>
+            <section class="card" aria-labelledby="season-weekday-heading">
+              <h2 id="season-weekday-heading">By day of the week</h2>
+              <ul class="season-weekdays" id="season-weekdays"></ul>
+            </section>
+            <p class="muted season-note">
+              Built from 10 years of daily closes. Seasonal patterns are
+              tendencies, not promises: any single year can go the other way.
+            </p>
+          </div>
+        </section>
         <section id="screener-view" hidden>
           <div class="card screener-filters">
             <h2>Show stocks that are…</h2>

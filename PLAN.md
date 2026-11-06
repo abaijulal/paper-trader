@@ -85,6 +85,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-05: Risk dashboard, a fifth Analysis view (… / Calendar / Risk): invested share, cash, long vs short, what you'd lose if every stop hit, worst drop from a peak and how far below the peak you are now; bars by holding and by sector (over 25% flagged; sectors from a built-in list of ~60 popular stocks, others "Other"); options value shown as fully at risk; market sensitivity (beta against SPY over ~6 months, weighted by value, shorts counting against) in plain words; and a What to watch list (concentration, missing stops, one sector over half, stops risking over 5%, 5%+ below peak). Fetches fresh prices when opened. Claude checked it with a test account holding NVDA with a stop and a TSLA short without one; Advait tried it with his own holdings and it worked.
 
+- 2026-11-06: Seasonality, a third view on Ideas (Ideas / Screener / Seasonality): type a stock (SPY by default) to see 12 month tiles with the average move and up-years over the last 10 years (green/red tint, this month outlined), weekday bars growing from a middle line, and a summary of the best and worst months and how this month usually goes. Uses 10 years of daily closes; unfinished months are left out. Claude checked SPY (best November, worst September) and NVDA. Not yet tried by Advait.
+
 ## Next
 
 Next time:
