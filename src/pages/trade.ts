@@ -1,5 +1,6 @@
 import { createCandleChart } from "../chartView";
 import { createCompareControls } from "../compareControls";
+import { createMiniCharts } from "../miniCharts";
 import { createDrawingControls } from "../drawingControls";
 import { createFibControls } from "../fibControls";
 import { createIndicatorControls } from "../indicatorControls";
@@ -65,6 +66,7 @@ export function createTradePage(
   const fib = createFibControls(chart);
   const lines = createDrawingControls(chart, () => fib.cancel());
   const compare = createCompareControls(chart);
+  const minis = createMiniCharts((next) => void loadView(next, timeframe));
   const ticket = createOrderTicket(chart, () => current);
   const indicators = createIndicatorControls(chart);
   const replay = createReplayControls(chart, {
@@ -276,10 +278,12 @@ export function createTradePage(
       const stopHoldings = repeat(() => void pollHoldings(), HOLDINGS_POLL_MS);
       watch.start();
       compare.start();
+      minis.start();
       stopPolling = () => {
         stopChart();
         stopHoldings();
         watch.stop();
+        minis.stop();
         compare.stop();
       };
     },

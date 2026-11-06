@@ -87,6 +87,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-06: Seasonality, a third view on Ideas (Ideas / Screener / Seasonality): type a stock (SPY by default) to see 12 month tiles with the average move and up-years over the last 10 years (green/red tint, this month outlined), weekday bars growing from a middle line, and a summary of the best and worst months and how this month usually goes. Uses 10 years of daily closes; unfinished months are left out. Claude checked SPY (best November, worst September) and NVDA. Not yet tried by Advait.
 
+- 2026-11-06: Multi-chart layout on Trade: a 1 / 2 / 4 switch next to the stock name. The main chart keeps every tool and the order ticket; extra charts are plain candles with their own ticker box, candle size, today's change, and a Trade this button that loads them into the main chart. 4 makes a 2×2 grid with the main chart top-left; layout and extra stocks are remembered; on phones they stack. The main chart's legends moved inside its own cell so they don't land on an extra chart. Claude checked 1, 2, and 4 and Trade this with AMD. Not yet tried by Advait.
+
 ## Next
 
 Next time:
@@ -155,3 +157,4 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-10-26: Options side panel in the wrong place.** It inherited the Trade page's `grid-area`, which created an extra grid cell; reset to `auto` on the Options page.
 - **2026-11-02: Sharpe bar called break-even trades "Strong".** With the market closed, two $0 trades had no spread, and the code treated zero spread as the top of the bar. The unit tests passed; driving the app caught it. Zero spread now gives 0 when trades broke even; a regression test covers it.
 - **2026-11-03: What if put trades at the end of the day.** The server labels candles with New York clock time written as UTC (so the chart axis reads 9:30–4:00), but trades are stored in real time, so a 12:58 sale was compared with candles 5 hours off. Trade times are now converted to the New York clock before comparing (handles daylight saving); a regression test covers it.
+- **2026-11-06: "Today's change" was wrong on 5m, 15m, 1h, and 1D charts.** Yahoo's chartPreviousClose is the close before the chart's whole range, so on a 5-day chart "today" meant 5 days and on 1D it meant a year (AAPL showed +27% "today"). Found while building the extra charts. The server now uses the previous trading day's last close from the candles, falling back to Yahoo's number for one-day charts; a regression test covers it.

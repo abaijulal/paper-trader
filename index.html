@@ -616,6 +616,27 @@
               <span class="quote-price" id="quote-price"></span>
               <span class="quote-change" id="quote-change"></span>
             </div>
+            <div
+              class="game-mode layout-switch"
+              role="group"
+              aria-label="Number of charts"
+            >
+              <button type="button" data-layout="1" title="One chart">1</button>
+              <button
+                type="button"
+                data-layout="2"
+                title="Main chart plus one more"
+              >
+                2
+              </button>
+              <button
+                type="button"
+                data-layout="4"
+                title="Main chart plus three more"
+              >
+                4
+              </button>
+            </div>
           </div>
           <div class="toolbar">
             <div class="tool-group" role="group" aria-label="Candle size">
@@ -825,8 +846,7 @@
             </div>
             <div class="indicator-list" id="indicator-list"></div>
           </section>
-          <ul class="indicator-legend" id="indicator-legend"></ul>
-          <ul class="compare-legend" id="compare-legend" hidden></ul>
+
           <section
             class="fib-panel"
             id="fib-panel"
@@ -868,8 +888,14 @@
               Delete Fib
             </button>
           </section>
-          <div class="chart" id="chart"></div>
-          <p class="chart-message" id="chart-message">Loading…</p>
+          <div class="chart-area layout-1" id="chart-area">
+            <div class="chart-main">
+              <div class="chart" id="chart"></div>
+              <ul class="indicator-legend" id="indicator-legend"></ul>
+              <ul class="compare-legend" id="compare-legend" hidden></ul>
+              <p class="chart-message" id="chart-message">Loading…</p>
+            </div>
+          </div>
         </section>
 
         <aside class="side-panel">
