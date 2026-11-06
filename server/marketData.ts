@@ -101,6 +101,22 @@ interface YahooChart {
   };
 }
 
+/**
+ * The last close of the trading day before the newest candle's day, or
+ * undefined when every candle is from the same day. Candle times are on the
+ * exchange's clock, so the date part is the trading day.
+ */
+export function previousSessionClose(candles: Candle[]): number | undefined {
+  const day = (candle: Candle) =>
+    new Date(candle.time * 1000).toISOString().slice(0, 10);
+  const latest = candles[candles.length - 1];
+  if (!latest) return undefined;
+  for (let i = candles.length - 2; i >= 0; i--) {
+    if (day(candles[i]) < day(latest)) return candles[i].close;
+  }
+  return undefined;
+}
+
 /** `live` stretches the newest candle to the current price; past-day (replay) charts leave candles as traded. */
 export function parseChart(
   json: unknown,
@@ -148,7 +164,15 @@ export function parseChart(
     name: meta.longName ?? meta.shortName ?? meta.symbol,
     currency: meta.currency ?? "USD",
     price,
-    previousClose: meta.chartPreviousClose ?? meta.previousClose ?? price,
+    // "Today's change" is against the last trading day's close. Yahoo's
+    // chartPreviousClose is the close before the chart's whole range, which
+    // for 5 days or a year of candles is days or months ago, so use the
+    // candles when they reach back past today.
+    previousClose:
+      previousSessionClose(candles) ??
+      meta.chartPreviousClose ??
+      meta.previousClose ??
+      price,
     marketOpen:
       regular !== undefined &&
       nowSeconds >= regular.start &&

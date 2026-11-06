@@ -3,6 +3,7 @@ import {
   handleChartRequest,
   handleQuotesRequest,
   parseChart,
+  previousSessionClose,
   readReplaySpan,
 } from "./marketData";
 
@@ -45,6 +46,33 @@ describe("market data", () => {
       1000 - 14400,
       1120 - 14400,
     ]);
+  });
+
+  it("measures today's change from yesterday's close, not the start of a long chart", () => {
+    // The bug this caught: on 5-day or 1-year charts, "today" was measured
+    // from the first candle's previous close, days or months back.
+    const day = 86_400;
+    const reply = JSON.parse(JSON.stringify(yahooReply)) as typeof yahooReply;
+    const result = reply.chart.result[0];
+    result.meta.chartPreviousClose = 50; // a year ago
+    result.timestamp = [
+      100 * day,
+      101 * day,
+      102 * day + 3600,
+      102 * day + 7200,
+    ];
+    result.meta.gmtoffset = 0;
+    result.indicators.quote[0] = {
+      open: [60, 70, 80, 81],
+      high: [61, 71, 81, 82],
+      low: [59, 69, 79, 80],
+      close: [60, 70, 80, 81],
+      volume: [1, 1, 1, 1],
+    };
+    expect(parseChart(reply, 0).previousClose).toBe(70);
+    // A chart of only today still uses Yahoo's previous close.
+    expect(parseChart(yahooReply, 1500).previousClose).toBe(99);
+    expect(previousSessionClose([])).toBeUndefined();
   });
 
   it("stretches the newest candle to the live price", () => {
