@@ -29,6 +29,7 @@ import {
   placeOptionOrder,
   type Side,
 } from "../portfolio";
+import { createStrategyBuilder } from "../strategyBuilder";
 import { onStoreChange, setAccount, setQuotes, store } from "../store";
 
 const CHAIN_POLL_MS = 5000;
@@ -65,6 +66,8 @@ export function createOptionsPage(
   let scrollToMoney = false;
   let stopPolling = () => {};
 
+  const builder = createStrategyBuilder();
+  let view: "chain" | "builder" = "chain";
   const chainWrap = element("chain-wrap");
   const message = element("chain-message");
 
@@ -130,6 +133,22 @@ export function createOptionsPage(
     renderExpirations();
     renderChain();
     renderTicket();
+    builder.update(next);
+    if (view === "builder") builder.render();
+  }
+
+  function showView(next: "chain" | "builder") {
+    view = next;
+    for (const [name, id] of [
+      ["chain", "options-view-chain"],
+      ["builder", "options-view-builder"],
+    ] as const) {
+      element(id).setAttribute("aria-pressed", String(view === name));
+    }
+    chainWrap.hidden = view !== "chain";
+    element("options-help").hidden = view !== "chain";
+    element("strategy-builder").hidden = view !== "builder";
+    if (view === "builder") builder.render();
   }
 
   // ---------- Chain ----------
@@ -452,6 +471,12 @@ export function createOptionsPage(
     void load(symbol, Number((event.target as HTMLSelectElement).value));
   });
   element("option-quantity").addEventListener("input", renderTicket);
+  element("options-view-chain").addEventListener("click", () =>
+    showView("chain"),
+  );
+  element("options-view-builder").addEventListener("click", () =>
+    showView("builder"),
+  );
   element("option-buy").addEventListener("click", () => placeOrder("buy"));
   element("option-sell").addEventListener("click", () => placeOrder("sell"));
   onStoreChange(render);

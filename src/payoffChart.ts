@@ -1,5 +1,10 @@
 import { formatMoney, formatSignedMoney } from "./format";
-import { breakeven, payoffCurve, type PayoffInputs } from "./payoff";
+import {
+  breakeven,
+  payoffCurve,
+  type PayoffInputs,
+  type PayoffPoint,
+} from "./payoff";
 
 const WIDTH = 270;
 const HEIGHT = 150;
@@ -23,7 +28,35 @@ export function drawPayoff(
   readout: HTMLElement,
   inputs: PayoffInputs,
 ): void {
-  const curve = payoffCurve(inputs);
+  drawProfitCurve(container, readout, {
+    curve: payoffCurve(inputs),
+    markers: [
+      [inputs.spot, "#2962ff", "Now"],
+      [breakeven(inputs), "#f0b90b", "Breakeven"],
+    ],
+    label: `Profit or loss at expiration. Breakeven ${formatMoney(breakeven(inputs))}.`,
+    summary: `Max loss ${formatMoney(inputs.premium * inputs.contracts * 100)} · breakeven ${formatMoney(breakeven(inputs))} · ${inputs.type === "call" ? "gain grows as the stock rises" : "gain grows as the stock falls"}`,
+  });
+}
+
+/** What to draw: the curve, dashed price markers, and the text when not hovering. */
+export interface ProfitCurve {
+  curve: PayoffPoint[];
+  markers: [price: number, color: string, label: string][];
+  label: string;
+  summary: string;
+}
+
+/** Each chart's clip paths need their own ids when two charts are on the page. */
+let chartCount = 0;
+
+/** Draws any profit curve: green above zero, red below, with a hover readout. */
+export function drawProfitCurve(
+  container: HTMLElement,
+  readout: HTMLElement,
+  { curve, markers, label, summary }: ProfitCurve,
+): void {
+  const chartId = ++chartCount;
   const values = curve.flatMap((point) =>
     point.today === null
       ? [point.atExpiration]
@@ -51,15 +84,15 @@ export function drawPayoff(
   const chart = svg("svg", {
     viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
     role: "img",
-    "aria-label": `Profit or loss at expiration. Breakeven ${formatMoney(breakeven(inputs))}.`,
+    "aria-label": label,
   });
 
   // Green where the expiration line is above zero, red below.
   const zeroY = y(0);
   const defs = svg("defs", {});
   for (const [id, clipY, clipHeight] of [
-    ["payoff-gain", 0, zeroY],
-    ["payoff-loss", zeroY, HEIGHT - zeroY],
+    [`payoff-gain-${chartId}`, 0, zeroY],
+    [`payoff-loss-${chartId}`, zeroY, HEIGHT - zeroY],
   ] as const) {
     const clip = svg("clipPath", { id });
     clip.append(
@@ -73,12 +106,12 @@ export function drawPayoff(
     svg("path", {
       d: area,
       fill: "rgba(38,166,154,0.25)",
-      "clip-path": "url(#payoff-gain)",
+      "clip-path": `url(#payoff-gain-${chartId})`,
     }),
     svg("path", {
       d: area,
       fill: "rgba(239,83,80,0.25)",
-      "clip-path": "url(#payoff-loss)",
+      "clip-path": `url(#payoff-loss-${chartId})`,
     }),
     svg("line", {
       x1: PAD.left,
@@ -91,10 +124,10 @@ export function drawPayoff(
   );
 
   // Today's price and breakeven markers.
-  for (const [price, color, label] of [
-    [inputs.spot, "#2962ff", "Now"],
-    [breakeven(inputs), "#f0b90b", "Breakeven"],
-  ] as const) {
+  // Labels closer than this would overlap, so only the first one is written.
+  const labelGap = 40;
+  const labelled: number[] = [];
+  for (const [price, color, name] of markers) {
     if (price < low || price > high) continue;
     chart.append(
       svg("line", {
@@ -114,8 +147,11 @@ export function drawPayoff(
       "font-size": 9,
       fill: color,
     });
-    text.textContent = label;
-    chart.append(text);
+    text.textContent = name;
+    if (labelled.every((spot) => Math.abs(spot - x(price)) >= labelGap)) {
+      labelled.push(x(price));
+      chart.append(text);
+    }
   }
 
   if (curve[0].today !== null) {
@@ -155,8 +191,7 @@ export function drawPayoff(
       point.today === null ? "" : ` · today ${formatSignedMoney(point.today)}`;
     return `If the stock is at ${formatMoney(point.price)}: at expiration ${formatSignedMoney(point.atExpiration)}${today}`;
   };
-  const defaultText = `Max loss ${formatMoney(inputs.premium * inputs.contracts * 100)} · breakeven ${formatMoney(breakeven(inputs))} · ${inputs.type === "call" ? "gain grows as the stock rises" : "gain grows as the stock falls"}`;
-  readout.textContent = defaultText;
+  readout.textContent = summary;
 
   chart.addEventListener("pointermove", (event) => {
     const box = chart.getBoundingClientRect();
@@ -183,7 +218,7 @@ export function drawPayoff(
   chart.addEventListener("pointerleave", () => {
     cursor.setAttribute("visibility", "hidden");
     dot.setAttribute("visibility", "hidden");
-    readout.textContent = defaultText;
+    readout.textContent = summary;
   });
 
   container.replaceChildren(chart);

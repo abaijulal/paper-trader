@@ -1455,8 +1455,24 @@
               <select id="expiration-select"></select>
             </label>
             <span class="source-badge" id="options-source"></span>
+            <div
+              class="game-mode options-view"
+              role="group"
+              aria-label="Options view"
+            >
+              <button type="button" id="options-view-chain" aria-pressed="true">
+                Chain
+              </button>
+              <button
+                type="button"
+                id="options-view-builder"
+                aria-pressed="false"
+              >
+                Strategy builder
+              </button>
+            </div>
           </div>
-          <p class="muted options-help">
+          <p class="muted options-help" id="options-help">
             Click a call or put to trade it. Shaded rows are in the money. One
             contract covers 100 shares.
           </p>
@@ -1491,6 +1507,56 @@
               <tbody id="chain-rows"></tbody>
             </table>
             <p class="chain-message" id="chain-message">Loading options…</p>
+          </div>
+          <div class="strategy-builder" id="strategy-builder" hidden>
+            <div class="strategy-pickers">
+              <label>
+                Strategy
+                <select id="strategy-select"></select>
+              </label>
+              <span class="strategy-strikes" id="strategy-strikes"></span>
+              <label>
+                Contracts
+                <input
+                  id="strategy-contracts"
+                  class="quantity-input"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="1"
+                />
+              </label>
+            </div>
+            <p class="strategy-bet" id="strategy-bet"></p>
+            <div class="strategy-body">
+              <div>
+                <table class="strategy-legs">
+                  <thead>
+                    <tr>
+                      <th>Leg</th>
+                      <th>Strike</th>
+                      <th>Price</th>
+                    </tr>
+                  </thead>
+                  <tbody id="strategy-legs"></tbody>
+                </table>
+                <dl class="strategy-stats" id="strategy-stats"></dl>
+              </div>
+              <figure class="payoff strategy-payoff">
+                <figcaption class="payoff-title">
+                  Profit or loss at expiration
+                </figcaption>
+                <div id="strategy-chart"></div>
+                <p class="muted payoff-readout" id="strategy-readout"></p>
+              </figure>
+            </div>
+            <div class="strategy-actions">
+              <button type="button" class="buy" id="strategy-place">
+                Place strategy
+              </button>
+              <p class="muted" id="strategy-place-note"></p>
+            </div>
+            <p class="order-status" id="strategy-status" role="status"></p>
           </div>
         </section>
 

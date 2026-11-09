@@ -1,0 +1,290 @@
+import { cell, element } from "./dom";
+import { formatMoney, formatSignedMoney } from "./format";
+import type { OptionChain, OptionQuote } from "./marketApi";
+import {
+  buildLegs,
+  canPlace,
+  defaultStrikes,
+  type Leg,
+  netCost,
+  STRATEGIES,
+  type Strategy,
+  strategyById,
+  strategyPnl,
+  strikeProblem,
+  summarize,
+} from "./optionStrategies";
+import { drawProfitCurve } from "./payoffChart";
+import { contractLabel, placeOptionOrder } from "./portfolio";
+import { setAccount, store } from "./store";
+
+const CURVE_POINTS = 80;
+
+/** Buy at the ask and sell at the bid, like the single-option ticket. */
+function legPrice(quote: OptionQuote, side: Leg["side"]): number {
+  const quoted = side === "buy" ? quote.ask : quote.bid;
+  return quoted > 0 ? quoted : quote.last;
+}
+
+const legName = (leg: Leg) =>
+  leg.kind === "stock"
+    ? "Buy 100 shares"
+    : `${leg.side === "buy" ? "Buy" : "Sell"} ${leg.kind}`;
+
+/** The Strategy builder view on the Options page: combine legs and see the payoff. */
+export function createStrategyBuilder() {
+  let chain: OptionChain | null = null;
+  let strategy: Strategy = STRATEGIES[0];
+  let strikes: number[] = [];
+  /** The symbol the strikes were picked for; a new symbol starts over. */
+  let strikesFor = "";
+  let chartKey = "";
+
+  const select = element<HTMLSelectElement>("strategy-select");
+  select.append(...STRATEGIES.map((item) => new Option(item.name, item.id)));
+  const contractsInput = element<HTMLInputElement>("strategy-contracts");
+  const status = element("strategy-status");
+
+  const contracts = () => Number(contractsInput.value);
+
+  function chainStrikes(): number[] {
+    if (!chain) return [];
+    return [
+      ...new Set([...chain.calls, ...chain.puts].map((q) => q.strike)),
+    ].sort((a, b) => a - b);
+  }
+
+  function quoteFor(type: "call" | "put", strike: number) {
+    return (type === "call" ? chain?.calls : chain?.puts)?.find(
+      (quote) => quote.strike === strike,
+    );
+  }
+
+  function resetStrikes() {
+    if (!chain) return;
+    strikes = defaultStrikes(strategy, chainStrikes(), chain.underlyingPrice);
+    strikesFor = chain.symbol;
+  }
+
+  function renderPickers() {
+    const all = chainStrikes();
+    element("strategy-strikes").replaceChildren(
+      ...strategy.slots.map((name, slot) => {
+        const label = document.createElement("label");
+        const picker = document.createElement("select");
+        picker.append(
+          ...all.map((strike) => new Option(strike.toFixed(2), String(strike))),
+        );
+        picker.value = String(strikes[slot]);
+        picker.addEventListener("change", () => {
+          strikes[slot] = Number(picker.value);
+          status.textContent = "";
+          render();
+        });
+        label.append(name, picker);
+        return label;
+      }),
+    );
+  }
+
+  function stat(name: string, value: string, className = "") {
+    const term = document.createElement("dt");
+    term.textContent = name;
+    const detail = document.createElement("dd");
+    detail.textContent = value;
+    if (className) detail.className = className;
+    return [term, detail];
+  }
+
+  /** Builds the legs, or explains why it can't. */
+  function currentLegs(): { legs: Leg[] } | { problem: string } {
+    if (!chain) return { problem: "Loading the option chain…" };
+    const problem = strikeProblem(strategy, strikes);
+    if (problem) return { problem };
+    for (const recipe of strategy.legs) {
+      if (recipe.kind === "stock") continue;
+      const strike = strikes[recipe.slot ?? 0];
+      const quote = quoteFor(recipe.kind, strike);
+      if (!quote || legPrice(quote, recipe.side) <= 0) {
+        return { problem: `No ${recipe.kind} price at ${strike.toFixed(2)}.` };
+      }
+    }
+    if (!(contracts() >= 1) || !Number.isInteger(contracts())) {
+      return { problem: "Contracts must be a whole number, 1 or more." };
+    }
+    return {
+      legs: buildLegs(strategy, strikes, chain.underlyingPrice, (k, side, s) =>
+        legPrice(quoteFor(k, s)!, side),
+      ),
+    };
+  }
+
+  function render() {
+    if (!chain) return;
+    if (strikesFor !== chain.symbol) resetStrikes();
+    const all = chainStrikes();
+    // A new expiration may not list a chosen strike; start over then.
+    if (strikes.some((strike) => !all.includes(strike))) resetStrikes();
+    renderPickers();
+    element("strategy-bet").textContent = `Bets on: ${strategy.bet}`;
+
+    const placeable = canPlace(strategy);
+    const place = element<HTMLButtonElement>("strategy-place");
+    place.hidden = !placeable;
+    element("strategy-place-note").textContent = placeable
+      ? "Buys every leg at the ask."
+      : "This strategy sells options, which this practice account can't do yet. Study it here, then try a straddle or strangle to place one.";
+
+    const built = currentLegs();
+    const figure = element("strategy-chart").closest("figure") as HTMLElement;
+    if ("problem" in built) {
+      element("strategy-legs").replaceChildren();
+      element("strategy-stats").replaceChildren(
+        ...stat("Problem", built.problem, "down"),
+      );
+      figure.hidden = true;
+      place.disabled = true;
+      return;
+    }
+    const { legs } = built;
+    const quantity = contracts();
+    place.disabled = false;
+    figure.hidden = false;
+
+    element("strategy-legs").replaceChildren(
+      ...legs.map((leg) => {
+        const row = document.createElement("tr");
+        row.append(
+          cell(legName(leg), leg.side === "buy" ? "up" : "down"),
+          cell(leg.kind === "stock" ? "—" : formatMoney(leg.strike)),
+          cell(formatMoney(leg.price)),
+        );
+        return row;
+      }),
+    );
+
+    const cost = netCost(legs, quantity);
+    const summary = summarize(legs, quantity);
+    element("strategy-stats").replaceChildren(
+      ...stat(
+        cost >= 0 ? "You pay" : "You collect",
+        formatMoney(Math.abs(cost)),
+      ),
+      ...stat(
+        "Max profit",
+        summary.maxProfit === null
+          ? "No limit"
+          : formatSignedMoney(summary.maxProfit),
+        "up",
+      ),
+      ...stat(
+        "Max loss",
+        summary.maxLoss === null
+          ? "No limit"
+          : formatSignedMoney(summary.maxLoss),
+        "down",
+      ),
+      ...stat(
+        summary.breakevens.length === 1 ? "Breakeven" : "Breakevens",
+        summary.breakevens.map(formatMoney).join(" and ") || "None",
+      ),
+    );
+    drawChart(legs, quantity, summary.breakevens);
+  }
+
+  /** Redraws only when the picture would change, so hovering isn't interrupted. */
+  function drawChart(legs: Leg[], quantity: number, breakevens: number[]) {
+    const spot = chain!.underlyingPrice;
+    const key = JSON.stringify([legs, quantity, spot.toFixed(1)]);
+    if (key === chartKey) return;
+    chartKey = key;
+    const anchors = [
+      spot,
+      ...legs.filter((leg) => leg.kind !== "stock").map((leg) => leg.strike),
+      ...breakevens,
+    ];
+    // Centre on today's price, wide enough to show every strike and breakeven.
+    const reach = Math.max(
+      spot * 0.005,
+      ...anchors.map((price) => Math.abs(price - spot) * 1.6),
+    );
+    const low = Math.max(0, spot - reach);
+    const high = spot + reach;
+    const curve = Array.from({ length: CURVE_POINTS }, (_, index) => {
+      const price = low + ((high - low) * index) / (CURVE_POINTS - 1);
+      return {
+        price,
+        atExpiration: strategyPnl(legs, quantity, price),
+        today: null,
+      };
+    });
+    drawProfitCurve(element("strategy-chart"), element("strategy-readout"), {
+      curve,
+      markers: [
+        [spot, "#2962ff", "Now"],
+        ...breakevens.map(
+          (price) =>
+            [price, "#f0b90b", "Breakeven"] as [number, string, string],
+        ),
+      ],
+      label: `${strategy.name} profit or loss at expiration.`,
+      summary: "Hover the chart to see the result at any stock price.",
+    });
+  }
+
+  function placeStrategy() {
+    const built = currentLegs();
+    if (!chain || "problem" in built || !canPlace(strategy)) return;
+    const underlying = chain.symbol;
+    try {
+      let account = store.account;
+      const time = Date.now();
+      const names: string[] = [];
+      for (const recipe of strategy.legs) {
+        if (recipe.kind === "stock") continue;
+        const quote = quoteFor(recipe.kind, strikes[recipe.slot ?? 0])!;
+        names.push(contractLabel(underlying, quote));
+        account = placeOptionOrder(
+          account,
+          {
+            underlying,
+            contract: {
+              contractSymbol: quote.contractSymbol,
+              type: quote.type,
+              strike: quote.strike,
+              expiration: quote.expiration,
+            },
+            side: "buy",
+            quantity: contracts(),
+          },
+          legPrice(quote, "buy"),
+          time,
+        );
+      }
+      // Every leg filled, so save them together.
+      setAccount(account);
+      status.textContent = `Placed ${strategy.name.toLowerCase()}: ${names.join(" + ")}, ${formatMoney(netCost(built.legs, contracts()))} total. It's under Your options.`;
+      status.className = "order-status up";
+    } catch (error) {
+      status.textContent = (error as Error).message;
+      status.className = "order-status error";
+    }
+  }
+
+  select.addEventListener("change", () => {
+    strategy = strategyById(select.value);
+    status.textContent = "";
+    resetStrikes();
+    render();
+  });
+  contractsInput.addEventListener("input", render);
+  element("strategy-place").addEventListener("click", placeStrategy);
+
+  return {
+    /** Takes the latest chain (new prices, expiration, or symbol). */
+    update(next: OptionChain) {
+      chain = next;
+    },
+    render,
+  };
+}
