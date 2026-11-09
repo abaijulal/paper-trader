@@ -89,10 +89,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-06: Multi-chart layout on Trade: a 1 / 2 / 4 switch next to the stock name. The main chart keeps every tool and the order ticket; extra charts are plain candles with their own ticker box, candle size, today's change, and a Trade this button that loads them into the main chart. 4 makes a 2×2 grid with the main chart top-left; layout and extra stocks are remembered; on phones they stack. The main chart's legends moved inside its own cell so they don't land on an extra chart. Claude checked 1, 2, and 4 and Trade this with AMD. Advait tried it and it worked.
 
+- 2026-11-09: Badges: a Badges section on Start here with 15 badges in four groups (Trading: first trade, first stop, target hit, first short, 10 trades; Discipline: 5 stops in a row, an A week, a 4-of-4 checklist; Practice: 3-day Daily streak, 10 right in Endless, a Hard pattern right; Explorer: beat a bot, finish a Time machine stretch, beat buy-and-hold there, open What if). Earned ones show in color, locked ones say how to earn them; a notice pops up on any page when one is earned (the first check when the app opens is quiet). Earned badges stay earned. Time machine and What if now record when they're finished or used. Claude checked a trade with a 4-of-4 checklist popping up By the book. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Building next (11/9, Advait asked for all three): Friday predictions, then an options strategy builder.
 0. Advait wants more features before putting the app online (11/4).
 0. Advait tries the position size calculator (SPY, stop a few dollars below, Risk 1%, press Use) and, during market hours, the revenge-trade card (take a small loss, then press Buy right away).
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.

@@ -5,6 +5,7 @@ import { direction, formatMoney, formatSignedMoney } from "./format";
 import { type Candle, fetchReplayChart, type Timeframe } from "./marketApi";
 import type { Trade } from "./portfolio";
 import { store } from "./store";
+import { recordWhatIf } from "./badges";
 import { closedTrades } from "./tradeStats";
 import { newYorkDay, takeaway, toNewYorkClock, whatIfs } from "./whatIf";
 
@@ -44,6 +45,7 @@ export function createTradeReview() {
   }
 
   async function open(sell: Trade) {
+    recordWhatIf(localStorage);
     const round = closedTrades(store.account.trades).find(
       (item) => item.closedAt === sell.time && item.symbol === sell.symbol,
     );

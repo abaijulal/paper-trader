@@ -1,6 +1,7 @@
 import type { SeriesMarker, UTCTimestamp } from "lightweight-charts";
 import { type CandleChart, createCandleChart } from "../chartView";
 import { element, type Page, setSigned } from "../dom";
+import { recordTimeRun } from "../badges";
 import { createInvestPanel } from "../investPanel";
 import { formatMoney, formatPercent, formatSignedMoney } from "../format";
 import { type Candle, fetchChart } from "../marketApi";
@@ -221,11 +222,16 @@ export function createTimeMachinePage(): Page {
 
   function step(days = 1) {
     if (!run) return;
+    const wasFinished = isFinished(run);
     for (let i = 0; i < days && run && !isFinished(run); i++) {
       run = nextDay(run);
       render();
     }
     saveRun(run);
+    // Recorded once, as the last day arrives, for the Time machine badges.
+    if (run && !wasFinished && isFinished(run) && scenario) {
+      recordTimeRun(localStorage, scenario.id, summarizeRun(run, candles).edge);
+    }
   }
 
   function order(side: "buy" | "sell", all = false) {

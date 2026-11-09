@@ -14,6 +14,7 @@ import { createTradePage } from "./pages/trade";
 import { createPageGuide } from "./pageGuide";
 import { fetchQuotes } from "./marketApi";
 import { alerts, firedMessage } from "./alerts";
+import { checkBadges, renderBadges } from "./badgeTracker";
 import { onOrderEvent, onStoreChange, setQuotes, store } from "./store";
 import { hasSeenTour, startTour } from "./tour";
 
@@ -153,4 +154,17 @@ element("tour-button").addEventListener("click", openTour);
 
 window.addEventListener("hashchange", route);
 route();
+
+// Badges: a quiet first check, then announce new ones after trades and on
+// every page change (games save their scores as you play).
+renderBadges();
+checkBadges(false);
+let badgeTrades = store.account.trades;
+onStoreChange(() => {
+  if (store.account.trades === badgeTrades) return;
+  badgeTrades = store.account.trades;
+  checkBadges(true);
+});
+window.addEventListener("hashchange", () => checkBadges(true));
+setInterval(() => checkBadges(true), 5000);
 if (!hasSeenTour(localStorage) && currentPage === "home") openTour();
