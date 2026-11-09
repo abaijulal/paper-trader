@@ -456,6 +456,13 @@
             >
               Patterns
             </button>
+            <button
+              type="button"
+              id="game-mode-predict"
+              title="Guess where a stock closes this Friday"
+            >
+              Predict
+            </button>
           </div>
           <div
             class="game-mode game-difficulty"
@@ -500,7 +507,7 @@
             Reset score
           </button>
         </div>
-        <div class="game-layout">
+        <div class="game-layout" id="game-layout">
           <section class="card game-card">
             <div class="game-chart" id="game-chart"></div>
             <p class="muted game-status" id="game-status" role="status"></p>
@@ -550,6 +557,79 @@
             <div id="cheat-body"></div>
           </aside>
         </div>
+        <section id="predict-view" hidden>
+          <form class="card predict-form" id="predict-form" autocomplete="off">
+            <label class="field-label" for="predict-symbol">Stock</label>
+            <input
+              id="predict-symbol"
+              class="quantity-input"
+              maxlength="12"
+              spellcheck="false"
+              placeholder="SPY"
+            />
+            <label class="field-label" for="predict-guess"
+              >Closes on <span id="predict-friday"></span> at $</label
+            >
+            <input
+              id="predict-guess"
+              class="quantity-input"
+              type="number"
+              min="0.01"
+              step="0.01"
+            />
+            <button type="submit" class="primary-button">Lock in guess</button>
+            <span class="muted" id="predict-now"></span>
+            <p class="order-status" id="predict-status" role="status"></p>
+            <p class="muted predict-count" id="predict-count"></p>
+          </form>
+          <section class="card" aria-labelledby="predict-open-heading">
+            <h2 id="predict-open-heading">Waiting for Friday</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Stock</th>
+                  <th>Friday</th>
+                  <th>Price when guessed</th>
+                  <th>Your guess</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="predict-open"></tbody>
+            </table>
+            <p class="empty" id="predict-open-empty">
+              No guesses waiting. Pick a stock above and guess where it closes
+              this Friday.
+            </p>
+          </section>
+          <section
+            class="card"
+            id="predict-past-card"
+            aria-labelledby="predict-past-heading"
+            hidden
+          >
+            <h2 id="predict-past-heading">How your guesses did</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Friday</th>
+                  <th>Stock</th>
+                  <th>Guess</th>
+                  <th>Real close</th>
+                  <th>Off by</th>
+                  <th>Rating</th>
+                  <th title="Did you guess the right way, up or down?">
+                    Direction
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="predict-past"></tbody>
+            </table>
+            <p class="muted predict-scale">
+              🎯 Bullseye within 0.5% · ⭐ Great within 1% · 👍 Good within 2% ·
+              〰️ Close within 5%
+            </p>
+          </section>
+        </section>
       </main>
 
       <!-- ============ Home ============ -->

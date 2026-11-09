@@ -4674,3 +4674,59 @@ td.trade-why {
   filter: none;
   opacity: 1;
 }
+
+/* ---------- Friday predictions (Practice) ---------- */
+
+#predict-view[hidden],
+#predict-past-card[hidden],
+.game-layout[hidden] {
+  display: none;
+}
+
+#predict-view > * + * {
+  margin-top: 12px;
+}
+
+#predict-view h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.predict-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.predict-form .field-label {
+  margin: 0;
+}
+
+.predict-form .quantity-input {
+  width: 130px;
+}
+
+.predict-form .order-status,
+.predict-count {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.predict-form .order-status:empty {
+  display: none;
+}
+
+.predict-count,
+.predict-scale {
+  font-size: 12px;
+}
+
+.predict-scale {
+  margin: 10px 0 0;
+}
+
+#cheat-toggle[hidden],
+#candle-help-open[hidden] {
+  display: none;
+}

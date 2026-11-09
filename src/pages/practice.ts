@@ -1,5 +1,6 @@
 import type { UTCTimestamp } from "lightweight-charts";
 import { createCandleHelp } from "../candleHelp";
+import { createPredictPanel } from "../predictPanel";
 import { renderCheatSheet } from "../candleCheatSheet";
 import {
   choicesFor,
@@ -66,7 +67,7 @@ function rebase(candles: Candle[], base: number): Candle[] {
   }));
 }
 
-type Mode = "daily" | "endless" | "patterns";
+type Mode = "daily" | "endless" | "patterns" | "predict";
 const MODE_KEY = "paper-practice-mode-v1";
 
 /** The Practice page: guess whether a mystery chart goes up or down next. */
@@ -76,7 +77,9 @@ export function createPracticePage(): Page {
   let mode: Mode = "daily";
   try {
     const saved = localStorage.getItem(MODE_KEY);
-    if (saved === "endless" || saved === "patterns") mode = saved;
+    if (saved === "endless" || saved === "patterns" || saved === "predict") {
+      mode = saved;
+    }
   } catch {
     // Start on Daily.
   }
@@ -109,6 +112,7 @@ export function createPracticePage(): Page {
     candleRight: boolean | null;
   } | null = null;
   const choiceButtons = element("game-choices");
+  const predict = createPredictPanel(() => renderScore());
   let loading = false;
   const status = element("game-status");
   const breakdown = element("game-breakdown");
@@ -195,7 +199,33 @@ export function createPracticePage(): Page {
       "aria-pressed",
       String(mode === "patterns"),
     );
-    element("game-reset").hidden = mode === "daily";
+    element("game-mode-predict").setAttribute(
+      "aria-pressed",
+      String(mode === "predict"),
+    );
+    element("pattern-difficulty").hidden = mode !== "patterns";
+    element("game-reset").hidden = mode === "daily" || mode === "predict";
+    // Predict is about the real future, so it swaps out the chart game.
+    element("predict-view").hidden = mode !== "predict";
+    element("game-layout").hidden = mode === "predict";
+    element("cheat-toggle").hidden = mode === "predict";
+    element("candle-help-open").hidden = mode === "predict";
+    if (mode === "predict") {
+      element("game-title").textContent = "Friday predictions";
+      element("game-intro").textContent =
+        "Guess where a stock will close this Friday. After Friday's close, see how close you got. Nobody knows the answer yet.";
+      const results = predict.stats();
+      element("game-score-label").textContent = "Scored";
+      element("game-score").textContent = String(results.scored);
+      element("game-streak-label").textContent = "Average miss";
+      element("game-streak").textContent =
+        results.averageError === null
+          ? "—"
+          : `${(results.averageError * 100).toFixed(1)}%`;
+      element("game-best-label").textContent = "Bullseyes";
+      element("game-best").textContent = String(results.bullseyes);
+      return;
+    }
     element("game-title").textContent =
       mode === "patterns" ? "Spot the pattern" : "Guess the next candle";
     element("game-intro").textContent =
@@ -215,7 +245,6 @@ export function createPracticePage(): Page {
         `#${dailyNumber(newYorkToday(Date.now()))}`;
       return;
     }
-    element("pattern-difficulty").hidden = mode !== "patterns";
     element("difficulty-normal").setAttribute(
       "aria-pressed",
       String(difficulty === "normal"),
@@ -261,6 +290,11 @@ export function createPracticePage(): Page {
     choiceButtons.hidden = true;
     // A Hard question waiting for a candle click is replaced by the new round.
     chart?.cancelPick();
+    if (mode === "predict") {
+      predict.show();
+      loading = false;
+      return;
+    }
     if (mode === "patterns") {
       await newPatternQuestion();
       loading = false;
@@ -606,6 +640,9 @@ export function createPracticePage(): Page {
       void newRound();
     });
   }
+  element("game-mode-predict").addEventListener("click", () =>
+    setMode("predict"),
+  );
   element("game-mode-patterns").addEventListener("click", () =>
     setMode("patterns"),
   );
@@ -632,7 +669,8 @@ export function createPracticePage(): Page {
     show() {
       candleHelp.openFirstTime();
       renderScore();
-      if (!round && !quiz && result.hidden) void newRound();
+      if (mode === "predict") predict.show();
+      else if (!round && !quiz && result.hidden) void newRound();
     },
     hide() {
       // Nothing to stop: the game has no live prices.
