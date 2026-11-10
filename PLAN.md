@@ -101,6 +101,7 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 Next time:
 
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
+0. When Advait wants it: the first scripted browser check (golden week on the weekly review card); see Validation plan.
 0. Maybe later: Option 2 for strategies, letting the account sell options (with collateral) so spreads, covered calls, and condors can be placed.
 0. Advait wants more features before putting the app online (11/4).
 0. Advait tries the position size calculator (SPY, stop a few dollars below, Risk 1%, press Use) and, during market hours, the revenge-trade card (take a small loss, then press Buy right away).
@@ -111,6 +112,36 @@ Next time:
 5. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
 
 Later ideas: short selling, limit and stop orders, indicators (moving averages, RSI, MACD), watchlist, a real name, hosting on Vercel so classmates can open a link.
+
+## Validation plan
+
+(2026-11-10) The goal: know a feature works without taking anyone's word for it, Claude's included. A feature counts as checked when it has all three:
+
+1. **Unit tests that catch planted bugs.** Break the code on purpose; if the tests still pass, they're missing something. (The weekly review tests missed 3 of 7 until new tests were added on 11/10.)
+2. **A browser run against answers worked out first.** Expected numbers are written down before the app is opened, so the app can't shape them.
+3. **Advait tries it** and says whether it shows what he expected.
+
+### Agent drives the real app in a browser (suggested by Advait's partner, 11/10)
+
+An agent opens the running app and uses it the way a person would: clicking, typing, reading what's on screen. It doesn't call the code directly. This catches what unit tests can't, like the Sharpe bar bug on 11/2 (see Problems).
+
+How it works in this app:
+
+- **Start the app** with `npm run dev` and open it in a browser the agent controls: the Claude app's browser pane, or Playwright for repeatable scripts.
+- **Set up the data.** Everything is saved in the browser, so a run starts by loading a fixture account into `paper-account-v1`, setting `paper-tour-seen-v1` so the tour doesn't cover the page, and clearing card dismissals such as `paper-weekly-review-v1`.
+- **Freeze what moves.** Live Yahoo prices and today's date change every run, so number checks use recorded `/api/chart` and `/api/quotes` responses and a fixed clock. Live-price runs only check that pages load and update.
+- **Compare and keep a record.** Each step passes or fails against the expected values, with a screenshot saved so Advait can look back later.
+
+Two kinds of run:
+
+- **Scripted** (Playwright, run with one command before commits): the same steps every time, cheap and repeatable. First scripts:
+  - Golden week: the weekly review card numbers, "Got it", and a reload.
+  - Buy and sell SPY with a stop, then check that Log, Analysis, and the weekly card agree.
+- **Exploratory:** a fresh agent is given only what a feature should do (from this file) and is not shown the code. It uses the app, writes down what it expects before each check, and reports anything that surprises it. This catches confusing screens and cases nobody wrote down. Its findings become scripted checks. Results differ from run to run, so it isn't a pass/fail gate.
+
+Cases to probe first: the week right after the clocks changed (Nov 1), trades late on a Sunday night (New York and UTC fall on different dates), option trades mixed into the weekly review, and partial sells.
+
+What it can't check: whether Advait finds a feature useful, market-hours behavior (the revenge-trade card, market map refresh) unless the market is open, the Gemini features until there's a key, and the hosted version until it's on Vercel.
 
 ## Decisions
 
@@ -163,6 +194,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 
 - **2026-11-09: Market map tiles are all the same size (Claude's choice).** Finviz sizes tiles by company value, but the price service doesn't give it and Advait wanted no new data services; equal tiles keep every ticker readable.
 
+- **2026-11-10: Add an agent that drives the real app to the validation plan.** Suggested by Advait's partner. Claude's choices: scripted Playwright runs as the repeatable check, an exploratory agent that hasn't seen the code to find surprises, and recorded prices plus a fixed clock so number checks give the same answer every run. Not built yet; Advait chose "Not now" for the scripted check on 11/10.
+
 ## Problems
 
 - **2026-10-26: Dev server stuck on an error page** after several quick restarts while server files changed; restarting `npm run dev` fixed it.
@@ -170,3 +203,4 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 - **2026-11-02: Sharpe bar called break-even trades "Strong".** With the market closed, two $0 trades had no spread, and the code treated zero spread as the top of the bar. The unit tests passed; driving the app caught it. Zero spread now gives 0 when trades broke even; a regression test covers it.
 - **2026-11-03: What if put trades at the end of the day.** The server labels candles with New York clock time written as UTC (so the chart axis reads 9:30–4:00), but trades are stored in real time, so a 12:58 sale was compared with candles 5 hours off. Trade times are now converted to the New York clock before comparing (handles daylight saving); a regression test covers it.
 - **2026-11-06: "Today's change" was wrong on 5m, 15m, 1h, and 1D charts.** Yahoo's chartPreviousClose is the close before the chart's whole range, so on a 5-day chart "today" meant 5 days and on 1D it meant a year (AAPL showed +27% "today"). Found while building the extra charts. The server now uses the previous trading day's last close from the candles, falling back to Yahoo's number for one-day charts; a regression test covers it.
+- **2026-11-10: Weekly review tests missed 3 of 7 planted bugs.** Counting a break-even trade as a win, and putting B or C habits on the wrong side of the "slipped" list, all left the tests passing. The code was right (a browser run with a break-even trade showed a 33% win rate, as expected), but nothing would have warned of a change. New tests catch all 7.
