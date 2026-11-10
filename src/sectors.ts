@@ -67,3 +67,8 @@ const SECTORS: Record<string, string> = {
 export function sectorOf(symbol: string): string {
   return SECTORS[symbol] ?? "Other";
 }
+
+/** Stocks shown on the market map: every listed stock except index funds (and GOOG, a twin of GOOGL). */
+export const MAP_STOCKS = Object.keys(SECTORS).filter(
+  (symbol) => SECTORS[symbol] !== "Index funds" && symbol !== "GOOG",
+);

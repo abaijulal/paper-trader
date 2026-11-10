@@ -50,7 +50,7 @@ export const PAGE_GUIDES: Record<string, PageGuide> = {
   },
   sentiment: {
     title: "Sentiment: the market's mood",
-    text: "The gauge combines four measures into one score from fear to greed. Fear usually follows a fast drop; greed follows a long rise. Use it as background, not as a reason to buy or sell.",
+    text: "The gauge combines four measures into one score from fear to greed. Fear usually follows a fast drop; greed follows a long rise. Use it as background, not as a reason to buy or sell. The market map below shows which sectors are leading today.",
   },
 };
 

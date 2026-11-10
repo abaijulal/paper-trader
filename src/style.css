@@ -4853,3 +4853,63 @@ td.trade-why {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Market map ---------- */
+
+.map-card {
+  max-width: 1300px;
+}
+
+.map-summary {
+  margin: 0;
+  font-size: 13px;
+}
+
+.market-map {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.map-sector {
+  flex-basis: 220px;
+  min-width: 0;
+}
+
+.map-sector h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.map-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 3px;
+}
+
+.map-tile {
+  display: grid;
+  gap: 1px;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 3px;
+  background: var(--background);
+  color: var(--text);
+  font-size: 11px;
+  text-align: center;
+}
+
+.map-tile strong {
+  font-size: 13px;
+}
+
+.map-tile:hover {
+  outline: 1px solid var(--text);
+}
+
+.map-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}

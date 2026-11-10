@@ -56,7 +56,10 @@ const pages: Record<string, { page: Page; elementId: string }> = {
   strategies: { page: createStrategiesPage(), elementId: "page-strategies" },
   time: { page: createTimeMachinePage(), elementId: "page-time" },
   practice: { page: createPracticePage(), elementId: "page-practice" },
-  sentiment: { page: createSentimentPage(), elementId: "page-sentiment" },
+  sentiment: {
+    page: createSentimentPage(openSymbol),
+    elementId: "page-sentiment",
+  },
 };
 
 let currentPage: string | null = null;

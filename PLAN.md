@@ -93,12 +93,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-09: Friday predictions, a fourth Practice mode (Daily / Endless / Patterns / Predict): type a stock (its live price fills in) and lock in where it will close this Friday, up to 5 a week, one per stock, until Friday's 4 PM close in New York (then next week's opens). After Friday the app looks up the real close (Thursday's if Friday is a holiday) and rates each guess: Bullseye within 0.5%, Great 1%, Good 2%, Close 5%, else Miss, plus whether the direction was right. Scores show scored guesses, average miss, and bullseyes. Also fixed the Normal / Hard switch staying visible in Daily mode. Claude checked locking a guess, refusing a duplicate, and scoring a test guess against last Friday's real SPY close. Not yet tried by Advait.
 - 2026-11-09: Options strategy builder: a Chain / Strategy builder switch on the Options page. Pick a straddle, strangle, bull call spread, bear put spread, covered call, or iron condor; strikes start near today's price and each leg fills with the live bid or ask. Shows the legs, what you pay or collect, max profit, max loss (or "No limit"), breakevens, a "Bets on" line, and the combined payoff chart. Straddles and strangles (buy-only) can be placed in one click, all legs or none; strategies that sell options are study-only because the account can't sell options. Claude checked the numbers by hand in tests, placed a straddle, and checked that a too-big order places nothing. Not yet tried by Advait.
+- 2026-11-09: Market map on the Sentiment page: about 50 popular stocks grouped by sector like Finviz's heatmap, green or red by today's move (full color at ±3%), best sector first, with a one-line summary (how many are up, strongest and weakest sector). Hover for the name and price; click a stock to open its chart. Refreshes every 30 seconds while the page is open. Claude checked it with live prices and the click to the chart. Not yet tried by Advait.
 
 ## Next
 
 Next time:
 
-0. Advait tries Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
+0. Advait tries the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
 0. Maybe later: Option 2 for strategies, letting the account sell options (with collateral) so spreads, covered calls, and condors can be placed.
 0. Advait wants more features before putting the app online (11/4).
 0. Advait tries the position size calculator (SPY, stop a few dollars below, Risk 1%, press Use) and, during market hours, the revenge-trade card (take a small loss, then press Buy right away).
@@ -158,6 +159,8 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 
 - **2026-11-05: Sectors come from a built-in list (Claude's choice).** The price service doesn't give a stock's sector and Advait wanted no new data services, so ~60 popular stocks are mapped by hand; anything else shows as "Other".
 - **2026-11-09: Strategy builder places only buy-only strategies (Advait chose Option 1).** The account can't sell options, so spreads, covered calls, and iron condors are for studying their payoff; straddles and strangles can be placed. Option 2 (selling options with collateral) was set aside for later because it changes the account rules.
+
+- **2026-11-09: Market map tiles are all the same size (Claude's choice).** Finviz sizes tiles by company value, but the price service doesn't give it and Advait wanted no new data services; equal tiles keep every ticker readable.
 
 ## Problems
 
