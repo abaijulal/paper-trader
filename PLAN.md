@@ -161,6 +161,22 @@ Where it helps most here: time zone and date code (New York vs UTC, the clock ch
 
 What it can't check: whether the screen looks and feels right (the browser run and Advait cover that), whether a feature is useful, and anything outside the diff it was shown. Two models can also share the same wrong idea, so a clean review adds evidence but doesn't prove the change is right.
 
+### Automated regression tests in CI (suggested by Advait's partner, 11/10)
+
+CI ("continuous integration") means GitHub runs the checks itself on every push, on a clean computer. A test that used to pass and now fails is a regression: something that worked broke. CI catches it even when nobody remembered to run the tests, and the result doesn't depend on anyone saying "tests pass".
+
+How it works in this app:
+
+- **Set up:** one file, `.github/workflows/test.yml`, tells GitHub Actions to install from `package-lock.json` (`npm ci`), run `npm test`, and run `npm run build`. Not created yet.
+- **When:** on every push to `main`. A green check or red X shows next to each commit on GitHub, and a failure sends an email.
+- **What it runs at first:** the 335 unit tests and the build (which also catches TypeScript errors). None of the tests use the network, so they run the same on GitHub as on the laptop.
+- **What it adds later:** the scripted browser checks (see above), run with a headless browser against recorded prices and a fixed clock, never live Yahoo data, which changes every run and can fail for reasons that aren't bugs.
+- **Regression tests:** every bug that's fixed gets a test that fails without the fix (already the habit; see Problems). CI makes sure those tests keep running forever.
+- **Node version to decide:** the laptop runs Node 16 but Vercel needs Node 22. CI could test on both so the app doesn't break when it's hosted.
+- **To check first:** the repo belongs to the course's GitHub organization, so GitHub Actions has to be allowed there.
+
+What it can't check: CI is only as good as the tests it runs. Planting bugs (see the first point at the top of this section) shows where the tests are weak. It doesn't run the Gemini features (the key stays out of GitHub), live market-hours behavior, or the exploratory agent, and it can't tell whether a feature is useful.
+
 ## Decisions
 
 - **2026-10-26: Scrapped the voice journal for a stock trading simulator.** Advait wanted to switch to an interactive stock analysis app with a TradingView-like UI, options, and live paper trading. The journal is kept under the git tag `voice-journal-final`.
@@ -215,6 +231,8 @@ What it can't check: whether the screen looks and feels right (the browser run a
 - **2026-11-10: Add an agent that drives the real app to the validation plan.** Suggested by Advait's partner. Claude's choices: scripted Playwright runs as the repeatable check, an exploratory agent that hasn't seen the code to find surprises, and recorded prices plus a fixed clock so number checks give the same answer every run. Not built yet; Advait chose "Not now" for the scripted check on 11/10.
 
 - **2026-11-10: Add a second AI review to the validation plan.** Suggested by Advait's partner. Claude's choices: the reviewer sees the diff and the feature description but not Claude's explanation, a different model reviews money and grading code, and every finding has to fail a test before anyone acts on it. Not started yet.
+
+- **2026-11-10: Add CI regression tests to the validation plan.** Suggested by Advait's partner. Claude's choices: GitHub Actions (the code is already on GitHub), unit tests and the build first, browser checks only with recorded prices, and no live data or Gemini key in CI. Open question: test on Node 16, 22, or both. Not set up yet.
 
 ## Problems
 
