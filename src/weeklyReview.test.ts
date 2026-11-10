@@ -70,6 +70,39 @@ describe("weekly review", () => {
     expect(review.focus).toContain("stop loss");
   });
 
+  it("doesn't count a break-even trade as a win", () => {
+    const trades = history(
+      trade(nov(2), "buy", 500, { stopLoss: 495 }),
+      trade(nov(2, 30), "sell", 520, { realizedPnl: 200 }),
+      trade(nov(3), "buy", 500, { symbol: "QQQ", stopLoss: 495 }),
+      trade(nov(3, 30), "sell", 500, { symbol: "QQQ", realizedPnl: 0 }),
+      trade(nov(4), "buy", 500, { symbol: "IWM", stopLoss: 495 }),
+      trade(nov(4, 30), "sell", 495, { symbol: "IWM", realizedPnl: -50 }),
+    );
+    expect(weeklyReview(trades, MONDAY)?.winRate).toBeCloseTo(1 / 3);
+  });
+
+  /** A week whose only weak spot is winners vs losers: one win, then one loss. */
+  const winThenLoss = (win: number, loss: number) =>
+    history(
+      trade(nov(2), "buy", 500, { stopLoss: 495 }),
+      trade(nov(2, 30), "sell", 515, { realizedPnl: win }),
+      trade(nov(3), "buy", 500, { symbol: "QQQ", stopLoss: 495 }),
+      trade(nov(3, 30), "sell", 490, { symbol: "QQQ", realizedPnl: -loss }),
+    );
+
+  it("doesn't call a B habit slipped", () => {
+    // Average win 1.5× the average loss is a B.
+    expect(weeklyReview(winThenLoss(150, 100), MONDAY)?.slipped).toEqual([]);
+  });
+
+  it("calls a C habit slipped", () => {
+    // Average win equal to the average loss is a C.
+    const { slipped } = weeklyReview(winThenLoss(100, 100), MONDAY)!;
+    expect(slipped).toHaveLength(1);
+    expect(slipped[0]).toMatch(/^Winners vs losers \(C\)/);
+  });
+
   it("remembers when the card was closed for a week", () => {
     const saved: Record<string, string> = {};
     const storage = {
