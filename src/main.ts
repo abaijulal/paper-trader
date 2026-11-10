@@ -26,6 +26,7 @@ function showSearchError(message: string | null) {
 
 const trade = createTradePage(showSearchError);
 const options = createOptionsPage(showSearchError);
+const analysis = createAnalysisPage();
 
 /** Opens a symbol on the Trade page, from search or a position. */
 function openSymbol(symbol: string) {
@@ -42,13 +43,16 @@ function openOptions(symbol: string) {
 const pages: Record<string, { page: Page; elementId: string }> = {
   learn: { page: createLearnPage(openSymbol), elementId: "page-learn" },
   home: {
-    page: createHomePage(openSymbol, openOptions),
+    page: createHomePage(openSymbol, openOptions, (weekStart) => {
+      analysis.openReport(weekStart);
+      location.hash = "#analysis";
+    }),
     elementId: "page-home",
   },
   trade: { page: trade, elementId: "page-trade" },
   log: { page: createLogPage(), elementId: "page-log" },
   options: { page: options, elementId: "page-options" },
-  analysis: { page: createAnalysisPage(), elementId: "page-analysis" },
+  analysis: { page: analysis, elementId: "page-analysis" },
   suggestions: {
     page: createIdeasPage(openSymbol, openOptions),
     elementId: "page-suggestions",

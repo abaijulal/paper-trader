@@ -635,6 +635,31 @@
       <!-- ============ Home ============ -->
       <main class="page page-scroll" id="page-home" hidden>
         <div class="home-grid">
+          <section
+            class="card weekly-review"
+            id="weekly-review"
+            aria-labelledby="weekly-review-heading"
+            hidden
+          >
+            <div class="card-header">
+              <h2 id="weekly-review-heading">
+                Last week <span class="muted" id="weekly-review-dates"></span>
+              </h2>
+              <button
+                type="button"
+                class="ghost-button"
+                id="weekly-review-close"
+              >
+                Got it
+              </button>
+            </div>
+            <dl class="weekly-numbers" id="weekly-review-numbers"></dl>
+            <ul class="weekly-list" id="weekly-review-list"></ul>
+            <p class="weekly-focus" id="weekly-review-focus"></p>
+            <button type="button" class="text-link" id="weekly-review-report">
+              Full report card →
+            </button>
+          </section>
           <section class="card hero" aria-labelledby="home-value-label">
             <p class="hero-label" id="home-value-label">Account value</p>
             <p class="hero-value" id="home-equity"></p>

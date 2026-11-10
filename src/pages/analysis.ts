@@ -169,7 +169,12 @@ function renderSharpe(closed: ClosedTrade[]) {
   );
 }
 
-export function createAnalysisPage(): Page {
+export interface AnalysisPage extends Page {
+  /** Opens the report card on a given week (its Monday, YYYY-MM-DD). */
+  openReport(weekStart: string): void;
+}
+
+export function createAnalysisPage(): AnalysisPage {
   let visible = false;
   let view: "stats" | "report" | "bot" | "calendar" | "risk" = "stats";
   const riskPanel = createRiskPanel();
@@ -502,6 +507,11 @@ export function createAnalysisPage(): Page {
     },
     hide() {
       visible = false;
+    },
+    openReport(weekStart: string) {
+      view = "report";
+      reportWeek = weekStart;
+      render();
     },
   };
 }

@@ -4913,3 +4913,63 @@ td.trade-why {
   margin: 10px 0 0;
   font-size: 12px;
 }
+
+/* ---------- Weekly review (Home) ---------- */
+
+.weekly-review {
+  grid-column: 1 / -1;
+}
+
+.weekly-review[hidden] {
+  display: none;
+}
+
+.weekly-review h2 .muted {
+  font-size: 13px;
+  font-weight: normal;
+}
+
+.weekly-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 8px 0;
+}
+
+.weekly-numbers dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.weekly-numbers dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekly-list {
+  margin: 8px 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.weekly-list:empty {
+  display: none;
+}
+
+.weekly-focus {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  background: var(--background);
+  font-size: 14px;
+}
+
+#weekly-review-report {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}

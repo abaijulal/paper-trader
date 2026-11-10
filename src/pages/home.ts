@@ -34,6 +34,7 @@ import {
   unrealizedPnl,
 } from "../portfolio";
 import { onStoreChange, setQuotes, store } from "../store";
+import { createWeeklyReviewCard } from "../weeklyReviewCard";
 
 const HOME_POLL_MS = 3000;
 const shortTimeFormat = new Intl.DateTimeFormat(undefined, {
@@ -58,7 +59,9 @@ const OPTIONS_POLL_MS = 10000;
 export function createHomePage(
   openSymbol: (symbol: string) => void,
   openOptions: (symbol: string) => void,
+  openReport: (weekStart: string) => void,
 ): Page {
+  const weeklyReview = createWeeklyReviewCard(openReport);
   const equityChart = createChart(element("equity-chart"), {
     autoSize: true,
     layout: {
@@ -274,6 +277,7 @@ export function createHomePage(
 
   function render() {
     if (!visible) return;
+    weeklyReview.render();
     renderSummary();
     renderEquityChart();
     renderIndexes();
