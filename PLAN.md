@@ -101,6 +101,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 Next time:
 
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
+0. Fix the 4 bugs the 11/10 agent run found and Claude reproduced, each with a regression test:
+   - The ZZZZQ error stays on every page.
+   - The Beginner tip on Analysis says 3 closed trades when there are 6.
+   - "Trades with a stop" leaves out options.
+   - The SMA legend shows the live value during replay.
+
+   Then decide on half-cent fills, the two clocks, and the unreproduced leads in the report.
 0. When Advait wants it: the first scripted browser check (golden week on the weekly review card); see Validation plan.
 0. Maybe later: Option 2 for strategies, letting the account sell options (with collateral) so spreads, covered calls, and condors can be placed.
 0. Advait wants more features before putting the app online (11/4).
@@ -120,6 +127,45 @@ Later ideas: short selling, limit and stop orders, indicators (moving averages, 
 1. **Unit tests that catch planted bugs.** Break the code on purpose; if the tests still pass, they're missing something. (The weekly review tests missed 3 of 7 until new tests were added on 11/10.)
 2. **A browser run against answers worked out first.** Expected numbers are written down before the app is opened, so the app can't shape them.
 3. **Advait tries it** and says whether it shows what he expected.
+
+### Advait's checks list (11/10)
+
+From a brainstorm with Claude and ideas traded with classmates. **First this week: an agent drives the real app**, because Advait wants a user to go through the whole experience so every feature gets tried.
+
+- **Agent-written tests**
+  - Regression tests in CI (a classmate's idea): run the tests after every change, including the weekly review card's trade count, P&L, win rate, best/worst ranking, and "Got it" staying closed. _Planned, see below._
+  - Plant bugs to test the tests: change calculations and filters on purpose (reverse the ranking, include all-time trades) and check that a test fails for each one. _Done by hand for the weekly review, 11/10._
+  - Mutation testing: a tool such as Stryker makes many such changes and reports which ones no test catches. _Not started._
+- **Agent-built simulators**
+  - Scripted golden-week browser check: load fixed trades, open Home, check every value on the card against answers worked out first, click Got it, reload, and check again. _Not built._
+  - Rules across random trade histories: hundreds of random weeks, checking that win rate is valid, P&L adds up, best and worst are in order, and Home agrees with Analysis. _Not built._
+- **Agent-built instrumentation**
+  - Debug log: a hidden page or export that records trades and the review numbers worked out from them, so a wrong number can be traced back to its inputs. _Not built._
+- **Agent as a user**
+  - Real app vs answers worked out first: seed a made-up week with known results, then have an agent compare the Home card's totals, ranking, and win rate with them. _Done once by hand, 11/10._
+  - Agent drives the real app (a classmate's idea): it clicks and types through the app with realistic actions and reports what appears, changes, and fails, especially on Home and Log. **First run done 11/10**, see the run log below.
+- **Adversarial agent**
+  - Attack the app: an agent tries to break features with odd or hostile inputs, such as partial sells and option trades mixed with ordinary trades, and reports failures. _Not started._
+- **Cross-agent review**
+  - Second AI reviews the change (a classmate's idea): a second model or a fresh session gets the change and its requirements, without the builder's context, and looks for wrong behavior or missing checks. _Planned, see below._
+  - Independent edge-case check: a fresh agent works out expected results on its own for daylight saving changes, UTC dates, and late Sunday trades. _Not started._
+- **Other**
+  - Advait compares Home with the trade log: the Nov 2–8 trade count and P&L against the Log page, and the card staying closed after a reload. _Waiting on Advait._
+
+### Run log
+
+- **2026-11-10, agent drives the real app:**
+  - **Setup:** a fresh agent got only the feature descriptions, started as a brand-new user, and had live prices.
+  - **Result:** 92 checks; 63 pass, 6 fail, 22 confusing, 1 couldn't check.
+  - **What held up:** Home, Log, and Analysis agreed on cash, P&L, and trade count at every step of buy, partial sell, limit order, short, options, and reloads.
+  - **Claude reproduced 4 bugs:**
+    - The ZZZZQ error never clears.
+    - The Beginner tip counts 3 closed trades when there are 6.
+    - "Trades with a stop" leaves out options.
+    - The SMA legend shows the live value during replay.
+  - **Explained, not bugs:** half-cent fills that the screen rounds, and two clocks (Central time in the Log, New York time on the chart).
+  - **Not reproduced:** the squeezed Trade chart.
+  - **Full report:** `docs/validation/2026-11-10-agent-drives-app.md`.
 
 ### Agent drives the real app in a browser (suggested by Advait's partner, 11/10)
 
