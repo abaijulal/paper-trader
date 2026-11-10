@@ -143,6 +143,24 @@ Cases to probe first: the week right after the clocks changed (Nov 1), trades la
 
 What it can't check: whether Advait finds a feature useful, market-hours behavior (the revenge-trade card, market map refresh) unless the market is open, the Gemini features until there's a key, and the hosted version until it's on Vercel.
 
+### A second AI reviews the change (suggested by Advait's partner, 11/10)
+
+Before a commit, a different AI reads the change and looks for bugs. Unlike the browser agent, it reads the code instead of running the app, so it can find cases nobody has tested yet.
+
+How it works in this app:
+
+- **When:** after a feature passes its tests and its browser run, before it's committed.
+- **What the reviewer gets:** the diff (`git diff`) and the feature's description from this file, meaning what it should do and what must not change. It does **not** get Claude's explanation of the code, so it can't take that explanation on trust.
+- **Who reviews:**
+  - A fresh Claude agent that hasn't seen this conversation, using the Claude Code `/code-review` command or a subagent. Cheap, and can run on every feature.
+  - A different model for features where a wrong number would matter, such as P&L, grades, option payoffs, and stops. A different model has different blind spots.
+- **What it must report:** each problem as a concrete case: "with these trades, the card shows X but should show Y." Vague style comments don't count.
+- **Checking the reviewer too:** findings aren't trusted either. Each one becomes a failing unit test or browser check first. If that check passes on unchanged code, the finding was wrong and is dropped. If it fails, the bug is fixed and the test stays as a regression test.
+
+Where it helps most here: time zone and date code (New York vs UTC, the clock change), money math (rounding, short positions, options counted in contracts), and code that copies rules from another page (the weekly card reusing the report card).
+
+What it can't check: whether the screen looks and feels right (the browser run and Advait cover that), whether a feature is useful, and anything outside the diff it was shown. Two models can also share the same wrong idea, so a clean review adds evidence but doesn't prove the change is right.
+
 ## Decisions
 
 - **2026-10-26: Scrapped the voice journal for a stock trading simulator.** Advait wanted to switch to an interactive stock analysis app with a TradingView-like UI, options, and live paper trading. The journal is kept under the git tag `voice-journal-final`.
@@ -195,6 +213,8 @@ What it can't check: whether Advait finds a feature useful, market-hours behavio
 - **2026-11-09: Market map tiles are all the same size (Claude's choice).** Finviz sizes tiles by company value, but the price service doesn't give it and Advait wanted no new data services; equal tiles keep every ticker readable.
 
 - **2026-11-10: Add an agent that drives the real app to the validation plan.** Suggested by Advait's partner. Claude's choices: scripted Playwright runs as the repeatable check, an exploratory agent that hasn't seen the code to find surprises, and recorded prices plus a fixed clock so number checks give the same answer every run. Not built yet; Advait chose "Not now" for the scripted check on 11/10.
+
+- **2026-11-10: Add a second AI review to the validation plan.** Suggested by Advait's partner. Claude's choices: the reviewer sees the diff and the feature description but not Claude's explanation, a different model reviews money and grading code, and every finding has to fail a test before anyone acts on it. Not started yet.
 
 ## Problems
 
