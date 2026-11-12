@@ -35,6 +35,7 @@ import {
 } from "./portfolio";
 import { revengeWarnings } from "./revengeGuard";
 import { setAccount, store } from "./store";
+import { tierLocked, UNLOCKS_EVENT } from "./unlocks";
 
 const STOP_COLOR = "#ef5350";
 const TARGET_COLOR = "#26a69a";
@@ -479,6 +480,9 @@ export function createOrderTicket(
       held && held.quantity < 0 ? "Buy to cover" : "Buy";
     element("sell-button").textContent =
       held && held.quantity > 0 ? "Sell" : "Short";
+    // Short selling is Advanced only; Beginner shows Sell once you own shares.
+    element("sell-button").hidden =
+      tierLocked("advanced") && !(held && held.quantity > 0);
 
     // Exit plan card
     element("exit-plan-card").hidden = !held;
@@ -626,6 +630,25 @@ export function createOrderTicket(
       element(`${name}-body`).hidden = tab !== name;
     }
   }
+
+  // ---------- Beginner levels ----------
+
+  /** Hidden choices go back to the plain ones, so a locked feature can't stay in effect. */
+  window.addEventListener(UNLOCKS_EVENT, () => {
+    if (tierLocked(2) && orderType === "limit") setOrderType("market");
+    if (tierLocked(3) && stopKind !== "price") setStopKind("price");
+    if (
+      (tierLocked(2) &&
+        element("tab-orders").getAttribute("aria-selected") === "true") ||
+      (tierLocked(3) &&
+        element("tab-alerts").getAttribute("aria-selected") === "true")
+    ) {
+      showTab("positions");
+    }
+    // Beginners see the stop loss box without opening anything.
+    if (tierLocked(3)) element<HTMLDetailsElement>("ticket-plan").open = true;
+    render();
+  });
 
   // ---------- Wiring ----------
 

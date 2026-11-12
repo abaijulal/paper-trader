@@ -18,6 +18,7 @@ import { alerts, firedMessage } from "./alerts";
 import { checkBadges, renderBadges } from "./badgeTracker";
 import { onOrderEvent, onStoreChange, setQuotes, store } from "./store";
 import { hasSeenTour, startTour } from "./tour";
+import { createUnlocks } from "./unlockControls";
 
 function showSearchError(message: string | null) {
   const error = element("search-error");
@@ -69,11 +70,26 @@ const pages: Record<string, { page: Page; elementId: string }> = {
 };
 
 let currentPage: string | null = null;
-const pageGuide = createPageGuide();
+// Beginner levels: leave a page that just locked (say, after switching to Beginner).
+const unlocks = createUnlocks(() => {
+  if (currentPage && unlocks.pageLocked(currentPage)) location.hash = "#home";
+});
+const pageGuide = createPageGuide((mode) => unlocks.setMode(mode));
 
 function route() {
   const name = location.hash.slice(1);
-  const next = name in pages ? name : "home";
+  let next = name in pages ? name : "home";
+  if (unlocks.pageLocked(next)) {
+    const label =
+      document.querySelector(`[data-page="${next}"] span`)?.textContent ??
+      "That page";
+    showToast(
+      `🔒 ${label} isn't unlocked yet in Beginner. Home shows your next unlock, or switch to Advanced.`,
+      "neutral",
+    );
+    history.replaceState(null, "", "#home");
+    next = "home";
+  }
   if (next === currentPage) return;
   if (currentPage) {
     pages[currentPage].page.hide();

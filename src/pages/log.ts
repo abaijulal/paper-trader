@@ -108,6 +108,8 @@ export function createLogPage(): Page {
           button.type = "button";
           button.className = "text-link";
           button.textContent = "What if?";
+          // Beginner mode shows it from level 3 (see unlocks.ts).
+          button.dataset.unlock = "3";
           button.setAttribute(
             "aria-label",
             `What if: review the ${trade.symbol} trade closed ${tradeTimeFormat.format(trade.time)}`,

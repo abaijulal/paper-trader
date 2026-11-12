@@ -1,3 +1,4 @@
+import { gateChartTools } from "../chartGate";
 import { createCandleChart } from "../chartView";
 import { createCompareControls } from "../compareControls";
 import { createMiniCharts } from "../miniCharts";
@@ -51,7 +52,7 @@ export interface TradePage extends Page {
 export function createTradePage(
   showSearchError: (message: string | null) => void,
 ): TradePage {
-  const chart = createCandleChart(element("chart"));
+  const chart = gateChartTools(createCandleChart(element("chart")));
   const savedView = readSaved<{ symbol?: string; timeframe?: Timeframe }>(
     VIEW_KEY,
     {},

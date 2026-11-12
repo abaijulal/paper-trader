@@ -14,7 +14,9 @@ import { onStoreChange, store } from "./store";
  * The Beginner / Advanced switch in the top bar and the guide card under it.
  * Call `show` with the page name whenever the page changes.
  */
-export function createPageGuide(): { show(page: string): void } {
+export function createPageGuide(onModeChange: (mode: Mode) => void): {
+  show(page: string): void;
+} {
   let mode: Mode = loadMode(localStorage);
   const hidden = loadHidden(localStorage);
   let page = "";
@@ -54,6 +56,7 @@ export function createPageGuide(): { show(page: string): void } {
       saveHidden(localStorage, hidden);
     }
     render();
+    onModeChange(mode);
   }
 
   beginnerButton.addEventListener("click", () => setMode("beginner"));

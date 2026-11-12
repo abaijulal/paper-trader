@@ -2,6 +2,7 @@ import { type CandleChart, createCandleChart } from "./chartView";
 import { element } from "./dom";
 import { direction, formatPercent } from "./format";
 import { fetchChart, type Timeframe } from "./marketApi";
+import { tierLocked, UNLOCKS_EVENT } from "./unlocks";
 
 export type Layout = 1 | 2 | 4;
 
@@ -185,7 +186,9 @@ export function createMiniCharts(openInMain: (symbol: string) => void) {
   }
 
   function render() {
-    area.className = `chart-area layout-${layout}`;
+    // Beginner shows one chart until level 4; the saved layout is kept.
+    const shown: Layout = tierLocked(4) ? 1 : layout;
+    area.className = `chart-area layout-${shown}`;
     document
       .querySelectorAll<HTMLButtonElement>("[data-layout]")
       .forEach((button) =>
@@ -194,7 +197,7 @@ export function createMiniCharts(openInMain: (symbol: string) => void) {
           String(Number(button.dataset.layout) === layout),
         ),
       );
-    const wanted = extraCharts(layout);
+    const wanted = extraCharts(shown);
     // Charts are made the first time they're needed, then just hidden.
     while (cells.length < wanted) {
       cells.push(makeCell(cells.length));
@@ -210,6 +213,11 @@ export function createMiniCharts(openInMain: (symbol: string) => void) {
       if (!cell.root.hidden) void load(index, false);
     });
   }
+
+  // Only while Trade is open (start() runs render itself).
+  window.addEventListener(UNLOCKS_EVENT, () => {
+    if (timer) render();
+  });
 
   document
     .querySelectorAll<HTMLButtonElement>("[data-layout]")

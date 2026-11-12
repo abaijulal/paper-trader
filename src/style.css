@@ -5207,3 +5207,77 @@ td.trade-why {
     min-width: 0;
   }
 }
+
+/* ---------- Beginner levels: hide what isn't unlocked yet ---------- */
+
+.locked-2 [data-unlock="2"],
+.locked-3 [data-unlock="3"],
+.locked-4 [data-unlock="4"],
+.locked-advanced [data-unlock="advanced"] {
+  display: none !important;
+}
+
+/* With the watchlist locked, Trade drops its column. */
+.locked-2 .workspace.with-watchlist {
+  grid-template-columns: 1fr 300px;
+  grid-template-areas:
+    "chart side"
+    "bottom side";
+}
+
+.locked-2 .workspace.with-watchlist.replaying {
+  grid-template-areas: "chart side";
+}
+
+@media (max-width: 900px) {
+  .locked-2 .workspace.with-watchlist {
+    grid-template-columns: 1fr;
+    grid-template-areas: "chart" "side" "bottom";
+    grid-template-rows: 60vh auto auto;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  .locked-2 .workspace.with-watchlist {
+    grid-template-columns: 1fr 300px;
+  }
+}
+
+.unlock-card {
+  grid-column: 1 / -1;
+}
+
+.unlock-card h2 {
+  margin: 2px 0 4px;
+}
+
+.unlock-card p {
+  margin: 0;
+}
+
+.unlock-level {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.unlock-bar {
+  height: 8px;
+  margin: 12px 0 6px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.unlock-bar span {
+  display: block;
+  height: 100%;
+  background: var(--up);
+  transition: width 0.4s ease;
+}
+
+.unlock-card[hidden] {
+  display: none;
+}

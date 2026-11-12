@@ -44,7 +44,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Beginner / Advanced switch",
-        text: "Beginner adds a card to each page explaining what it is for, plus up to two tips drawn from your own trades. Advanced hides them.",
+        text: "Beginner starts simple (5 pages, a plain chart and ticket) and unlocks more in 4 levels as you trade: Chart tools after your first buy and sell, Trader after 3 trades with a stop, Explorer after 5 closed trades. Home shows your next unlock, and each page gets a short guide card. Advanced shows everything.",
       },
       {
         name: "ⓘ explanations",

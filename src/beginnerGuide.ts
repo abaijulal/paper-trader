@@ -23,7 +23,7 @@ export const PAGE_GUIDES: Record<string, PageGuide> = {
   },
   trade: {
     title: "Trade: where you buy and sell",
-    text: "Search a stock at the top, set Shares, and press Buy. Before buying, open Exit plan & setup to set a stop loss. Indicators adds lines that help read the chart, and each ⓘ explains one.",
+    text: "Search a stock at the top, set Shares, and press Buy. Set a stop loss before buying so a bad trade can't cost too much. More chart tools unlock as you trade; Home shows the next one.",
   },
   options: {
     title: "Options: an advanced tool",

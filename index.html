@@ -643,6 +643,20 @@
       <main class="page page-scroll" id="page-home" hidden>
         <div class="home-grid">
           <section
+            class="card unlock-card"
+            id="unlock-card"
+            aria-labelledby="unlock-heading"
+            hidden
+          >
+            <p class="unlock-level" id="unlock-level"></p>
+            <h2 id="unlock-heading"></h2>
+            <p class="muted" id="unlock-text"></p>
+            <div class="unlock-bar" aria-hidden="true">
+              <span id="unlock-fill"></span>
+            </div>
+            <p class="muted unlock-count" id="unlock-count"></p>
+          </section>
+          <section
             class="card weekly-review"
             id="weekly-review"
             aria-labelledby="weekly-review-heading"
