@@ -65,6 +65,8 @@ export interface OrderLine {
   price: number;
   color: string;
   title: string;
+  /** A preview that can't be dragged, drawn thinner and dotted (a bracket's exits before it fills). */
+  fixed?: boolean;
 }
 
 /** A TradingView-style candlestick chart with volume bars underneath. */
@@ -169,7 +171,7 @@ export function createCandleChart(
 
   /** The draggable line (if any) under the pointer: order lines first, then the Fib's ends. */
   function handleAt(y: number): Handle | null {
-    const order = orderLines.find((line) => near(line.price, y));
+    const order = orderLines.find((line) => !line.fixed && near(line.price, y));
     if (order) return { kind: "order", id: order.id };
     if (fib && fib.visible) {
       for (const end of ["end", "start"] as const) {
@@ -467,8 +469,8 @@ export function createCandleChart(
         line: candles.createPriceLine({
           price: line.price,
           color: line.color,
-          lineWidth: 2,
-          lineStyle: 2,
+          lineWidth: line.fixed ? 1 : 2,
+          lineStyle: line.fixed ? 1 : 2,
           axisLabelVisible: true,
           title: line.title,
         }),

@@ -99,6 +99,7 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-12: Trailing stops. The ticket's exit plan has a Price / Trail $ / Trail % switch; a trail starts its stop that far from the fill price (for limit orders, the real fill) and moves it up behind each new high (down for shorts), never back. The chart line reads "Trail $0.50" and the Stop column "$759.23 · trails $0.50"; the toast says "Trailing stop hit". Dragging the stop line fixes it in place; changing only the target keeps it trailing. Not in bar replay. 7 tests; Claude checked it live on SPY, and Advait tried it (the line followed SPY up and held on dips).
 - 2026-11-12: Guide page (second link in the sidebar): every feature in the app as a booklet. A cover, a contents page with page numbers, then 14 chapters (Getting started through Sentiment, plus Trading terms) on cream paper pages, turned with Previous / Next or the arrow keys; each chapter has a Go to link that opens that page, and the booklet reopens where you left off. Content lives in src/guideBook.ts; a test fails if a sidebar page has no chapter. Advait tried it (Contents → Trade: placing orders → trailing stops).
 - 2026-11-12: Beginner levels. Beginner mode now hides features and unlocks them from real stock trades: Level 1 First steps (Start here, Guide, Home, Trade, Log; chart, Shares, Stop loss, Buy/Sell), 2 Chart tools after a buy and sell (Indicators, watchlist, limit, take profit, Practice), 3 Trader after 3 trades with a stop (Analysis, trailing stops, lines, Fib, alerts, sizing, setup/mood/checklist, What if?, weekly review), 4 Explorer after 5 closed trades (Ideas, Sentiment, Time machine, Strategies, replay, Compare, multi-chart). Options and shorting are Advanced only. Home has a Next unlock card, a popup announces each level, locked tools keep their saved settings, and links to locked pages land on Home. Advanced is unchanged. 7 tests; Advait tried it (reset, Beginner, buy and sell SPY, Chart tools unlocked, Advanced back to normal).
+- 2026-11-12: Bracket orders. A limit order with a stop and target now shows them: an Exits column in Open orders, dotted "Stop (on fill)" and "Target (on fill)" lines on the chart that can't be dragged, a "Bracket set" message when it fills, and "Your target/stop is cancelled" when the other exit hits. The behavior itself already worked; it just wasn't visible. Added to the Guide. 4 tests; Claude checked a live SPY bracket fill, and Advait tried it.
 
 ## Next
 
@@ -116,7 +117,7 @@ Next time:
 4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
 5. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
 
-Later ideas: trailing stops in bar replay, bracket orders (stop and target cancel each other), an earnings calendar, keyboard shortcuts, a real name.
+Later ideas: trailing stops in bar replay, an earnings calendar (next, 11/12), keyboard shortcuts, a real name.
 
 ## Validation plan
 

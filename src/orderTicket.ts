@@ -11,6 +11,7 @@ import {
 } from "./positionSize";
 import type { ChartData } from "./marketApi";
 import {
+  bracketText,
   cancelOrder,
   checkExitPlan,
   moveOrder,
@@ -351,7 +352,10 @@ export function createOrderTicket(
         setAccount(placeLimitOrder(store.account, order, limit, Date.now()));
         show(
           status,
-          `Limit ${side} placed: ${order.quantity} ${data.symbol} at ${formatMoney(limit)}. It fills if the price ${side === "buy" ? "drops" : "rises"} to it.`,
+          `Limit ${side} placed: ${order.quantity} ${data.symbol} at ${formatMoney(limit)}. It fills if the price ${side === "buy" ? "drops" : "rises"} to it.` +
+            (bracketText(order)
+              ? ` Bracket: ${bracketText(order)}. When it fills both exits are set, and when one is hit the other is cancelled.`
+              : ""),
         );
       }
       for (const id of ["ticket-stop", "ticket-target", "ticket-reason"]) {
@@ -533,6 +537,25 @@ export function createOrderTicket(
         color: LIMIT_COLOR,
         title: `${order.side === "buy" ? "Buy" : "Sell"} limit ${order.quantity}`,
       });
+      // A bracket's exits, where they'll be once it fills (a trail starts from the fill).
+      if (order.stopLoss !== undefined && !order.trail) {
+        lines.push({
+          id: `${order.id}-stop`,
+          price: order.stopLoss,
+          color: STOP_COLOR,
+          title: "Stop (on fill)",
+          fixed: true,
+        });
+      }
+      if (order.takeProfit !== undefined) {
+        lines.push({
+          id: `${order.id}-target`,
+          price: order.takeProfit,
+          color: TARGET_COLOR,
+          title: "Target (on fill)",
+          fixed: true,
+        });
+      }
     }
     chart.setOrderLines(lines);
 
@@ -559,6 +582,7 @@ export function createOrderTicket(
           ),
           cell(String(order.quantity)),
           cell(formatMoney(order.limitPrice)),
+          cell(bracketText(order) ?? "—", bracketText(order) ? "" : "muted"),
           cell(now === undefined ? "…" : formatMoney(now)),
           cell(
             new Date(order.createdAt).toLocaleTimeString([], {

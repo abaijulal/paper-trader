@@ -9,6 +9,7 @@ import {
   placeMarketOrder,
   type Position,
   trailingStop,
+  trailText,
 } from "./portfolio";
 
 /** The setups offered when opening a trade, so Analysis can compare how each works for you. */
@@ -264,14 +265,16 @@ export function processOrders(
         createdAt: _created,
         ...rest
       } = order;
+      const opening = isOpening(current, order.symbol, order.side);
       current = placeMarketOrder(
         current,
         { ...rest, trigger: "limit" },
         price,
         time,
       );
+      const exits = bracketText(current.positions[order.symbol] ?? {});
       events.push({
-        message: `Limit ${order.side} filled: ${order.quantity} ${order.symbol} at ${formatMoney(price)}.`,
+        message: `Limit ${order.side} filled: ${order.quantity} ${order.symbol} at ${formatMoney(price)}.${exits && opening ? ` Bracket set: ${exits.toLowerCase()}.` : ""}`,
         tone: order.side === "buy" ? "up" : "down",
       });
     } catch (error) {
@@ -310,8 +313,13 @@ export function processOrders(
       time,
     );
     const pnl = current.trades[0].realizedPnl ?? 0;
+    // A bracket's other exit goes with the position.
+    const other =
+      trigger === "stop"
+        ? position.takeProfit !== undefined && " Your target is cancelled."
+        : position.stopLoss !== undefined && " Your stop is cancelled.";
     events.push({
-      message: `${trigger === "stop" ? (position.trail ? "Trailing stop" : "Stop loss") : "Take profit"} hit: ${long ? "sold" : "bought back"} ${shares} ${position.symbol} at ${formatMoney(price)} (${pnl >= 0 ? "+" : "−"}${formatMoney(Math.abs(pnl))}).`,
+      message: `${trigger === "stop" ? (position.trail ? "Trailing stop" : "Stop loss") : "Take profit"} hit: ${long ? "sold" : "bought back"} ${shares} ${position.symbol} at ${formatMoney(price)} (${pnl >= 0 ? "+" : "−"}${formatMoney(Math.abs(pnl))}).${other || ""}`,
       tone: pnl >= 0 ? "up" : "down",
     });
     // Orders to close shares that were just closed can never fill.
@@ -350,4 +358,24 @@ export function autoChecklist(
       ? Math.abs(target - entry) / risk >= 2
       : false;
   return { stop: risk > 0, reward };
+}
+
+/**
+ * "Stop $755.00 · Target $770.00" (or "Trail $0.50 · …") for an order's or
+ * position's exits, or null when it has none. A limit order with exits is a
+ * bracket: when it fills, both exits are set, and when one fires the
+ * position closes, so the other is cancelled with it.
+ */
+export function bracketText(plan: ExitPlan): string | null {
+  const parts = [
+    plan.trail
+      ? `Trail ${trailText(plan.trail)}`
+      : plan.stopLoss !== undefined
+        ? `Stop ${formatMoney(plan.stopLoss)}`
+        : null,
+    plan.takeProfit !== undefined
+      ? `Target ${formatMoney(plan.takeProfit)}`
+      : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length ? parts.join(" · ") : null;
 }

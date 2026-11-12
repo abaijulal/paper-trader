@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bracketText,
   cancelOrder,
   moveOrder,
   placeLimitOrder,
@@ -128,7 +129,9 @@ describe("automatic fills", () => {
       trigger: "limit",
       setup: "Pullback / dip buy",
     });
-    expect(events[0].message).toBe("Limit buy filled: 10 AAPL at $194.50.");
+    expect(events[0].message).toBe(
+      "Limit buy filled: 10 AAPL at $194.50. Bracket set: stop $180.00.",
+    );
   });
 
   it("cancels a sell limit when a stop closes the position", () => {
@@ -212,7 +215,7 @@ describe("short positions", () => {
     expect(after.positions.AAPL).toBeUndefined();
     expect(after.trades[0]).toMatchObject({ side: "buy", trigger: "stop" });
     expect(events[0].message).toBe(
-      "Stop loss hit: bought back 10 AAPL at $205.50 (−$55.00).",
+      "Stop loss hit: bought back 10 AAPL at $205.50 (−$55.00). Your target is cancelled.",
     );
   });
 
@@ -337,5 +340,50 @@ describe("trailing stops", () => {
         200,
       ),
     ).toThrow("under 50%");
+  });
+});
+
+describe("bracket orders", () => {
+  const bracket = () =>
+    placeLimitOrder(
+      newAccount(),
+      buy(10, { stopLoss: 185, takeProfit: 210 }),
+      190,
+      1,
+    );
+
+  it("describes a limit order's exits", () => {
+    expect(bracketText(bracket().orders[0])).toBe(
+      "Stop $185.00 · Target $210.00",
+    );
+    expect(bracketText({ trail: { amount: 2, unit: "%" } })).toBe("Trail 2%");
+    expect(bracketText({})).toBeNull();
+  });
+
+  it("sets both exits when it fills and says so", () => {
+    const { account, events } = processOrders(bracket(), { AAPL: 189 }, 2);
+    expect(account.positions.AAPL).toMatchObject({
+      stopLoss: 185,
+      takeProfit: 210,
+    });
+    expect(events[0].message).toContain(
+      "Bracket set: stop $185.00 · target $210.00.",
+    );
+  });
+
+  it("cancels the target when the stop is hit, and the stop when the target is", () => {
+    const filled = processOrders(bracket(), { AAPL: 189 }, 2).account;
+    const stopped = processOrders(filled, { AAPL: 184 }, 3);
+    expect(stopped.account.positions.AAPL).toBeUndefined();
+    expect(stopped.events[0].message).toContain("Your target is cancelled.");
+    const won = processOrders(filled, { AAPL: 211 }, 3);
+    expect(won.account.positions.AAPL).toBeUndefined();
+    expect(won.events[0].message).toContain("Your stop is cancelled.");
+  });
+
+  it("doesn't call a plain limit order a bracket", () => {
+    const plain = placeLimitOrder(newAccount(), buy(10), 190, 1);
+    const { events } = processOrders(plain, { AAPL: 189 }, 2);
+    expect(events[0].message).not.toContain("Bracket");
   });
 });

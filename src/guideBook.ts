@@ -133,6 +133,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Market buys or sells now. Limit waits until the price reaches yours, even after a reload, and shows as a line you can drag.",
       },
       {
+        name: "Bracket orders",
+        text: "Give a limit order a stop and a target: Open orders and the chart show both before it fills, both are set when it fills, and when one is hit the other is cancelled.",
+      },
+      {
         name: "Stop loss and take profit",
         text: "Set them under Exit plan & setup. Red and green lines on the chart can be dragged; the position closes by itself when the price gets there, on any page.",
       },
