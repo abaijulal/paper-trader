@@ -1,0 +1,432 @@
+/**
+ * The Guide booklet: every feature in the app, one chapter per area. When a
+ * feature is added, add it here too (a test checks every page has a chapter).
+ */
+
+export interface GuideFeature {
+  name: string;
+  /** One or two short sentences: what it does and how to use it. */
+  text: string;
+}
+
+export interface GuideChapter {
+  id: string;
+  title: string;
+  /** The app page the chapter's "Go there" link opens (a route like "trade"), if any. */
+  page?: string;
+  intro: string;
+  features: GuideFeature[];
+}
+
+export const GUIDE_CHAPTERS: GuideChapter[] = [
+  {
+    id: "start",
+    title: "Getting started",
+    page: "learn",
+    intro:
+      "Paper Trader is a practice account: $100,000 of pretend money and real market prices, so you can learn to trade without risking anything.",
+    features: [
+      {
+        name: "First-visit tour",
+        text: "Five cards walk through the Home page the first time you open the app. The ? button in the top bar plays it again.",
+      },
+      {
+        name: "Start here lessons",
+        text: "Five short lessons, in order: paper trading, tickers, a first trade, limit orders, and stops and targets. Try it opens the right page, and the trading lessons check off only when your account shows you did it.",
+      },
+      {
+        name: "Challenges",
+        text: "Five goals with progress bars, such as 5 trades with a stop or 3 winning trades, counted from your real trades on any page.",
+      },
+      {
+        name: "Badges",
+        text: "15 badges in four groups (Trading, Discipline, Practice, Explorer). Earned ones show in color, and a notice pops up the moment you earn one.",
+      },
+      {
+        name: "Beginner / Advanced switch",
+        text: "Beginner adds a card to each page explaining what it is for, plus up to two tips drawn from your own trades. Advanced hides them.",
+      },
+      {
+        name: "ⓘ explanations",
+        text: "Every indicator and the order ticket's Market, Limit, Stop loss, and Take profit have an ⓘ button that explains them with the stock on screen.",
+      },
+    ],
+  },
+  {
+    id: "home",
+    title: "Home",
+    page: "home",
+    intro: "Your whole account at a glance.",
+    features: [
+      {
+        name: "Account value",
+        text: "Cash plus what everything you hold is worth now, with today's change, open and realized profit, and a chart of your account over time.",
+      },
+      {
+        name: "Market tiles",
+        text: "Live S&P 500, Nasdaq, Dow, and VIX (the fear gauge).",
+      },
+      {
+        name: "Positions and recent trades",
+        text: "Live cards for each stock and option you hold, and your latest trades. Click a stock to open its chart.",
+      },
+      {
+        name: "Weekly review card",
+        text: "Each Monday: last week's P&L, trades, win rate, grade, best and worst trade, habits that slipped, and one thing to work on. Got it hides it until next week.",
+      },
+    ],
+  },
+  {
+    id: "chart",
+    title: "Trade: the chart",
+    page: "trade",
+    intro:
+      "A TradingView-style chart with live candles. Search any ticker in the top bar to open it.",
+    features: [
+      {
+        name: "Live candles",
+        text: "1m, 5m, 15m, 1h, and 1D candles with volume, refreshed every 2 seconds. − / + zoom, Fit shows everything.",
+      },
+      {
+        name: "Indicators",
+        text: "SMA 20/50/200, EMA 9/21, Bollinger Bands, and VWAP on the candles; RSI and MACD in panels below; a legend with current values.",
+      },
+      {
+        name: "Candle patterns",
+        text: "An Indicators option that labels 17 patterns, such as hammers and engulfing candles: green arrows below are bullish, red above are bearish, grey dots are dojis.",
+      },
+      {
+        name: "Fibonacci retracement",
+        text: "Click a high and a low (it snaps to candles) to draw the levels. Drag the 0% and 100% lines, or type exact prices and pick levels in its settings.",
+      },
+      {
+        name: "Drawing lines",
+        text: "Lines → Trend line (two clicks) or Flat line (one click, for support and resistance). Saved per stock.",
+      },
+      {
+        name: "Compare",
+        text: "Add up to 3 tickers as colored lines; the axis switches to % change so you can see which moved most.",
+      },
+      {
+        name: "Multi-chart layout",
+        text: "The 1 / 2 / 4 switch shows extra charts beside the main one, each with its own ticker; Trade this moves one into the main chart.",
+      },
+      {
+        name: "Watchlist",
+        text: "The right column lists stocks with live prices; click one to open it, add tickers at the bottom. Shared with the Ideas page.",
+      },
+      {
+        name: "Price alerts",
+        text: "Set one from the Alerts tab or a watchlist 🔔. A dotted yellow line marks it, and a notice pops up on any page when the price gets there.",
+      },
+    ],
+  },
+  {
+    id: "orders",
+    title: "Trade: placing orders",
+    page: "trade",
+    intro:
+      "The order ticket beside the chart. Every order uses the live price and the paper account.",
+    features: [
+      {
+        name: "Market and limit orders",
+        text: "Market buys or sells now. Limit waits until the price reaches yours, even after a reload, and shows as a line you can drag.",
+      },
+      {
+        name: "Stop loss and take profit",
+        text: "Set them under Exit plan & setup. Red and green lines on the chart can be dragged; the position closes by itself when the price gets there, on any page.",
+      },
+      {
+        name: "Trailing stops",
+        text: "Pick Trail $ or Trail % above the stop box. The stop starts that far from your fill and moves up behind each new high (down for a short), never back. Dragging it fixes it in place.",
+      },
+      {
+        name: "Short selling",
+        text: "Sell a stock you don't own to short it; the button says Short, and Buy to cover closes it. Stops go above the price for shorts.",
+      },
+      {
+        name: "Position size calculator",
+        text: "Set Risk per trade (1% by default) and the ticket works out how many shares lose that much at your stop. Use fills it in.",
+      },
+      {
+        name: "Setup, reason, and mood",
+        text: "Tag each trade with a setup (Breakout, Pullback…), a one-line why, and how you feel, so Analysis can show what works for you.",
+      },
+      {
+        name: "Pre-trade checklist",
+        text: "Four checks: trend, stop set, reward at least 2× risk, calm. The stop and reward ones tick themselves. It never blocks a trade.",
+      },
+      {
+        name: "Take a breath",
+        text: "Right after a loss, a losing streak, or an oversized trade, a card explains why to slow down and counts down a minute before you can place it anyway.",
+      },
+    ],
+  },
+  {
+    id: "replay",
+    title: "Trade: bar replay",
+    page: "trade",
+    intro:
+      "Practice day trading on a past day, candle by candle, without knowing what comes next.",
+    features: [
+      {
+        name: "Pick a day",
+        text: "Replay on the chart toolbar picks a day (1m candles for the last 30 days, 5m and 15m for 60) and hides everything after the open.",
+      },
+      {
+        name: "Play and step",
+        text: "Play at 1× to 12×, Step one candle, or press Space and →. Indicators follow the replayed candles.",
+      },
+      {
+        name: "Practice trades",
+        text: "Buy, sell, short, and cover with a stop and target on a separate $100,000 practice balance, with a summary at the end of the day.",
+      },
+    ],
+  },
+  {
+    id: "options",
+    title: "Options",
+    page: "options",
+    intro:
+      "Calls and puts on real option chains. Options can lose all their value quickly, so get comfortable with stocks first.",
+    features: [
+      {
+        name: "Option chain",
+        text: "Calls on the left, puts on the right, for every expiration: bid, ask, volume, open interest, implied volatility, and delta, with in-the-money rows shaded.",
+      },
+      {
+        name: "Option ticket",
+        text: "Click a price to see the cost, breakeven, and Greeks. Buy at the ask, sell to close at the bid. Expired options settle by themselves.",
+      },
+      {
+        name: "Payoff diagram",
+        text: "Profit or loss at expiration across stock prices, a dashed line for today, and the breakeven. Hover to read the numbers.",
+      },
+      {
+        name: "Strategy builder",
+        text: "Straddle, strangle, bull call and bear put spreads, covered call, and iron condor with live prices, max profit and loss, breakevens, and a combined payoff chart.",
+      },
+    ],
+  },
+  {
+    id: "log",
+    title: "Log",
+    page: "log",
+    intro: "Every trade you've made.",
+    features: [
+      {
+        name: "Trade history",
+        text: "All trades with setup, reason, and automatic fills marked (stop, target, limit). Filter by stock and by side.",
+      },
+      {
+        name: "What if?",
+        text: "On a closing stock trade, opens that day's chart and shows what holding longer, holding to the close, or waiting for your target or stop would have made.",
+      },
+      {
+        name: "Reset",
+        text: "Starts the account over at $100,000. It needs a second click, so one stray click can't wipe it.",
+      },
+    ],
+  },
+  {
+    id: "analysis",
+    title: "Analysis",
+    page: "analysis",
+    intro: "How your closed trades went, and what to work on.",
+    features: [
+      {
+        name: "Stats",
+        text: "Win rate, P&L, profit factor, average win and loss, hold times, best and worst trade, and breakdowns by type, stock, time of day, setup, mood, and checklist.",
+      },
+      {
+        name: "Sharpe bar",
+        text: "A Losing / Weak / Decent / Strong bar that moves after every closed trade; click it for what it means and tips from your trades.",
+      },
+      {
+        name: "Stop habits",
+        text: "Share of stock trades with a stop, how trades ended, average loss with and without a stop, and how trades right after a loss went.",
+      },
+      {
+        name: "Weekly report card",
+        text: "Each week graded A–F on stop losses, trade size, revenge trades, and winners vs losers, with a tip.",
+      },
+      {
+        name: "Beat the bot",
+        text: "Race a rule-following bot (Dip buyer, Breakout chaser, or Trend follower) trading today's real candles.",
+      },
+      {
+        name: "P&L calendar",
+        text: "A month grid with each day's profit in green or red, weekly totals, and best and worst days. Click a day for its trades.",
+      },
+      {
+        name: "Risk dashboard",
+        text: "How much is invested, what you'd lose if every stop hit, drawdown, and bars by holding and sector, with anything over 25% flagged.",
+      },
+      {
+        name: "AI coach",
+        text: "Sends your closed trades to Gemini, which describes your strategies, patterns, and habits to try. Needs a Gemini key.",
+      },
+    ],
+  },
+  {
+    id: "strategies",
+    title: "Strategies",
+    page: "strategies",
+    intro:
+      "Write a trading plan in plain words and see how it would have done.",
+    features: [
+      {
+        name: "Plans in plain words",
+        text: "Up to five plans using RSI, moving averages, EMA or MACD crosses, Bollinger Bands, or breakouts, plus a stop, target, and max hold. The app shows how it read each one.",
+      },
+      {
+        name: "Backtest",
+        text: "Tests each plan on one or five years of daily candles for up to 10 stocks, side by side, with results by stock.",
+      },
+      {
+        name: "Loopholes",
+        text: "Flags weak spots, such as too few trades, buy-and-hold doing better, or one trade carrying the result.",
+      },
+    ],
+  },
+  {
+    id: "ideas",
+    title: "Ideas",
+    page: "suggestions",
+    intro: "Stocks worth a look, and why.",
+    features: [
+      {
+        name: "Signals",
+        text: "Scans your watchlist and holdings for RSI extremes, golden and death crosses, MACD crosses, 52-week highs and lows, volume spikes, and big moves. Each card says what could go wrong.",
+      },
+      {
+        name: "Screener",
+        text: "Filters 40 popular stocks plus your watchlist with chips like RSI under 30, above the 200-day average, or volume 2× normal.",
+      },
+      {
+        name: "Seasonality",
+        text: "How a stock usually does each month and weekday over the last 10 years.",
+      },
+    ],
+  },
+  {
+    id: "time",
+    title: "Time machine",
+    page: "time",
+    intro: "Trade through history, and see what investing would have done.",
+    features: [
+      {
+        name: "Famous stretches",
+        text: "Six real stretches, such as the 2022 bear market and NVIDIA's 2023 boom. Start with $10,000, trade at each day's close, and compare with buy-and-hold.",
+      },
+      {
+        name: "What if I'd invested",
+        text: "Pick a stock, an amount, once or monthly, and a start date to see what it would be worth today, with SPY for comparison.",
+      },
+    ],
+  },
+  {
+    id: "practice",
+    title: "Practice",
+    page: "practice",
+    intro: "Quick games to train your eye on charts.",
+    features: [
+      {
+        name: "Guess the next candle",
+        text: "A mystery chart with the name and dates hidden: guess Higher or Lower 5 days later, then see what the chart showed. Endless keeps a score and streak.",
+      },
+      {
+        name: "Daily chart",
+        text: "The same mystery chart for everyone each day, one guess, with a Share button and a daily streak.",
+      },
+      {
+        name: "Spot the pattern",
+        text: "Name the marked candle pattern from four choices. Hard mode uses all 17 patterns with no marker: find the candle yourself, then pick from six names that include a look-alike.",
+      },
+      {
+        name: "Friday predictions",
+        text: "Lock in where up to 5 stocks will close this Friday; after the close each guess is rated from Bullseye down.",
+      },
+      {
+        name: "Candle cheat sheet",
+        text: "A side panel of candle shapes and patterns with drawings, plus a How to read a candle pop-up.",
+      },
+    ],
+  },
+  {
+    id: "sentiment",
+    title: "Sentiment",
+    page: "sentiment",
+    intro: "How the market feels today.",
+    features: [
+      {
+        name: "Fear & greed gauge",
+        text: "Built from four measures: VIX, the S&P against its average, sectors above their 50-day average, and stocks against bonds.",
+      },
+      {
+        name: "Market map",
+        text: "About 50 stocks grouped by sector, green or red by today's move. Click one to open its chart.",
+      },
+      {
+        name: "Sector heatmap and headlines",
+        text: "Today's sector moves, and market headlines that Gemini can score bullish or bearish. Needs a Gemini key.",
+      },
+    ],
+  },
+  {
+    id: "terms",
+    title: "Trading terms",
+    intro: "The words this app uses, in one place.",
+    features: [
+      {
+        name: "Candle",
+        text: "One bar of the chart: where the price opened, closed, and how high and low it went. Green closed higher, red lower.",
+      },
+      {
+        name: "Stop loss",
+        text: "A price where you get out to cap a loss. Set it before you buy.",
+      },
+      {
+        name: "Take profit",
+        text: "A price where you lock in a win.",
+      },
+      {
+        name: "Trailing stop",
+        text: "A stop that follows the price as it moves your way, so a winner can't turn into a big loss.",
+      },
+      {
+        name: "Limit order",
+        text: "An order that fills only at your price or better.",
+      },
+      {
+        name: "Short",
+        text: "Selling shares you don't own to profit if the price falls; you buy them back (cover) later.",
+      },
+      {
+        name: "RSI",
+        text: "A 0–100 measure of recent moves: under 30 is oversold, over 70 overbought.",
+      },
+      {
+        name: "Moving average",
+        text: "The average close over the last N candles, drawn as a line to show the trend.",
+      },
+      {
+        name: "Win rate and profit factor",
+        text: "The share of trades that made money, and total won divided by total lost (above 1 means you made money).",
+      },
+    ],
+  },
+];
+
+/** Booklet pages: the cover, the contents, then one page per chapter. */
+export const COVER_PAGE = 0;
+export const CONTENTS_PAGE = 1;
+export const FIRST_CHAPTER_PAGE = 2;
+export const PAGE_COUNT = FIRST_CHAPTER_PAGE + GUIDE_CHAPTERS.length;
+
+/** The booklet page a chapter is on. */
+export const chapterPage = (index: number) => FIRST_CHAPTER_PAGE + index;
+
+/** Keeps a page number inside the booklet. */
+export const clampPage = (page: number) =>
+  Math.min(PAGE_COUNT - 1, Math.max(0, Math.round(page) || 0));

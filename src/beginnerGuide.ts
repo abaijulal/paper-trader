@@ -13,6 +13,10 @@ export interface PageGuide {
 
 /** Keyed by page name (the part after # in the address). Start here is a guide already. */
 export const PAGE_GUIDES: Record<string, PageGuide> = {
+  guide: {
+    title: "Guide: the whole app in one booklet",
+    text: "Turn pages with Next and Previous or the ← → keys. Contents jumps to a chapter, and each chapter's link at the bottom opens that page of the app.",
+  },
   home: {
     title: "Home: your account at a glance",
     text: "Account value is your cash plus what your stocks are worth right now. Below it are the stocks you own and your latest trades; click a stock to open its chart.",

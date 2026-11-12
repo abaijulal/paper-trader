@@ -19,6 +19,13 @@
         </svg>
         <span>Start here</span>
       </a>
+      <a href="#guide" data-page="guide">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z" />
+          <path d="M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z" />
+        </svg>
+        <span>Guide</span>
+      </a>
       <a href="#home" data-page="home">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />
@@ -2363,7 +2370,7 @@
             <button type="button" class="primary-button" id="strategy-run">
               Test my strategies
             </button>
-            <p class="status" id="strategy-status" role="status"></p>
+            <p class="status" id="strategies-status" role="status"></p>
           </div>
         </section>
 
@@ -2427,6 +2434,22 @@
               </table>
             </div>
           </section>
+        </div>
+      </main>
+
+      <main class="page page-scroll" id="page-booklet" hidden>
+        <div class="booklet">
+          <article
+            class="booklet-page"
+            id="booklet-page"
+            tabindex="-1"
+            aria-live="polite"
+          ></article>
+          <nav class="booklet-nav" aria-label="Turn pages">
+            <button type="button" id="booklet-prev">← Previous</button>
+            <span class="muted" id="booklet-number"></span>
+            <button type="button" id="booklet-next">Next →</button>
+          </nav>
         </div>
       </main>
 

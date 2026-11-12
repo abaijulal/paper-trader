@@ -90,7 +90,7 @@ export function createStrategiesPage(): Page {
   const addButton = element<HTMLButtonElement>("strategy-add");
   const stocks = element<HTMLInputElement>("strategy-stocks");
   const period = element<HTMLSelectElement>("strategy-period");
-  const status = element("strategy-status");
+  const status = element("strategies-status");
   const runButton = element<HTMLButtonElement>("strategy-run");
   const draft = loadDraft();
   let tested: Tested[] = [];

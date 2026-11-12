@@ -1,6 +1,7 @@
 import "./style.css";
 import { element, type Page, repeat, showToast } from "./dom";
 import { createAnalysisPage } from "./pages/analysis";
+import { createGuidePage } from "./pages/guide";
 import { createHomePage } from "./pages/home";
 import { createIdeasPage } from "./pages/ideas";
 import { createLearnPage } from "./pages/learn";
@@ -42,6 +43,7 @@ function openOptions(symbol: string) {
 
 const pages: Record<string, { page: Page; elementId: string }> = {
   learn: { page: createLearnPage(openSymbol), elementId: "page-learn" },
+  guide: { page: createGuidePage(), elementId: "page-booklet" },
   home: {
     page: createHomePage(openSymbol, openOptions, (weekStart) => {
       analysis.openReport(weekStart);
