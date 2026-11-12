@@ -26,7 +26,7 @@ import {
   fetchQuotes,
   type Timeframe,
 } from "../marketApi";
-import { equity, openPnl, unrealizedPnl } from "../portfolio";
+import { equity, openPnl, trailText, unrealizedPnl } from "../portfolio";
 import { onStoreChange, setQuotes, store } from "../store";
 import { createWatchlistPanel } from "../watchlistPanel";
 import { createAlertsPanel } from "../alertsPanel";
@@ -239,7 +239,12 @@ export function createTradePage(
           cell(formatMoney(position.averageCost)),
           cell(formatMoney(price)),
           cell(formatMoney(position.quantity * price)),
-          planCell(position.stopLoss, "down"),
+          position.trail && position.stopLoss !== undefined
+            ? cell(
+                `${formatMoney(position.stopLoss)} · trails ${trailText(position.trail)}`,
+                "down",
+              )
+            : planCell(position.stopLoss, "down"),
           planCell(position.takeProfit, "up"),
           cell(
             `${formatSignedMoney(pnl)} (${formatPercent(pnl / (position.averageCost * Math.abs(position.quantity)))})`,

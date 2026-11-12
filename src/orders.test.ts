@@ -236,3 +236,106 @@ describe("short positions", () => {
     expect(after.positions.AAPL.quantity).toBe(-10);
   });
 });
+
+describe("trailing stops", () => {
+  const trailing = (amount: number, unit: "$" | "%") =>
+    placeMarketOrder(
+      newAccount(),
+      buy(10, { trail: { amount, unit } }),
+      200,
+      1,
+    );
+
+  it("starts the stop the trail's distance below the fill price", () => {
+    expect(trailing(0.5, "$").positions.AAPL.stopLoss).toBe(199.5);
+    expect(trailing(2, "%").positions.AAPL.stopLoss).toBe(196);
+  });
+
+  it("moves up with new highs and never back down", () => {
+    let account = trailing(0.5, "$");
+    for (const price of [201, 200.7, 202.25, 201.9]) {
+      account = processOrders(account, { AAPL: price }, 2).account;
+    }
+    expect(account.positions.AAPL.stopLoss).toBe(201.75);
+  });
+
+  it("sells when the price falls the trail's distance from its high", () => {
+    let account = trailing(0.5, "$");
+    account = processOrders(account, { AAPL: 203 }, 2).account;
+    const { account: after, events } = processOrders(
+      account,
+      { AAPL: 202.5 },
+      3,
+    );
+    expect(after.positions.AAPL).toBeUndefined();
+    expect(after.trades[0]).toMatchObject({ trigger: "stop", price: 202.5 });
+    expect(events[0].message).toContain("Trailing stop hit");
+  });
+
+  it("follows a short downward", () => {
+    let account = placeMarketOrder(
+      newAccount(),
+      { ...buy(5, { trail: { amount: 1, unit: "$" } }), side: "sell" },
+      200,
+      1,
+    );
+    expect(account.positions.AAPL.stopLoss).toBe(201);
+    account = processOrders(account, { AAPL: 195 }, 2).account;
+    account = processOrders(account, { AAPL: 195.6 }, 3).account;
+    expect(account.positions.AAPL.stopLoss).toBe(196);
+  });
+
+  it("starts a limit buy's trail from the fill price", () => {
+    let account = placeLimitOrder(
+      newAccount(),
+      buy(10, { trail: { amount: 1, unit: "$" } }),
+      190,
+      1,
+    );
+    account = processOrders(account, { AAPL: 189 }, 2).account;
+    expect(account.positions.AAPL.stopLoss).toBe(188);
+  });
+
+  it("keeps trailing when only the target changes, and becomes fixed when the stop is dragged", () => {
+    const account = trailing(0.5, "$");
+    const targetOnly = setExitPlan(
+      account,
+      "AAPL",
+      { stopLoss: 199.5, takeProfit: 220 },
+      200,
+    );
+    expect(targetOnly.positions.AAPL.trail).toEqual({ amount: 0.5, unit: "$" });
+    const dragged = setExitPlan(account, "AAPL", { stopLoss: 195 }, 200);
+    expect(dragged.positions.AAPL.trail).toBeUndefined();
+    expect(
+      processOrders(dragged, { AAPL: 210 }, 2).account.positions.AAPL,
+    ).toMatchObject({ stopLoss: 195 });
+  });
+
+  it("rejects a trail of zero or one wider than the price", () => {
+    expect(() =>
+      placeLimitOrder(
+        newAccount(),
+        buy(1, { trail: { amount: 0, unit: "$" } }),
+        190,
+        1,
+      ),
+    ).toThrow("like 0.50");
+    expect(() =>
+      setExitPlan(
+        trailing(0.5, "$"),
+        "AAPL",
+        { stopLoss: 199.5, trail: { amount: 0, unit: "$" } },
+        200,
+      ),
+    ).toThrow("like 0.50");
+    expect(() =>
+      setExitPlan(
+        trailing(0.5, "$"),
+        "AAPL",
+        { stopLoss: 199.5, trail: { amount: 60, unit: "%" } },
+        200,
+      ),
+    ).toThrow("under 50%");
+  });
+});

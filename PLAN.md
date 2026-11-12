@@ -96,6 +96,7 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-09: Market map on the Sentiment page: about 50 popular stocks grouped by sector like Finviz's heatmap, green or red by today's move (full color at ±3%), best sector first, with a one-line summary (how many are up, strongest and weakest sector). Hover for the name and price; click a stock to open its chart. Refreshes every 30 seconds while the page is open. Claude checked it with live prices and the click to the chart. Not yet tried by Advait.
 - 2026-11-09: Weekly review card at the top of Home: a look back at last week (Monday to Sunday) with P&L, trades, win rate, the report card's overall grade, best and worst trade, the habits graded C or lower with their numbers, and one thing to work on this week. "Full report card" opens that week on Analysis; "Got it" hides the card until the next week. Hidden when last week had no trades. Claude checked it with the test account's real trades, the report link, and Got it. Not yet tried by Advait.
 - 2026-11-12: Fixed the 4 bugs from the 11/10 agent run. The unknown-ticker error (ZZZZQ) now clears when you change pages. The Analysis Beginner tips count option trades like the stats beside them. The stop stat is relabeled "Stock trades with a stop" with a count, like "50% (1 of 2)", since options can't carry a stop. The SMA legend follows the replayed candles. Claude checked all four in the browser; 3 new tests. Advait checked the ZZZZQ fix.
+- 2026-11-12: Trailing stops. The ticket's exit plan has a Price / Trail $ / Trail % switch; a trail starts its stop that far from the fill price (for limit orders, the real fill) and moves it up behind each new high (down for shorts), never back. The chart line reads "Trail $0.50" and the Stop column "$759.23 · trails $0.50"; the toast says "Trailing stop hit". Dragging the stop line fixes it in place; changing only the target keeps it trailing. Not in bar replay. 7 tests; Claude checked it live on SPY, and Advait tried it (the line followed SPY up and held on dips).
 
 ## Next
 
@@ -113,7 +114,7 @@ Next time:
 4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
 5. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
 
-Later ideas: short selling, limit and stop orders, indicators (moving averages, RSI, MACD), watchlist, a real name, hosting on Vercel so classmates can open a link.
+Later ideas: trailing stops in bar replay, bracket orders (stop and target cancel each other), an earnings calendar, keyboard shortcuts, a real name.
 
 ## Validation plan
 

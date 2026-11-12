@@ -7,6 +7,8 @@ import {
   type Order,
   type PendingOrder,
   placeMarketOrder,
+  type Position,
+  trailingStop,
 } from "./portfolio";
 
 /** The setups offered when opening a trade, so Analysis can compare how each works for you. */
@@ -55,6 +57,23 @@ export function checkExitPlan(
   const long = direction === "long";
   const where = (side: "below" | "above") =>
     `${side} the price (${formatMoney(price)})`;
+  if (plan.trail) {
+    const { amount, unit } = plan.trail;
+    if (!(amount > 0)) {
+      throw new Error(
+        unit === "%"
+          ? "Enter how far the stop trails as a percent, like 2."
+          : "Enter how far the stop trails in dollars, like 0.50.",
+      );
+    }
+    if (unit === "%" ? amount >= 50 : long && amount >= price) {
+      throw new Error(
+        unit === "%"
+          ? "Keep the trail under 50% of the price."
+          : `Keep the trail under the price (${formatMoney(price)}).`,
+      );
+    }
+  }
   if (plan.stopLoss !== undefined) {
     if (!(plan.stopLoss > 0)) {
       throw new Error("The stop loss must be a price above $0.");
@@ -74,7 +93,11 @@ export function checkExitPlan(
   }
 }
 
-/** Sets (or clears, with undefined values) the stop and target on a position. */
+/**
+ * Sets (or clears, with undefined values) the stop and target on a position.
+ * A trailing stop keeps trailing while the stop stays where it was (say, only
+ * the target moved); a stop moved by hand becomes a fixed stop.
+ */
 export function setExitPlan(
   account: Account,
   symbol: string,
@@ -84,15 +107,34 @@ export function setExitPlan(
   const position = account.positions[symbol];
   if (!position) throw new Error(`You have no ${symbol} position.`);
   checkExitPlan(price, plan, position.quantity > 0 ? "long" : "short");
-  const { stopLoss: _stop, takeProfit: _target, ...rest } = position;
-  const updated = { ...rest };
-  if (plan.stopLoss !== undefined) {
-    Object.assign(updated, { stopLoss: plan.stopLoss });
-  }
-  if (plan.takeProfit !== undefined) {
-    Object.assign(updated, { takeProfit: plan.takeProfit });
-  }
+  const {
+    stopLoss: _stop,
+    takeProfit: _target,
+    trail: _trail,
+    ...rest
+  } = position;
+  const updated: Position = { ...rest };
+  if (plan.stopLoss !== undefined) updated.stopLoss = plan.stopLoss;
+  if (plan.takeProfit !== undefined) updated.takeProfit = plan.takeProfit;
+  const trail =
+    plan.trail ??
+    (plan.stopLoss !== undefined && plan.stopLoss === position.stopLoss
+      ? position.trail
+      : undefined);
+  if (trail) updated.trail = trail;
   return { ...account, positions: { ...account.positions, [symbol]: updated } };
+}
+
+/**
+ * Moves a trailing stop up behind a long (down above a short) when the price
+ * makes a new best; never back. Other positions come back unchanged.
+ */
+export function followPrice(position: Position, price: number): Position {
+  if (!position.trail || position.stopLoss === undefined) return position;
+  const long = position.quantity > 0;
+  const next = trailingStop(price, position.trail, long);
+  const better = long ? next > position.stopLoss : next < position.stopLoss;
+  return better ? { ...position, stopLoss: next } : position;
 }
 
 function checkLimit(
@@ -240,10 +282,17 @@ export function processOrders(
     }
   }
 
-  for (const position of Object.values(current.positions)) {
-    const price = prices[position.symbol];
+  for (const held of Object.values(current.positions)) {
+    const price = prices[held.symbol];
     if (price === undefined) continue;
-    const long = position.quantity > 0;
+    const long = held.quantity > 0;
+    const position = followPrice(held, price);
+    if (position !== held) {
+      current = {
+        ...current,
+        positions: { ...current.positions, [held.symbol]: position },
+      };
+    }
     const shares = Math.abs(position.quantity);
     const stopHit =
       position.stopLoss !== undefined &&
@@ -262,7 +311,7 @@ export function processOrders(
     );
     const pnl = current.trades[0].realizedPnl ?? 0;
     events.push({
-      message: `${trigger === "stop" ? "Stop loss" : "Take profit"} hit: ${long ? "sold" : "bought back"} ${shares} ${position.symbol} at ${formatMoney(price)} (${pnl >= 0 ? "+" : "−"}${formatMoney(Math.abs(pnl))}).`,
+      message: `${trigger === "stop" ? (position.trail ? "Trailing stop" : "Stop loss") : "Take profit"} hit: ${long ? "sold" : "bought back"} ${shares} ${position.symbol} at ${formatMoney(price)} (${pnl >= 0 ? "+" : "−"}${formatMoney(Math.abs(pnl))}).`,
       tone: pnl >= 0 ? "up" : "down",
     });
     // Orders to close shares that were just closed can never fill.

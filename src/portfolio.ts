@@ -8,10 +8,35 @@ const STORAGE_KEY = "paper-account-v1";
 
 export type Side = "buy" | "sell";
 
+/** How far a trailing stop stays behind the best price: dollars, or a percent of the price. */
+export interface Trail {
+  amount: number;
+  unit: "$" | "%";
+}
+
 /** Where to get out automatically: sell everything if price falls to the stop or rises to the target. */
 export interface ExitPlan {
   stopLoss?: number;
   takeProfit?: number;
+  /** When set, the stop follows the price: up behind a long, down above a short, never back. */
+  trail?: Trail;
+}
+
+/** The stop a trail puts behind (long) or above (short) `price`. */
+export function trailingStop(
+  price: number,
+  trail: Trail,
+  long: boolean,
+): number {
+  const gap = trail.unit === "%" ? (price * trail.amount) / 100 : trail.amount;
+  return roundCents(long ? price - gap : price + gap);
+}
+
+/** "$0.50" or "2%", for labels. */
+export function trailText(trail: Trail): string {
+  return trail.unit === "%"
+    ? `${trail.amount}%`
+    : `$${trail.amount.toFixed(2)}`;
 }
 
 export interface Position extends ExitPlan {
@@ -66,6 +91,7 @@ export interface Trade {
   /** The exit plan in force: set by a buy, or held by the position when it was sold. */
   stopLoss?: number;
   takeProfit?: number;
+  trail?: Trail;
 }
 
 /** A limit order waiting for the price to reach `limitPrice`. */
@@ -273,12 +299,24 @@ export function placeMarketOrder(
 
   const positions = { ...account.positions };
   // An opening order may set a new exit plan; otherwise the position keeps the one it had.
+  // A trailing stop starts from the fill price, which for a limit order is
+  // only known now.
   const plan: ExitPlan =
-    opening && (order.stopLoss !== undefined || order.takeProfit !== undefined)
-      ? withoutEmpty({ stopLoss: order.stopLoss, takeProfit: order.takeProfit })
+    opening &&
+    (order.stopLoss !== undefined ||
+      order.takeProfit !== undefined ||
+      order.trail !== undefined)
+      ? withoutEmpty({
+          stopLoss: order.trail
+            ? trailingStop(price, order.trail, side === "buy")
+            : order.stopLoss,
+          takeProfit: order.takeProfit,
+          trail: order.trail,
+        })
       : withoutEmpty({
           stopLoss: held?.stopLoss,
           takeProfit: held?.takeProfit,
+          trail: held?.trail,
         });
   if (after !== 0) {
     positions[symbol] = { symbol, quantity: after, averageCost, ...plan };

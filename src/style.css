@@ -4973,3 +4973,27 @@ td.trade-why {
   background: none;
   cursor: pointer;
 }
+
+/* Price / Trail $ / Trail % above the ticket's stop box. */
+.stop-kind-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.stop-kind-row .segmented {
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 0;
+}
+
+.stop-kind-row .segmented button {
+  white-space: nowrap;
+  padding: 6px 4px;
+}
+
+.stop-kind-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+}

@@ -1147,6 +1147,33 @@
             </div>
             <details class="ticket-plan" id="ticket-plan">
               <summary>Exit plan &amp; setup (for new trades)</summary>
+              <div class="stop-kind-row">
+                <div class="segmented" role="group" aria-label="Stop type">
+                  <button
+                    type="button"
+                    data-stop-kind="price"
+                    aria-pressed="true"
+                  >
+                    Price
+                  </button>
+                  <button
+                    type="button"
+                    data-stop-kind="$"
+                    aria-pressed="false"
+                    title="The stop follows the price up, staying this many dollars below its high"
+                  >
+                    Trail $
+                  </button>
+                  <button
+                    type="button"
+                    data-stop-kind="%"
+                    aria-pressed="false"
+                    title="The stop follows the price up, staying this percent below its high"
+                  >
+                    Trail %
+                  </button>
+                </div>
+              </div>
               <div class="ticket-row" id="ticket-plan-row">
                 <label class="field-label">
                   <span class="label-with-info" id="ticket-stop-name"
@@ -1175,6 +1202,7 @@
                   />
                 </label>
               </div>
+              <p class="muted stop-kind-note" id="stop-kind-note" hidden></p>
               <p class="muted plan-math" id="ticket-risk"></p>
               <div class="size-calc" id="size-calc">
                 <div class="size-risk-row">

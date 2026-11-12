@@ -26,9 +26,12 @@ import {
   type Order,
   placeMarketOrder,
   type Side,
+  type Trail,
   buyingPower,
   equity,
   isOpening,
+  trailingStop,
+  trailText,
 } from "./portfolio";
 import { revengeWarnings } from "./revengeGuard";
 import { setAccount, store } from "./store";
@@ -103,6 +106,74 @@ export function createOrderTicket(
   const status = element("order-status");
   const planStatus = element("plan-status");
 
+  // ---------- Stop type: a price, or a trail in $ or % ----------
+
+  let stopKind: "price" | Trail["unit"] = "price";
+
+  /** The trail typed in the stop box, when the stop type is a trail. */
+  function ticketTrail(): Trail | undefined {
+    if (stopKind === "price") return undefined;
+    const text = input("ticket-stop").value.trim();
+    if (text === "") return undefined;
+    const amount = Number(text);
+    if (!(amount > 0)) {
+      throw new Error(
+        stopKind === "%"
+          ? "Enter how far the stop trails as a percent, like 2."
+          : "Enter how far the stop trails in dollars, like 0.50.",
+      );
+    }
+    return { amount, unit: stopKind };
+  }
+
+  /**
+   * The stop price the ticket would set from `entry`: the typed price, or
+   * where a trail starts (below a buy, above a short).
+   */
+  function ticketStop(entry: number | undefined, long = true) {
+    const trail = ticketTrail();
+    if (trail) return entry ? trailingStop(entry, trail, long) : undefined;
+    return stopKind === "price"
+      ? optionalPrice("ticket-stop", "stop loss")
+      : undefined;
+  }
+
+  function setStopKind(kind: typeof stopKind) {
+    stopKind = kind;
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-stop-kind]")
+      .forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.stopKind === kind),
+        ),
+      );
+    input("ticket-stop").placeholder =
+      kind === "price"
+        ? "Optional"
+        : kind === "$"
+          ? "Trail, e.g. 0.50"
+          : "Trail, e.g. 2";
+    input("ticket-stop").step = kind === "%" ? "0.1" : "0.01";
+    render();
+  }
+
+  /** Under the stop box: where a trail starts and how it moves. */
+  function renderStopNote(entry: number | undefined) {
+    const note = element("stop-kind-note");
+    let trail: Trail | undefined;
+    try {
+      trail = ticketTrail();
+    } catch {
+      trail = undefined;
+    }
+    note.hidden = stopKind === "price";
+    note.textContent =
+      trail && entry
+        ? `Starts at ${formatMoney(trailingStop(entry, trail, true))} on a buy and moves up ${trailText(trail)} behind each new high. It never moves down.`
+        : `Type how far the stop stays behind the price, in ${stopKind === "%" ? "percent" : "dollars"}.`;
+  }
+
   // ---------- Mood and pre-trade checklist ----------
 
   let mood: string | null = null;
@@ -120,7 +191,7 @@ export function createOrderTicket(
     let stop: number | undefined;
     let target: number | undefined;
     try {
-      stop = optionalPrice("ticket-stop", "stop loss");
+      stop = ticketStop(entry);
       target = optionalPrice("ticket-target", "take profit");
     } catch {
       // A half-typed price counts as not set yet.
@@ -227,10 +298,18 @@ export function createOrderTicket(
     try {
       // A stop, target, and setup belong to trades that open (or add to) a position.
       const opening = isOpening(store.account, data.symbol, side);
+      // A limit order's trail is checked from its limit price; either way it
+      // restarts from the real fill price when the order fills.
+      const entry =
+        orderType === "limit"
+          ? optionalPrice("limit-price", "limit price")
+          : data.price;
+      const trail = opening ? ticketTrail() : undefined;
       const plan: ExitPlan = opening
         ? {
-            stopLoss: optionalPrice("ticket-stop", "stop loss"),
+            stopLoss: ticketStop(entry, side === "buy"),
             takeProfit: optionalPrice("ticket-target", "take profit"),
+            ...(trail ? { trail } : {}),
           }
         : {};
       const order: Order = {
@@ -379,7 +458,7 @@ export function createOrderTicket(
     try {
       if (entry) {
         planText = riskReward(entry, shares, {
-          stopLoss: optionalPrice("ticket-stop", "stop loss"),
+          stopLoss: ticketStop(entry),
           takeProfit: optionalPrice("ticket-target", "take profit"),
         });
       }
@@ -387,6 +466,7 @@ export function createOrderTicket(
       // A half-typed price; say nothing until it's a number.
     }
     element("ticket-risk").textContent = planText;
+    renderStopNote(entry);
     renderSize(entry);
     renderMoodAndChecklist(entry);
     element("order-holding").textContent = held
@@ -413,11 +493,14 @@ export function createOrderTicket(
           input(id).value = value === undefined ? "" : value.toFixed(2);
         }
       }
-      element("plan-risk").textContent = riskReward(
-        held.averageCost,
-        held.quantity,
-        held,
-      ).replace("Risking", "From your average cost: risking");
+      element("plan-risk").textContent =
+        riskReward(held.averageCost, held.quantity, held).replace(
+          "Risking",
+          "From your average cost: risking",
+        ) +
+        (held.trail
+          ? `. The stop trails ${trailText(held.trail)} behind the ${held.quantity > 0 ? "high" : "low"}; drag it or type a new stop to fix it in place.`
+          : "");
     }
 
     // Chart lines for this symbol
@@ -427,7 +510,7 @@ export function createOrderTicket(
         id: "stop",
         price: held.stopLoss,
         color: STOP_COLOR,
-        title: "Stop",
+        title: held.trail ? `Trail ${trailText(held.trail)}` : "Stop",
       });
     }
     if (held?.takeProfit !== undefined) {
@@ -503,7 +586,7 @@ export function createOrderTicket(
     const result = element("size-result");
     let stop: number | undefined;
     try {
-      stop = optionalPrice("ticket-stop", "stop loss");
+      stop = ticketStop(entry);
     } catch {
       stop = undefined;
     }
@@ -611,6 +694,13 @@ export function createOrderTicket(
     }
   });
   element("plan-clear").addEventListener("click", () => savePlan({}));
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-stop-kind]")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        setStopKind(button.dataset.stopKind as typeof stopKind),
+      ),
+    );
   element("tab-positions").addEventListener("click", () =>
     showTab("positions"),
   );
