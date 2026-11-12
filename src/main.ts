@@ -78,6 +78,8 @@ function route() {
     element(pages[currentPage].elementId).hidden = true;
   }
   currentPage = next;
+  // A search error belongs to the page it happened on.
+  showSearchError(null);
   element(pages[next].elementId).hidden = false;
   pageGuide.show(next);
   pages[next].page.show();

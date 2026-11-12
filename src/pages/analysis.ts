@@ -19,6 +19,7 @@ import {
   type ClosedTrade,
   closedTrades,
   formatDuration,
+  stopShareText,
   type TradeGroup,
   tradeStats,
 } from "../tradeStats";
@@ -252,8 +253,7 @@ export function createAnalysisPage(): AnalysisPage {
     );
     element("setup-tip").hidden = closed.some((trade) => trade.setup);
 
-    element("stat-stop-share").textContent =
-      stats.stopShare === null ? "—" : `${Math.round(stats.stopShare * 100)}%`;
+    element("stat-stop-share").textContent = stopShareText(closed);
     element("stat-exits").textContent =
       `${stats.exits.stop} / ${stats.exits.target} / ${stats.exits["by hand"]}`;
     const loss = (value: number | null) =>
@@ -275,8 +275,8 @@ export function createAnalysisPage(): AnalysisPage {
       `${Math.round((group.winRate ?? 0) * 100)}% won (${group.trades} trade${group.trades === 1 ? "" : "s"})`;
     element("stat-after-loss").textContent =
       afterLoss.trades === 0
-        ? "No trades opened within 15 minutes of a loss so far."
-        : `Trades opened within 15 minutes of a loss: ${won(afterLoss)}` +
+        ? "No stock trades opened within 15 minutes of a loss so far."
+        : `Stock trades opened within 15 minutes of a loss: ${won(afterLoss)}` +
           (others.trades > 0 ? `, vs ${won(others)} at other times.` : ".");
   }
 

@@ -95,19 +95,14 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-09: Options strategy builder: a Chain / Strategy builder switch on the Options page. Pick a straddle, strangle, bull call spread, bear put spread, covered call, or iron condor; strikes start near today's price and each leg fills with the live bid or ask. Shows the legs, what you pay or collect, max profit, max loss (or "No limit"), breakevens, a "Bets on" line, and the combined payoff chart. Straddles and strangles (buy-only) can be placed in one click, all legs or none; strategies that sell options are study-only because the account can't sell options. Claude checked the numbers by hand in tests, placed a straddle, and checked that a too-big order places nothing. Not yet tried by Advait.
 - 2026-11-09: Market map on the Sentiment page: about 50 popular stocks grouped by sector like Finviz's heatmap, green or red by today's move (full color at ±3%), best sector first, with a one-line summary (how many are up, strongest and weakest sector). Hover for the name and price; click a stock to open its chart. Refreshes every 30 seconds while the page is open. Claude checked it with live prices and the click to the chart. Not yet tried by Advait.
 - 2026-11-09: Weekly review card at the top of Home: a look back at last week (Monday to Sunday) with P&L, trades, win rate, the report card's overall grade, best and worst trade, the habits graded C or lower with their numbers, and one thing to work on this week. "Full report card" opens that week on Analysis; "Got it" hides the card until the next week. Hidden when last week had no trades. Claude checked it with the test account's real trades, the report link, and Got it. Not yet tried by Advait.
+- 2026-11-12: Fixed the 4 bugs from the 11/10 agent run. The unknown-ticker error (ZZZZQ) now clears when you change pages. The Analysis Beginner tips count option trades like the stats beside them. The stop stat is relabeled "Stock trades with a stop" with a count, like "50% (1 of 2)", since options can't carry a stop. The SMA legend follows the replayed candles. Claude checked all four in the browser; 3 new tests. Advait checked the ZZZZQ fix.
 
 ## Next
 
 Next time:
 
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
-0. Fix the 4 bugs the 11/10 agent run found and Claude reproduced, each with a regression test:
-   - The ZZZZQ error stays on every page.
-   - The Beginner tip on Analysis says 3 closed trades when there are 6.
-   - "Trades with a stop" leaves out options.
-   - The SMA legend shows the live value during replay.
-
-   Then decide on half-cent fills, the two clocks, and the unreproduced leads in the report.
+0. Decide on half-cent fills, the two clocks, and the unreproduced leads in the 11/10 report.
 0. When Advait wants it: the first scripted browser check (golden week on the weekly review card); see Validation plan.
 0. Maybe later: Option 2 for strategies, letting the account sell options (with collateral) so spreads, covered calls, and condors can be placed.
 0. Advait wants more features before putting the app online (11/4).
@@ -288,3 +283,4 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - **2026-11-03: What if put trades at the end of the day.** The server labels candles with New York clock time written as UTC (so the chart axis reads 9:30–4:00), but trades are stored in real time, so a 12:58 sale was compared with candles 5 hours off. Trade times are now converted to the New York clock before comparing (handles daylight saving); a regression test covers it.
 - **2026-11-06: "Today's change" was wrong on 5m, 15m, 1h, and 1D charts.** Yahoo's chartPreviousClose is the close before the chart's whole range, so on a 5-day chart "today" meant 5 days and on 1D it meant a year (AAPL showed +27% "today"). Found while building the extra charts. The server now uses the previous trading day's last close from the candles, falling back to Yahoo's number for one-day charts; a regression test covers it.
 - **2026-11-10: Weekly review tests missed 3 of 7 planted bugs.** Counting a break-even trade as a win, and putting B or C habits on the wrong side of the "slipped" list, all left the tests passing. The code was right (a browser run with a break-even trade showed a 33% win rate, as expected), but nothing would have warned of a change. New tests catch all 7.
+- **2026-11-12: Replay indicators read live prices.** Starting replay while a 2-second live price check was still loading let that check land afterward and append today's candles to the replayed day, so the SMA legend (and later replay candles, which were older) went wrong. The check now drops its answer once replay is active. The legend also only redrew on live quotes, so replay steps now redraw it. During this check, replay candles sat in the right third of the chart; this may be the unreproduced "squeezed chart" (F1).

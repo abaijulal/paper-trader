@@ -290,3 +290,17 @@ export function formatDuration(minutes: number): string {
   if (minutes < 60 * 36) return `${(minutes / 60).toFixed(1)} hr`;
   return `${(minutes / 1440).toFixed(1)} days`;
 }
+
+/**
+ * "67% (2 of 3)" for the stock and short trades that had a stop, or "—".
+ * Options can't carry a stop, so they're left out, and the count shows which
+ * trades the share is of.
+ */
+export function stopShareText(closed: ClosedTrade[]): string {
+  const stocks = closed.filter(
+    (trade) => trade.kind === "stock" || trade.kind === "short",
+  );
+  if (stocks.length === 0) return "—";
+  const withStop = stocks.filter((trade) => trade.hadStop).length;
+  return `${Math.round((withStop / stocks.length) * 100)}% (${withStop} of ${stocks.length})`;
+}

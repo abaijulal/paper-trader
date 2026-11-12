@@ -130,4 +130,22 @@ describe("advice from your own trades", () => {
       "With only 3 closed trades, these numbers can swing a lot. Keep trading before reading too much into them.",
     ]);
   });
+
+  it("counts closed option trades like the Analysis stats do", () => {
+    const contract = {
+      contractSymbol: "TSLA261120C00400000",
+      type: "call" as const,
+      strike: 400,
+      expiration: Date.UTC(2026, 10, 20) / 1000,
+    };
+    const account = accountWith(
+      trade("SPY", "buy", 500, { stopLoss: 490 }),
+      trade("SPY", "sell", 505, { realizedPnl: 5 }),
+      trade("TSLA", "buy", 4, { contract }),
+      trade("TSLA", "sell", 5, { contract, realizedPnl: 100 }),
+    );
+    expect(adviceFor("analysis", account).join(" ")).toContain(
+      "With only 2 closed trades",
+    );
+  });
 });

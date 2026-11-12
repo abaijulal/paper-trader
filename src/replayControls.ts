@@ -70,6 +70,8 @@ interface ReplayHooks {
   onEnter: () => void;
   /** Called when the session ends: the Trade page goes back to live (reloading the chart unless told not to). */
   onExit: (reload: boolean) => void;
+  /** Called after each redraw, so things read from the chart (the indicator legend) follow the replayed candles. */
+  onRender: () => void;
 }
 
 /** Bar replay: pick a past day, then play or step through it and trade with a practice balance. */
@@ -266,6 +268,7 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
 
   function render() {
     if (!session) return;
+    hooks.onRender();
     const candle = currentCandle(session);
     const dayCandles = session.candles.length - session.startIndex;
     const shown = session.cursor - session.startIndex + 1;

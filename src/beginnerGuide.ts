@@ -1,5 +1,6 @@
 import { activitySince } from "./lessons";
 import type { Account } from "./portfolio";
+import { closedTrades } from "./tradeStats";
 
 /** Beginner adds guide cards and advice on top of the app; Advanced is the app as it is. */
 export type Mode = "beginner" | "advanced";
@@ -58,11 +59,11 @@ const MAX_ADVICE = 2;
 const money = (amount: number) => `$${Math.abs(amount).toFixed(2)}`;
 
 /**
- * Up to two pieces of advice for a page, drawn from the learner's own stock
+ * Up to two pieces of advice for a page, drawn from the learner's own
  * trades and positions. Empty when nothing stands out.
  */
 export function adviceFor(page: string, account: Account): string[] {
-  const { trades, closed } = activitySince(account, 0);
+  const { trades } = activitySince(account, 0);
   const advice: string[] = [];
   const on = (...pages: string[]) => pages.includes(page);
 
@@ -111,12 +112,15 @@ export function adviceFor(page: string, account: Account): string[] {
     );
   }
 
-  const wins = closed.filter((trade) => trade.pnl > 0);
-  const losses = closed.filter((trade) => trade.pnl < 0);
-  const average = (list: typeof closed) =>
+  // Analysis counts options too, so its tips must use the same closed trades
+  // as the stats beside them (an 11/10 agent run saw "3" next to "6").
+  const allClosed = closedTrades(account.trades);
+  const wins = allClosed.filter((trade) => trade.pnl > 0);
+  const losses = allClosed.filter((trade) => trade.pnl < 0);
+  const average = (list: typeof allClosed) =>
     list.reduce((sum, trade) => sum + trade.pnl, 0) / list.length;
   if (
-    closed.length >= 3 &&
+    allClosed.length >= 3 &&
     wins.length > 0 &&
     losses.length > 0 &&
     Math.abs(average(losses)) > average(wins) &&
@@ -127,9 +131,9 @@ export function adviceFor(page: string, account: Account): string[] {
     );
   }
 
-  if (closed.length > 0 && closed.length < 5 && on("analysis")) {
+  if (allClosed.length > 0 && allClosed.length < 5 && on("analysis")) {
     advice.push(
-      `With only ${closed.length} closed trade${closed.length === 1 ? "" : "s"}, these numbers can swing a lot. Keep trading before reading too much into them.`,
+      `With only ${allClosed.length} closed trade${allClosed.length === 1 ? "" : "s"}, these numbers can swing a lot. Keep trading before reading too much into them.`,
     );
   }
 

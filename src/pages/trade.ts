@@ -83,6 +83,7 @@ export function createTradePage(
       ticket.attachLineDrag();
       if (reload) void loadView(symbol, timeframe);
     },
+    onRender: () => indicators.refreshLegend(),
   });
 
   const alertsPanel = createAlertsPanel(chart, () => symbol);
@@ -138,7 +139,14 @@ export function createTradePage(
     const version = viewVersion;
     try {
       const data = await fetchChart(symbol, timeframe);
-      if (version !== viewVersion || data.symbol !== current?.symbol) return;
+      // Replay may have started while this was loading; today's candles would
+      // land on the replayed day and the indicators would read live prices.
+      if (
+        version !== viewVersion ||
+        data.symbol !== current?.symbol ||
+        replay.isActive()
+      )
+        return;
       chart.update(data.candles);
       applyQuote(data);
     } catch {

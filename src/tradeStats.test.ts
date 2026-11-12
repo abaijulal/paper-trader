@@ -4,6 +4,7 @@ import {
   closedTrades,
   formatDuration,
   sessionOf,
+  stopShareText,
   tradeStats,
 } from "./tradeStats";
 
@@ -187,5 +188,30 @@ describe("short trades", () => {
       holdMinutes: 180,
     });
     expect(tradeStats([closed]).byKind[0].name).toBe("Shorts");
+  });
+});
+
+describe("stop share label", () => {
+  it("names which trades it counts, leaving out options", () => {
+    const contract = {
+      contractSymbol: "AAPL261030C00350000",
+      type: "call" as const,
+      strike: 350,
+      expiration: Date.UTC(2026, 9, 30) / 1000,
+    };
+    const closed = closedTrades([
+      { ...trade("sell", "AAPL", 1, 3, at(13)), contract },
+      { ...trade("buy", "AAPL", 1, 2, at(12)), contract },
+      trade("sell", "SPY", 1, 505, at(11)),
+      trade("buy", "SPY", 1, 500, at(10)),
+      { ...trade("sell", "NVDA", 1, 105, at(10, 30)), stopLoss: 95 },
+      trade("buy", "NVDA", 1, 100, at(9, 45)),
+    ]);
+    expect(closed).toHaveLength(3);
+    expect(stopShareText(closed)).toBe("50% (1 of 2)");
+  });
+
+  it("shows a dash with no stock trades", () => {
+    expect(stopShareText([])).toBe("—");
   });
 });
