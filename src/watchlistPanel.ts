@@ -2,6 +2,13 @@ import { element, repeat } from "./dom";
 import { direction, formatPercent } from "./format";
 import { fetchQuotes, type Quote } from "./marketApi";
 import { alerts } from "./alerts";
+import {
+  cachedEarnings,
+  daysUntil,
+  loadEarnings,
+  UPCOMING_DAYS,
+  whenText,
+} from "./earnings";
 import { setQuotes } from "./store";
 import { watchlist } from "./watchlist";
 
@@ -60,6 +67,8 @@ export function createWatchlistPanel(options: {
     } catch {
       failed = true;
     }
+    // Cached for 30 minutes, so most polls don't ask the server.
+    await loadEarnings(symbols);
     render();
   }
 
@@ -77,6 +86,15 @@ export function createWatchlistPanel(options: {
     const watching = alerts.waiting.some((alert) => alert.symbol === symbol);
     name.textContent = watching ? `${symbol} 🔔` : symbol;
     name.title = quote?.name ?? symbol;
+    const earnings = cachedEarnings(symbol);
+    if (earnings && daysUntil(earnings, Date.now()) <= UPCOMING_DAYS) {
+      const tag = document.createElement("span");
+      tag.className = "watch-earnings";
+      tag.textContent = "E";
+      tag.title = `Earnings ${whenText(earnings)}`;
+      name.append(tag);
+      name.title = `${name.title}. Earnings ${whenText(earnings)}`;
+    }
     const price = document.createElement("span");
     price.className = "watch-price";
     price.textContent = quote ? quote.price.toFixed(2) : "—";

@@ -740,6 +740,20 @@
             </table>
             <p class="empty" id="home-trades-empty">No trades yet.</p>
           </section>
+          <section
+            class="card earnings-card"
+            id="earnings-card"
+            aria-labelledby="earnings-heading"
+          >
+            <div class="card-header">
+              <h2 id="earnings-heading">Earnings coming up</h2>
+              <span class="muted">Your stocks and watchlist, next 2 weeks</span>
+            </div>
+            <table>
+              <tbody id="earnings-rows"></tbody>
+            </table>
+            <p class="empty" id="earnings-empty">Loading earnings dates…</p>
+          </section>
         </div>
       </main>
 
@@ -1291,6 +1305,12 @@
               </fieldset>
             </details>
             <p class="order-estimate" id="order-estimate"></p>
+            <p
+              class="earnings-warning"
+              id="ticket-earnings"
+              role="status"
+              hidden
+            ></p>
             <div class="order-buttons">
               <button type="button" class="buy" id="buy-button">Buy</button>
               <button type="button" class="sell" id="sell-button">Sell</button>

@@ -35,6 +35,7 @@ import {
   trailText,
 } from "./portfolio";
 import { revengeWarnings } from "./revengeGuard";
+import { cachedEarnings, earningsWarning, loadEarnings } from "./earnings";
 import { setAccount, store } from "./store";
 import { tierLocked, UNLOCKS_EVENT } from "./unlocks";
 
@@ -446,10 +447,29 @@ export function createOrderTicket(
 
   // ---------- Rendering ----------
 
+  /** The earnings warning above Buy, for a stock reporting within a week. */
+  function renderEarnings(symbol: string | undefined) {
+    const warning = symbol
+      ? earningsWarning(cachedEarnings(symbol), Date.now())
+      : null;
+    const box = element("ticket-earnings");
+    box.hidden = warning === null;
+    box.textContent = warning ? `⚠ ${warning}` : "";
+  }
+
   function render() {
     const data = current();
     const { account, prices } = store;
     const held = data ? account.positions[data.symbol] : undefined;
+
+    renderEarnings(data?.symbol);
+    if (data) {
+      // Cached for 30 minutes, so this asks the server only now and then.
+      const symbol = data.symbol;
+      void loadEarnings([symbol]).then(() => {
+        if (current()?.symbol === symbol) renderEarnings(symbol);
+      });
+    }
 
     // Ticket
     const shares = quantity();

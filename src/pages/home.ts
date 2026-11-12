@@ -35,6 +35,7 @@ import {
 } from "../portfolio";
 import { onStoreChange, setQuotes, store } from "../store";
 import { createWeeklyReviewCard } from "../weeklyReviewCard";
+import { createEarningsCard } from "../earningsCard";
 
 const HOME_POLL_MS = 3000;
 const shortTimeFormat = new Intl.DateTimeFormat(undefined, {
@@ -62,6 +63,7 @@ export function createHomePage(
   openReport: (weekStart: string) => void,
 ): Page {
   const weeklyReview = createWeeklyReviewCard(openReport);
+  const earnings = createEarningsCard(openSymbol);
   const equityChart = createChart(element("equity-chart"), {
     autoSize: true,
     layout: {
@@ -292,6 +294,7 @@ export function createHomePage(
       visible = true;
       chartedSnapshots = -1;
       render();
+      earnings.refresh();
       const stopQuotes = repeat(() => void poll(), HOME_POLL_MS);
       const stopOptions = repeat(
         () => void refreshHeldOptions(),

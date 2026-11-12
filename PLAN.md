@@ -100,6 +100,7 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-12: Guide page (second link in the sidebar): every feature in the app as a booklet. A cover, a contents page with page numbers, then 14 chapters (Getting started through Sentiment, plus Trading terms) on cream paper pages, turned with Previous / Next or the arrow keys; each chapter has a Go to link that opens that page, and the booklet reopens where you left off. Content lives in src/guideBook.ts; a test fails if a sidebar page has no chapter. Advait tried it (Contents → Trade: placing orders → trailing stops).
 - 2026-11-12: Beginner levels. Beginner mode now hides features and unlocks them from real stock trades: Level 1 First steps (Start here, Guide, Home, Trade, Log; chart, Shares, Stop loss, Buy/Sell), 2 Chart tools after a buy and sell (Indicators, watchlist, limit, take profit, Practice), 3 Trader after 3 trades with a stop (Analysis, trailing stops, lines, Fib, alerts, sizing, setup/mood/checklist, What if?, weekly review), 4 Explorer after 5 closed trades (Ideas, Sentiment, Time machine, Strategies, replay, Compare, multi-chart). Options and shorting are Advanced only. Home has a Next unlock card, a popup announces each level, locked tools keep their saved settings, and links to locked pages land on Home. Advanced is unchanged. 7 tests; Advait tried it (reset, Beginner, buy and sell SPY, Chart tools unlocked, Advanced back to normal).
 - 2026-11-12: Bracket orders. A limit order with a stop and target now shows them: an Exits column in Open orders, dotted "Stop (on fill)" and "Target (on fill)" lines on the chart that can't be dragged, a "Bracket set" message when it fills, and "Your target/stop is cancelled" when the other exit hits. The behavior itself already worked; it just wasn't visible. Added to the Guide. 4 tests; Claude checked a live SPY bracket fill, and Advait tried it.
+- 2026-11-12: Earnings calendar. A new /api/earnings route reads each stock's next earnings date from Yahoo's quote data (sharing the Options page's cookie-and-crumb session), cached 30 minutes. Home has an "Earnings coming up" card (your stocks and watchlist, next 2 weeks, before open / after close / estimated, "You own it"), watchlist rows get a yellow E, and the Trade ticket warns above Buy within 7 days. Funds like SPY have none. Beginner shows the card from level 2. Added to the Guide. 7 tests; Claude checked NVDA (Nov 17, after close) and SPY live, and Advait tried it.
 
 ## Next
 
@@ -117,7 +118,7 @@ Next time:
 4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
 5. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
 
-Later ideas: trailing stops in bar replay, an earnings calendar (next, 11/12), keyboard shortcuts, a real name.
+Later ideas: trailing stops in bar replay, keyboard shortcuts, a real name.
 
 ## Validation plan
 
@@ -279,6 +280,7 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 
 - **2026-11-10: Add CI regression tests to the validation plan.** Suggested by Advait's partner. Claude's choices: GitHub Actions (the code is already on GitHub), unit tests and the build first, browser checks only with recorded prices, and no live data or Gemini key in CI. Open question: test on Node 16, 22, or both. Not set up yet.
 - **2026-11-12: Beginner mode hides features instead of only adding help.** Advait wanted Beginner "less cluttered and very UI simple and easy", unlocking features as the learner learns, with Advanced kept as it was. Advait picked 4 levels (over a faster 3) unlocked by real trades, not by pressing buttons. Levels are worked out from the account rather than saved, so resetting the account starts over at Level 1.
+- **2026-11-12: Earnings dates from Yahoo's quote data.** It's the same source and session the Options page already uses, so no new account or key; one request covers up to 20 stocks. Advait chose a Home card plus watchlist tags plus a ticket warning, over a ticket warning alone or a separate page.
 
 ## Problems
 

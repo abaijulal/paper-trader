@@ -1,12 +1,14 @@
 import type { ChartData, Quote, Timeframe } from "../server/marketData";
 import type { TradeAnalysis } from "../server/analysis";
 import type { Headline, NewsScores } from "../server/news";
+import type { EarningsDate } from "../server/earnings";
 import type { OptionChain } from "../server/options";
 
 export type { Candle, ChartData, Quote, Timeframe } from "../server/marketData";
 export type { TradeAnalysis } from "../server/analysis";
 export type { Headline, Mood, NewsScores } from "../server/news";
 export type { OptionChain, OptionQuote } from "../server/options";
+export type { EarningsDate, EarningsTiming } from "../server/earnings";
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path);
@@ -27,6 +29,15 @@ export function fetchChart(
 export async function fetchQuotes(symbols: string[]): Promise<Quote[]> {
   const query = new URLSearchParams({ symbols: symbols.join(",") });
   return (await getJson<{ quotes: Quote[] }>(`/api/quotes?${query}`)).quotes;
+}
+
+/** Each stock's next earnings date; funds and stocks without one are left out. */
+export async function fetchEarnings(
+  symbols: string[],
+): Promise<EarningsDate[]> {
+  const query = new URLSearchParams({ symbols: symbols.join(",") });
+  return (await getJson<{ earnings: EarningsDate[] }>(`/api/earnings?${query}`))
+    .earnings;
 }
 
 export function fetchOptionChain(

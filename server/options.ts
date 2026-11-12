@@ -179,10 +179,11 @@ async function newSession(): Promise<YahooSession> {
   return { cookie, crumb: crumb.text.trim() };
 }
 
-async function fetchYahooOptions(
-  symbol: string,
-  date?: number,
-): Promise<unknown> {
+/**
+ * Fetches a Yahoo URL that needs the session cookie and crumb (options,
+ * earnings dates), getting a fresh session and retrying once if it expired.
+ */
+export async function fetchYahooWithCrumb(url: string): Promise<unknown> {
   for (let attempt = 0; attempt < 2; attempt++) {
     session ??= newSession();
     let current: YahooSession;
@@ -192,20 +193,25 @@ async function fetchYahooOptions(
       session = null;
       throw error;
     }
-    const url =
-      `https://query2.finance.yahoo.com/v7/finance/options/${encodeURIComponent(symbol)}` +
-      `?crumb=${encodeURIComponent(current.crumb)}${date ? `&date=${date}` : ""}`;
-    const response = await fetchText(url, {
-      Cookie: current.cookie,
-      Accept: "application/json",
-    });
+    const separator = url.includes("?") ? "&" : "?";
+    const response = await fetchText(
+      `${url}${separator}crumb=${encodeURIComponent(current.crumb)}`,
+      { Cookie: current.cookie, Accept: "application/json" },
+    );
     if (response.status === 401 || response.status === 403) {
       session = null; // The token expired; get a new one and try once more.
       continue;
     }
     return JSON.parse(response.text);
   }
-  throw new Error("Yahoo refused the options request");
+  throw new Error("Yahoo refused the request");
+}
+
+function fetchYahooOptions(symbol: string, date?: number): Promise<unknown> {
+  return fetchYahooWithCrumb(
+    `https://query2.finance.yahoo.com/v7/finance/options/${encodeURIComponent(symbol)}` +
+      (date ? `?date=${date}` : ""),
+  );
 }
 
 // ---------- Estimated chains (fallback) ----------
