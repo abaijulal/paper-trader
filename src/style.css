@@ -5322,3 +5322,47 @@ td.trade-why {
 .payoff-side {
   margin-bottom: 8px;
 }
+
+/* Headlines in the Trade page's News tab: no mood tags, so one column. */
+.trade-news {
+  padding: 0 12px;
+}
+
+.trade-news li {
+  grid-template-columns: 1fr;
+}
+
+.trade-news li > * {
+  grid-column: 1;
+}
+
+/* A trade's note in the Log, and the box for writing one. */
+.journal-row td {
+  padding-top: 0;
+  color: var(--muted);
+  white-space: normal;
+}
+
+.journal-input {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.journal-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.journal-list li span {
+  white-space: pre-wrap;
+}

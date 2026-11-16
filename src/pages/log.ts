@@ -1,14 +1,23 @@
-import { cell, element, type Page, setSigned, tradeTimeFormat } from "../dom";
+import {
+  cell,
+  element,
+  type Page,
+  setSigned,
+  showToast,
+  tradeTimeFormat,
+} from "../dom";
 import { direction, formatMoney, formatSignedMoney } from "../format";
 import {
   filterTrades,
+  JOURNAL_MAX,
+  setTradeJournal,
   type Trade,
   type TradeFilter,
   sideLabel,
   tradeLabel,
   tradeTotal,
 } from "../portfolio";
-import { onStoreChange, resetAccount, store } from "../store";
+import { onStoreChange, resetAccount, setAccount, store } from "../store";
 import { createTradeReview } from "../tradeReview";
 
 const TRIGGER_LABELS: Record<string, string> = {
@@ -22,6 +31,58 @@ export function createLogPage(): Page {
   const sideSelect = element<HTMLSelectElement>("log-side");
   let visible = false;
   const review = createTradeReview();
+  /** The trade whose note is being written; the table holds still meanwhile. */
+  let editingId: string | null = null;
+
+  /** A full-width row under a trade: its note, or the box to write one. */
+  function noteRow(trade: Trade): HTMLTableRowElement {
+    const row = document.createElement("tr");
+    row.className = "journal-row";
+    const box = document.createElement("td");
+    box.colSpan = 9;
+    row.append(box);
+    if (editingId !== trade.id) {
+      const label = document.createElement("strong");
+      label.textContent = "Note: ";
+      box.append(label, trade.journal ?? "");
+      return row;
+    }
+    const inputId = `journal-${trade.id}`;
+    const label = document.createElement("label");
+    label.className = "field-label";
+    label.htmlFor = inputId;
+    label.textContent = `Your note on this ${trade.symbol} trade: what would you do the same or differently?`;
+    const input = document.createElement("textarea");
+    input.id = inputId;
+    input.className = "journal-input";
+    input.rows = 2;
+    input.maxLength = JOURNAL_MAX;
+    input.value = trade.journal ?? "";
+    const finish = (text: string | null) => {
+      editingId = null;
+      if (text === null) {
+        render();
+        return;
+      }
+      setAccount(setTradeJournal(store.account, trade.id, text));
+      showToast(text.trim() ? "Note saved." : "Note removed.", "up");
+    };
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "primary-button";
+    save.textContent = "Save note";
+    save.addEventListener("click", () => finish(input.value));
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ghost-button";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => finish(null));
+    const buttons = document.createElement("div");
+    buttons.className = "journal-buttons";
+    buttons.append(save, cancel);
+    box.append(label, input, buttons);
+    return row;
+  }
 
   function renderSymbolOptions() {
     const symbols = [
@@ -37,8 +98,9 @@ export function createLogPage(): Page {
     symbolSelect.value = chosen;
   }
 
-  function render() {
-    if (!visible) return;
+  /** Redraws the table, except while a note is being typed (`force` redraws anyway). */
+  function render(force = false) {
+    if (!visible || (editingId !== null && !force)) return;
     renderSymbolOptions();
     const trades = filterTrades(store.account.trades, {
       symbol: symbolSelect.value,
@@ -59,7 +121,7 @@ export function createLogPage(): Page {
     setSigned("log-realized", realized, formatSignedMoney(realized));
 
     element("log-rows").replaceChildren(
-      ...trades.map((trade) => {
+      ...trades.flatMap((trade) => {
         const row = document.createElement("tr");
         row.append(
           cell(tradeTimeFormat.format(trade.time)),
@@ -117,8 +179,28 @@ export function createLogPage(): Page {
           button.addEventListener("click", () => void review.open(trade));
           action.append(button);
         }
+        // Any closed trade can carry a note written afterwards.
+        if (trade.realizedPnl !== undefined) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "text-link";
+          button.textContent = trade.journal ? "Edit note" : "Add note";
+          button.dataset.unlock = "3";
+          button.setAttribute(
+            "aria-label",
+            `${button.textContent} on the ${tradeLabel(trade)} trade closed ${tradeTimeFormat.format(trade.time)}`,
+          );
+          button.addEventListener("click", () => {
+            editingId = trade.id;
+            render(true);
+            document.getElementById(`journal-${trade.id}`)?.focus();
+          });
+          action.append(button);
+        }
         row.append(action);
-        return row;
+        return trade.journal || editingId === trade.id
+          ? [row, noteRow(trade)]
+          : [row];
       }),
     );
     const empty = element("log-empty");
@@ -129,8 +211,8 @@ export function createLogPage(): Page {
         : "No trades match these filters.";
   }
 
-  symbolSelect.addEventListener("change", render);
-  sideSelect.addEventListener("change", render);
+  symbolSelect.addEventListener("change", () => render(true));
+  sideSelect.addEventListener("change", () => render(true));
 
   // Reset needs a second click, so one stray click can't wipe the account.
   let resetArmed = false;
@@ -152,11 +234,12 @@ export function createLogPage(): Page {
     resetStatus.textContent = "Account reset to $100,000.";
   });
 
-  onStoreChange(render);
+  onStoreChange(() => render());
 
   return {
     show() {
       visible = true;
+      editingId = null;
       resetStatus.textContent = "";
       render();
     },

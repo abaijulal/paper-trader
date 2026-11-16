@@ -18,6 +18,7 @@ import {
   volatilityPart,
 } from "../sentiment";
 import { heatColor, mapSummary, marketMap } from "../marketMap";
+import { headlineParts } from "../newsPanel";
 import { MAP_STOCKS } from "../sectors";
 import { setQuotes, store } from "../store";
 
@@ -85,13 +86,6 @@ function gaugeSvg(score: number | null): string {
       ? ""
       : `<text x="100" y="92" text-anchor="middle" font-size="22" font-weight="700" fill="#d1d4dc">${Math.round(score)}</text>`;
   return `<svg viewBox="0 0 200 110" aria-hidden="true">${bands}${needle}${label}</svg>`;
-}
-
-function timeAgo(seconds: number): string {
-  const minutes = Math.round((Date.now() / 1000 - seconds) / 60);
-  if (minutes < 60) return `${Math.max(minutes, 1)} min ago`;
-  const hours = Math.round(minutes / 60);
-  return hours < 24 ? `${hours} hr ago` : `${Math.round(hours / 24)} d ago`;
 }
 
 function loadScores(): NewsScores | null {
@@ -366,17 +360,7 @@ export function createSentimentPage(
     element("news-list").replaceChildren(
       ...headlines.map((headline) => {
         const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = headline.link;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = headline.title;
-        const meta = document.createElement("span");
-        meta.className = "muted news-meta";
-        const tickers = headline.tickers.slice(0, 4).join(", ");
-        meta.textContent = [headline.publisher, timeAgo(headline.time), tickers]
-          .filter(Boolean)
-          .join(" · ");
+        const [link, meta] = headlineParts(headline);
         const scored = scoreById.get(headline.id);
         if (scored) {
           const tag = document.createElement("span");

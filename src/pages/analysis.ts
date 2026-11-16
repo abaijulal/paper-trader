@@ -19,6 +19,7 @@ import {
   type ClosedTrade,
   closedTrades,
   formatDuration,
+  journalEntries,
   stopShareText,
   type TradeGroup,
   tradeStats,
@@ -68,6 +69,7 @@ function forAi(trade: ClosedTrade) {
     ...(trade.setup ? { setup: trade.setup } : {}),
     ...(trade.entryReason ? { whyTheyBought: trade.entryReason } : {}),
     ...(trade.note ? { note: trade.note } : {}),
+    ...(trade.journal ? { noteTheyWroteAfterwards: trade.journal } : {}),
   };
 }
 
@@ -267,6 +269,18 @@ export function createAnalysisPage(): AnalysisPage {
     element("stat-top-setup").textContent = topSetup
       ? `${topSetup.name} (${topSetup.trades})`
       : "—";
+    const notes = journalEntries(closed);
+    element("journal-empty").hidden = notes.length > 0;
+    listItems(
+      "journal-list",
+      notes.map((trade) =>
+        item(
+          `${trade.label} ${formatSignedMoney(trade.pnl)} · ${newYorkTime.format(trade.closedAt)}`,
+          trade.journal ?? "",
+          direction(trade.pnl),
+        ),
+      ),
+    );
     const { afterLoss, others } = afterLossResults(
       closed.filter(
         (trade) => trade.kind === "stock" || trade.kind === "short",

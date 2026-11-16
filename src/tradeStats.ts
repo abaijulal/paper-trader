@@ -26,6 +26,8 @@ export interface ClosedTrade {
   mood?: string;
   /** How many of the 4 checklist items were ticked on that buy. */
   checklistScore?: number;
+  /** The note the trader wrote on the closing trade afterwards. */
+  journal?: string;
   /** How it was closed. */
   exit: ExitKind;
   /** Whether a stop loss was set when it closed. */
@@ -158,6 +160,7 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
       closedAt: trade.time,
       holdMinutes: (trade.time - openedAt) / 60_000,
       ...(trade.note ? { note: trade.note } : {}),
+      ...(trade.journal ? { journal: trade.journal } : {}),
       ...(firstLot?.setup ? { setup: firstLot.setup } : {}),
       ...(firstLot?.reason ? { entryReason: firstLot.reason } : {}),
       ...(firstLot?.mood ? { mood: firstLot.mood } : {}),
@@ -169,6 +172,13 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
     });
   }
   return closed;
+}
+
+/** Closed trades the trader wrote a note on, newest first. */
+export function journalEntries(closed: ClosedTrade[]): ClosedTrade[] {
+  return closed
+    .filter((trade) => trade.journal)
+    .sort((a, b) => b.closedAt - a.closedAt);
 }
 
 const newYorkTime = new Intl.DateTimeFormat("en-US", {

@@ -123,6 +123,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         name: "Price alerts",
         text: "Set one from the Alerts tab or a watchlist 🔔. A dotted yellow line marks it, and a notice pops up on any page when the price gets there.",
       },
+      {
+        name: "News",
+        text: "The News tab under the chart lists recent headlines about the stock on screen. Click one to read it in a new tab.",
+      },
     ],
   },
   {
@@ -229,6 +233,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         name: "Trade history",
         text: "All trades with setup, reason, and automatic fills marked (stop, target, limit). Filter by stock and by side.",
+      },
+      {
+        name: "Trade notes",
+        text: "Add note on any closed trade to write what you'd do the same or differently. Notes show under the trade and collect on Analysis under Your trade notes.",
       },
       {
         name: "What if?",

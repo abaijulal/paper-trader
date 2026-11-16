@@ -88,6 +88,8 @@ export interface Trade {
   /** Ids of the pre-trade checklist items that were true when opening it. */
   checklist?: string[];
   trigger?: Trigger;
+  /** What the trader wrote about it afterwards: the lesson, in their words. */
+  journal?: string;
   /** The exit plan in force: set by a buy, or held by the position when it was sold. */
   stopLoss?: number;
   takeProfit?: number;
@@ -536,6 +538,26 @@ export function sideLabel(trade: Trade): string {
 /** Dollars that changed hands in a trade. */
 export function tradeTotal(trade: Trade): number {
   return trade.quantity * trade.price * (trade.contract ? CONTRACT_SIZE : 1);
+}
+
+/** The longest note a trade can carry. */
+export const JOURNAL_MAX = 280;
+
+/** Saves the trader's note on a trade (trimmed and capped); an empty note removes it. */
+export function setTradeJournal(
+  account: Account,
+  tradeId: string,
+  text: string,
+): Account {
+  const journal = text.trim().slice(0, JOURNAL_MAX);
+  return {
+    ...account,
+    trades: account.trades.map((trade) => {
+      if (trade.id !== tradeId) return trade;
+      const { journal: _previous, ...rest } = trade;
+      return journal ? { ...rest, journal } : rest;
+    }),
+  };
 }
 
 export function unrealizedPnl(position: Position, price: number): number {

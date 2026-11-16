@@ -1413,6 +1413,18 @@
             >
               Alerts <span class="count" id="alerts-count"></span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-news"
+              aria-selected="false"
+            >
+              News
+            </button>
+          </div>
+          <div class="tab-body" id="news-body" role="tabpanel" hidden>
+            <ul class="news-list trade-news" id="trade-news-list"></ul>
+            <p class="empty" id="trade-news-status" role="status"></p>
           </div>
           <div class="tab-body" id="positions-body" role="tabpanel">
             <table>
@@ -2225,6 +2237,15 @@
             </section>
           </div>
 
+          <section class="card" aria-labelledby="journal-heading">
+            <h2 id="journal-heading">Your trade notes</h2>
+            <ul class="ai-list journal-list" id="journal-list"></ul>
+            <p class="muted" id="journal-empty">
+              No notes yet. On the Log page, press Add note on a closed trade
+              and write what you'd do the same or differently. Your notes
+              collect here.
+            </p>
+          </section>
           <section class="card ai-card" aria-labelledby="ai-heading">
             <div class="card-header">
               <h2 id="ai-heading">AI coach</h2>

@@ -665,8 +665,8 @@ export function createOrderTicket(
     element("size-use").setAttribute("aria-label", `Use ${size.shares} shares`);
   }
 
-  function showTab(tab: "positions" | "orders" | "alerts") {
-    for (const name of ["positions", "orders", "alerts"]) {
+  function showTab(tab: "positions" | "orders" | "alerts" | "news") {
+    for (const name of ["positions", "orders", "alerts", "news"]) {
       element(`tab-${name}`).setAttribute(
         "aria-selected",
         String(tab === name),
@@ -684,6 +684,8 @@ export function createOrderTicket(
     if (
       (tierLocked(2) &&
         element("tab-orders").getAttribute("aria-selected") === "true") ||
+      (tierLocked(2) &&
+        element("tab-news").getAttribute("aria-selected") === "true") ||
       (tierLocked(3) &&
         element("tab-alerts").getAttribute("aria-selected") === "true")
     ) {
@@ -773,6 +775,7 @@ export function createOrderTicket(
   );
   element("tab-orders").addEventListener("click", () => showTab("orders"));
   element("tab-alerts").addEventListener("click", () => showTab("alerts"));
+  element("tab-news").addEventListener("click", () => showTab("news"));
   chart.onOrderLineDragged(lineDragged);
 
   return {
