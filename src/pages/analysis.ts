@@ -83,7 +83,8 @@ function openPositionsForAi() {
     ...Object.values(account.options).map((position) => ({
       label: contractLabel(position.underlying, position),
       contracts: position.quantity,
-      premiumPaid: position.averageCost,
+      [position.quantity > 0 ? "premiumPaid" : "premiumReceived"]:
+        position.averageCost,
       currentMark: prices[position.contractSymbol] ?? null,
     })),
   ];

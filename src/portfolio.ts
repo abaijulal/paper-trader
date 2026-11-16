@@ -59,9 +59,9 @@ export interface OptionContract {
 
 export interface OptionPosition extends OptionContract {
   underlying: string;
-  /** Contracts held. */
+  /** Contracts held: positive when bought, negative when sold to open (written). */
   quantity: number;
-  /** Premium paid per share (the quoted option price). */
+  /** Premium per share (the quoted option price): paid for a long, received for a short. */
   averageCost: number;
 }
 
@@ -138,72 +138,6 @@ export function newAccount(): Account {
 
 const roundCents = (amount: number) => Math.round(amount * 100) / 100;
 
-interface Holding {
-  quantity: number;
-  averageCost: number;
-}
-
-interface Fill {
-  cash: number;
-  /** What's left of the holding after the fill, or null if it's closed. */
-  holding: Holding | null;
-  realizedPnl?: number;
-}
-
-/**
- * The shared rules for buying and selling shares or contracts: enough cash to buy,
- * enough held to sell, average cost on buys, and locked-in profit on sells.
- */
-function fill(
-  cash: number,
-  held: Holding | undefined,
-  side: Side,
-  quantity: number,
-  price: number,
-  multiplier: number,
-  units: { one: string; many: string; of: string },
-  allowZeroPrice = false,
-): Fill {
-  if (!Number.isInteger(quantity) || quantity <= 0) {
-    throw new Error(`Enter a whole number of ${units.many}, 1 or more.`);
-  }
-  if (!(price > 0) && !(allowZeroPrice && price === 0)) {
-    throw new Error("No live price yet. Wait a moment and try again.");
-  }
-  const total = roundCents(quantity * price * multiplier);
-  if (side === "buy") {
-    if (total > cash) {
-      throw new Error(
-        `Not enough cash: that costs ${total.toFixed(2)} and you have ${cash.toFixed(2)}.`,
-      );
-    }
-    const quantityAfter = (held?.quantity ?? 0) + quantity;
-    const costAfter =
-      (held ? held.quantity * held.averageCost : 0) + quantity * price;
-    return {
-      cash: roundCents(cash - total),
-      holding: {
-        quantity: quantityAfter,
-        averageCost: costAfter / quantityAfter,
-      },
-    };
-  }
-  if (!held || held.quantity < quantity) {
-    const owned = held?.quantity ?? 0;
-    throw new Error(
-      `You only own ${owned} ${owned === 1 ? units.one : units.many} of ${units.of}.`,
-    );
-  }
-  return {
-    cash: roundCents(cash + total),
-    holding:
-      held.quantity === quantity
-        ? null
-        : { ...held, quantity: held.quantity - quantity },
-    realizedPnl: roundCents((price - held.averageCost) * quantity * multiplier),
-  };
-}
-
 /** Drops keys whose value is undefined or empty, so saved trades stay small. */
 function withoutEmpty<T extends object>(fields: T): Partial<T> {
   return Object.fromEntries(
@@ -223,12 +157,85 @@ export function shortCollateral(account: Account): number {
     );
 }
 
+/** How a short option is backed, and the cash set aside for it. */
+export interface OptionBacking {
+  kind: "shares" | "spread" | "cash";
+  collateral: number;
+}
+
+/**
+ * The backing for every option sold to open, contract by contract, the way a
+ * broker would count it. A short call is covered by 100 held shares per contract
+ * (no cash needed). Otherwise a short option pairs with a bought option of the
+ * same type and expiration: nothing is set aside when the bought strike is the
+ * better one (lower for calls, higher for puts), else the gap between the strikes
+ * × 100, the most the pair can lose. Anything left is cash-secured: the
+ * strike × 100, for a naked call too, so every sale has backing.
+ */
+export function optionBackings(account: Account): OptionBacking[] {
+  const backings: OptionBacking[] = [];
+  const positions = Object.values(account.options);
+  const sharesLeft: Record<string, number> = {};
+  for (const position of Object.values(account.positions)) {
+    sharesLeft[position.symbol] = Math.max(0, position.quantity);
+  }
+  const groups = new Map<string, OptionPosition[]>();
+  for (const position of positions) {
+    const key = `${position.underlying} ${position.expiration} ${position.type}`;
+    groups.set(key, [...(groups.get(key) ?? []), position]);
+  }
+  for (const group of groups.values()) {
+    const isCall = group[0].type === "call";
+    const underlying = group[0].underlying;
+    // One entry per contract, so pairing is a matter of counting.
+    const shorts = group
+      .filter((position) => position.quantity < 0)
+      .flatMap((position) => Array(-position.quantity).fill(position.strike));
+    const longs = group
+      .filter((position) => position.quantity > 0)
+      .flatMap((position) => Array(position.quantity).fill(position.strike));
+    // Pairing in strike order (calls from the lowest, puts from the highest)
+    // gives each short the bought option that protects it best.
+    const inOrder = (a: number, b: number) => (isCall ? a - b : b - a);
+    shorts.sort(inOrder);
+    longs.sort(inOrder);
+    for (const strike of shorts) {
+      if (isCall && (sharesLeft[underlying] ?? 0) >= CONTRACT_SIZE) {
+        sharesLeft[underlying] -= CONTRACT_SIZE;
+        backings.push({ kind: "shares", collateral: 0 });
+        continue;
+      }
+      const long = longs.shift();
+      if (long !== undefined) {
+        const gap = isCall ? long - strike : strike - long;
+        backings.push({
+          kind: "spread",
+          collateral: Math.max(0, gap) * CONTRACT_SIZE,
+        });
+        continue;
+      }
+      backings.push({ kind: "cash", collateral: strike * CONTRACT_SIZE });
+    }
+  }
+  return backings;
+}
+
+/** Cash set aside for options sold to open (see `optionBackings`). */
+export function optionCollateral(account: Account): number {
+  return roundCents(
+    optionBackings(account).reduce((sum, item) => sum + item.collateral, 0),
+  );
+}
+
 /**
  * Cash free to open new positions. Shorting adds the sale's proceeds to cash, but both
  * those proceeds and an equal amount of collateral are set aside until the short is covered.
+ * Options sold to open set aside their collateral too.
  */
 export function buyingPower(account: Account): number {
-  return roundCents(account.cash - 2 * shortCollateral(account));
+  return roundCents(
+    account.cash - 2 * shortCollateral(account) - optionCollateral(account),
+  );
 }
 
 /** Whether an order adds to the position (or starts one) rather than closing it. */
@@ -352,7 +359,9 @@ export interface OptionOrder {
 }
 
 /**
- * Buys to open or sells to close option contracts at `premium` per share (× 100 per contract).
+ * Fills an option order at `premium` per share (× 100 per contract), returning the
+ * updated account. Buying opens a long or closes a short; selling closes a long or,
+ * with nothing held, sells to open a short that sets aside collateral (see `optionBackings`).
  * `settlement` marks a close the app made at expiration, which may be at $0.
  */
 export function placeOptionOrder(
@@ -363,27 +372,72 @@ export function placeOptionOrder(
   settlement?: string,
 ): Account {
   const { underlying, contract, side, quantity } = order;
+  const label = contractLabel(underlying, contract);
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    throw new Error("Enter a whole number of contracts, 1 or more.");
+  }
+  if (!(premium > 0) && !(settlement !== undefined && premium === 0)) {
+    throw new Error("No live price yet. Wait a moment and try again.");
+  }
   const key = contract.contractSymbol;
-  const result = fill(
-    account.cash,
-    account.options[key],
-    side,
-    quantity,
-    premium,
-    CONTRACT_SIZE,
-    {
-      one: "contract",
-      many: "contracts",
-      of: contractLabel(underlying, contract),
-    },
-    settlement !== undefined,
-  );
+  const held = account.options[key];
+  const current = held?.quantity ?? 0;
+  const after = current + (side === "buy" ? quantity : -quantity);
+  if (current > 0 && after < 0) {
+    throw new Error(
+      `You hold ${current} ${label}. Sell ${current === 1 ? "it" : "those"} to close first, then sell to open.`,
+    );
+  }
+  if (current < 0 && after > 0) {
+    throw new Error(
+      `You're short ${-current} ${label}. Buy ${-current} to close first, then buy more.`,
+    );
+  }
+  const total = roundCents(quantity * premium * CONTRACT_SIZE);
+  const opening = current === 0 || (side === "buy") === current > 0;
+  let averageCost = held?.averageCost ?? premium;
+  let realized: number | undefined;
+  if (opening) {
+    averageCost =
+      (Math.abs(current) * averageCost + quantity * premium) /
+      (Math.abs(current) + quantity);
+  } else {
+    // Closing: a long profits when the premium rose, a short when it fell.
+    realized = roundCents(
+      (premium - averageCost) *
+        quantity *
+        CONTRACT_SIZE *
+        (current > 0 ? 1 : -1),
+    );
+  }
+  const cash = roundCents(account.cash + (side === "buy" ? -total : total));
   const options = { ...account.options };
-  if (result.holding) {
-    options[key] = { ...contract, underlying, ...result.holding };
+  if (after !== 0) {
+    options[key] = { ...contract, underlying, quantity: after, averageCost };
   } else {
     delete options[key];
   }
+  const next = { ...account, cash, options };
+
+  if (opening) {
+    const available = buyingPower(account);
+    if (side === "buy" && total > available) {
+      throw new Error(
+        `Not enough cash: that costs ${total.toFixed(2)} and you have ${available.toFixed(2)} available.`,
+      );
+    }
+    if (side === "sell") {
+      const needed = roundCents(
+        optionCollateral(next) - optionCollateral(account),
+      );
+      if (needed > available) {
+        throw new Error(
+          `Not enough cash to sell to open: this sets aside ${needed.toFixed(2)} as collateral until you buy it back, and you have ${available.toFixed(2)} available.`,
+        );
+      }
+    }
+  }
+
   const trade: Trade = {
     id: `${time}-${account.trades.length}`,
     time,
@@ -393,14 +447,9 @@ export function placeOptionOrder(
     price: premium,
     contract,
   };
-  if (result.realizedPnl !== undefined) trade.realizedPnl = result.realizedPnl;
+  if (realized !== undefined) trade.realizedPnl = realized;
   if (settlement) trade.note = settlement;
-  return {
-    ...account,
-    cash: result.cash,
-    options,
-    trades: [trade, ...account.trades],
-  };
+  return { ...next, trades: [trade, ...account.trades] };
 }
 
 /** What an option is worth at expiration: how far in the money it finished. */
@@ -414,7 +463,8 @@ export function intrinsicValue(
 }
 
 /**
- * Closes every expired option at its intrinsic value (worthless if out of the money).
+ * Closes every expired option at its intrinsic value (worthless if out of the money);
+ * an option sold to open is bought back at that value, so a short pays what it owes.
  * Options whose stock price isn't known yet are left for a later call.
  */
 export function settleExpiredOptions(
@@ -432,13 +482,14 @@ export function settleExpiredOptions(
       continue;
     }
     const value = intrinsicValue(position, stockPrice);
+    // A long is sold for what it's worth; a short is bought back for what it owes.
     settled = placeOptionOrder(
       settled,
       {
         underlying: position.underlying,
         contract: position,
-        side: "sell",
-        quantity: position.quantity,
+        side: position.quantity > 0 ? "sell" : "buy",
+        quantity: Math.abs(position.quantity),
       },
       value,
       nowSeconds * 1000,
@@ -465,12 +516,19 @@ export function tradeLabel(trade: Trade): string {
     : trade.symbol;
 }
 
-/** "Buy" or "Sell", or for stocks "Short" (a sale that opened a short) and "Cover" (a buy that closed one). */
+/**
+ * "Buy" or "Sell"; for stocks "Short" (a sale that opened a short) and "Cover" (a buy
+ * that closed one); for options "Sell to open" and "Buy to close".
+ */
 export function sideLabel(trade: Trade): string {
-  if (!trade.contract) {
-    if (trade.side === "sell" && trade.realizedPnl === undefined)
-      return "Short";
-    if (trade.side === "buy" && trade.realizedPnl !== undefined) return "Cover";
+  const openedShort = trade.side === "sell" && trade.realizedPnl === undefined;
+  const closedShort = trade.side === "buy" && trade.realizedPnl !== undefined;
+  if (trade.contract) {
+    if (openedShort) return "Sell to open";
+    if (closedShort) return "Buy to close";
+  } else {
+    if (openedShort) return "Short";
+    if (closedShort) return "Cover";
   }
   return trade.side === "buy" ? "Buy" : "Sell";
 }

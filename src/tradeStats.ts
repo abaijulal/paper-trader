@@ -4,7 +4,8 @@ import { CONTRACT_SIZE, type Trade, tradeLabel } from "./portfolio";
 export interface ClosedTrade {
   label: string;
   symbol: string;
-  kind: "stock" | "short" | "call" | "put";
+  /** "short call" and "short put" are options sold to open and bought back. */
+  kind: "stock" | "short" | "call" | "put" | "short call" | "short put";
   quantity: number;
   entryPrice: number;
   exitPrice: number;
@@ -142,7 +143,9 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
       label: tradeLabel(trade),
       symbol: trade.symbol,
       kind: trade.contract
-        ? trade.contract.type
+        ? coveringShort
+          ? (`short ${trade.contract.type}` as const)
+          : trade.contract.type
         : coveringShort
           ? "short"
           : "stock",
@@ -237,6 +240,8 @@ export function tradeStats(closed: ClosedTrade[]): TradeStats {
     short: "Shorts",
     call: "Calls",
     put: "Puts",
+    "short call": "Calls sold",
+    "short put": "Puts sold",
   };
   const stocks = closed.filter(
     (trade) => trade.kind === "stock" || trade.kind === "short",

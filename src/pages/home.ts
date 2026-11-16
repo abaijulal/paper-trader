@@ -200,16 +200,20 @@ export function createHomePage(
     });
     const options = Object.values(store.account.options).map((position) => {
       const mark = store.prices[position.contractSymbol];
-      const contracts = position.quantity === 1 ? "contract" : "contracts";
+      const count = Math.abs(position.quantity);
+      const contracts = count === 1 ? "contract" : "contracts";
       return {
         key: position.contractSymbol,
         title: contractLabel(position.underlying, position),
-        detail: `${position.quantity} ${contracts} · paid ${formatMoney(position.averageCost)}`,
+        detail:
+          position.quantity > 0
+            ? `${count} ${contracts} · paid ${formatMoney(position.averageCost)}`
+            : `Sold ${count} ${contracts} · received ${formatMoney(position.averageCost)}`,
         price: mark,
         value:
           position.quantity * CONTRACT_SIZE * (mark ?? position.averageCost),
         pnl: optionUnrealizedPnl(position, mark ?? position.averageCost),
-        cost: position.quantity * CONTRACT_SIZE * position.averageCost,
+        cost: count * CONTRACT_SIZE * position.averageCost,
         open: () => openOptions(position.underlying),
       };
     });

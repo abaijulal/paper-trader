@@ -207,12 +207,16 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Click a price to see the cost, breakeven, and Greeks. Buy at the ask, sell to close at the bid. Expired options settle by themselves.",
       },
       {
+        name: "Selling options",
+        text: "Sell a contract you don't own to collect its premium. Cash is set aside as collateral: the strike × 100, or only the gap between strikes when a bought option protects it, or nothing for a call covered by 100 shares. Buy to close ends it; the most you can make is the premium.",
+      },
+      {
         name: "Payoff diagram",
         text: "Profit or loss at expiration across stock prices, a dashed line for today, and the breakeven. Hover to read the numbers.",
       },
       {
         name: "Strategy builder",
-        text: "Straddle, strangle, bull call and bear put spreads, covered call, and iron condor with live prices, max profit and loss, breakevens, and a combined payoff chart.",
+        text: "Straddle, strangle, bull call and bear put spreads, covered call, and iron condor with live prices, max profit and loss, breakevens, and a combined payoff chart. Place strategy fills every leg at once.",
       },
     ],
   },

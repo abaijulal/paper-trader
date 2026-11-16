@@ -107,10 +107,6 @@ export function strategyById(id: string): Strategy {
   return STRATEGIES.find((strategy) => strategy.id === id) ?? STRATEGIES[0];
 }
 
-/** True when every leg is a bought option, the only kind this account can place. */
-export const canPlace = (strategy: Strategy) =>
-  strategy.legs.every((leg) => leg.kind !== "stock" && leg.side === "buy");
-
 /** Starting strikes near today's price, one per slot, from the chain's strikes. */
 export function defaultStrikes(
   strategy: Strategy,

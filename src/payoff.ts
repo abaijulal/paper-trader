@@ -8,8 +8,10 @@ import { CONTRACT_SIZE, intrinsicValue } from "./portfolio";
 export interface PayoffInputs {
   type: OptionType;
   strike: number;
-  /** Premium paid per share. */
+  /** Premium per share: paid when buying, received when selling. */
   premium: number;
+  /** "sell" draws the seller's side: the mirror image of the buyer's. Buying when absent. */
+  side?: "buy" | "sell";
   contracts: number;
   spot: number;
   /** Implied volatility for the "today" curve, if known. */
@@ -32,6 +34,7 @@ export function breakeven({ type, strike, premium }: PayoffInputs): number {
 /** Profit or loss across a range of stock prices that covers the strike, breakeven, and today's price. */
 export function payoffCurve(inputs: PayoffInputs, points = 80): PayoffPoint[] {
   const { type, strike, premium, contracts, spot, volatility, years } = inputs;
+  const sign = inputs.side === "sell" ? -1 : 1;
   const anchors = [spot, strike, breakeven(inputs)];
   const low = Math.max(0, Math.min(...anchors) * 0.88);
   const high = Math.max(...anchors) * 1.12;
@@ -50,11 +53,12 @@ export function payoffCurve(inputs: PayoffInputs, points = 80): PayoffPoint[] {
             rate: RISK_FREE_RATE,
           }) -
             premium) *
-          shares;
+          shares *
+          sign;
     return {
       price,
       atExpiration:
-        (intrinsicValue({ type, strike }, price) - premium) * shares,
+        (intrinsicValue({ type, strike }, price) - premium) * shares * sign,
       today,
     };
   });

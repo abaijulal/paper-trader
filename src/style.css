@@ -5317,3 +5317,8 @@ td.trade-why {
 .earnings-card td.warn {
   color: var(--warn);
 }
+
+/* The Buy / Sell switch above the option ticket's payoff chart. */
+.payoff-side {
+  margin-bottom: 8px;
+}

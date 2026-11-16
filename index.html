@@ -1573,7 +1573,8 @@
           </div>
           <p class="muted options-help" id="options-help">
             Click a call or put to trade it. Shaded rows are in the money. One
-            contract covers 100 shares.
+            contract covers 100 shares. Buy one, or sell one you don't own to
+            collect its premium (cash is set aside as collateral).
           </p>
           <div class="chain-wrap" id="chain-wrap">
             <table class="chain">
@@ -1712,6 +1713,26 @@
               />
               <p class="order-estimate" id="option-estimate"></p>
               <figure class="payoff">
+                <div
+                  class="game-mode payoff-side"
+                  role="group"
+                  aria-label="Show the numbers for buying or selling"
+                >
+                  <button
+                    type="button"
+                    id="payoff-side-buy"
+                    aria-pressed="true"
+                  >
+                    If I buy
+                  </button>
+                  <button
+                    type="button"
+                    id="payoff-side-sell"
+                    aria-pressed="false"
+                  >
+                    If I sell
+                  </button>
+                </div>
                 <figcaption class="payoff-title">
                   Profit / loss by stock price
                   <span class="payoff-key"
@@ -1725,7 +1746,7 @@
               <div class="order-buttons">
                 <button type="button" class="buy" id="option-buy">Buy</button>
                 <button type="button" class="sell" id="option-sell">
-                  Sell to close
+                  Sell to open
                 </button>
               </div>
               <p class="order-holding" id="option-holding"></p>

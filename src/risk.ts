@@ -69,7 +69,7 @@ export function riskReport(
   const optionsValue = Object.values(account.options).reduce(
     (total, option) =>
       total +
-      option.quantity *
+      Math.abs(option.quantity) *
         CONTRACT_SIZE *
         (prices[option.contractSymbol] ?? option.averageCost),
     0,

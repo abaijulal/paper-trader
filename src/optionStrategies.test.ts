@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildLegs,
-  canPlace,
   defaultStrikes,
   netCost,
-  STRATEGIES,
   strategyById,
   strategyPnl,
   strikeProblem,
@@ -20,11 +18,6 @@ function legsFor(id: string, strikes: number[], spot = 100) {
 }
 
 describe("option strategies", () => {
-  it("only lets you place strategies that buy every leg", () => {
-    const placeable = STRATEGIES.filter(canPlace).map((s) => s.id);
-    expect(placeable).toEqual(["straddle", "strangle"]);
-  });
-
   it("starts with strikes around today's price", () => {
     expect(defaultStrikes(strategyById("straddle"), STRIKES, 101)).toEqual([
       100,

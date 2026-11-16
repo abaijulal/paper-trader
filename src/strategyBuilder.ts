@@ -3,7 +3,6 @@ import { formatMoney, formatSignedMoney } from "./format";
 import type { OptionChain, OptionQuote } from "./marketApi";
 import {
   buildLegs,
-  canPlace,
   defaultStrikes,
   type Leg,
   netCost,
@@ -15,7 +14,14 @@ import {
   summarize,
 } from "./optionStrategies";
 import { drawProfitCurve } from "./payoffChart";
-import { contractLabel, placeOptionOrder } from "./portfolio";
+import {
+  type Account,
+  CONTRACT_SIZE,
+  contractLabel,
+  optionCollateral,
+  placeMarketOrder,
+  placeOptionOrder,
+} from "./portfolio";
 import { setAccount, store } from "./store";
 
 const CURVE_POINTS = 80;
@@ -128,12 +134,8 @@ export function createStrategyBuilder() {
     renderPickers();
     element("strategy-bet").textContent = `Bets on: ${strategy.bet}`;
 
-    const placeable = canPlace(strategy);
     const place = element<HTMLButtonElement>("strategy-place");
-    place.hidden = !placeable;
-    element("strategy-place-note").textContent = placeable
-      ? "Buys every leg at the ask."
-      : "This strategy sells options, which this practice account can't do yet. Study it here, then try a straddle or strangle to place one.";
+    const note = element("strategy-place-note");
 
     const built = currentLegs();
     const figure = element("strategy-chart").closest("figure") as HTMLElement;
@@ -144,12 +146,29 @@ export function createStrategyBuilder() {
       );
       figure.hidden = true;
       place.disabled = true;
+      note.textContent = "";
       return;
     }
     const { legs } = built;
     const quantity = contracts();
-    place.disabled = false;
     figure.hidden = false;
+    // A dry run on the current account says what placing it would set aside,
+    // or why it can't be placed.
+    try {
+      const after = fillLegs(store.account, Date.now()).account;
+      const collateral =
+        optionCollateral(after) - optionCollateral(store.account);
+      const sells = legs.some((leg) => leg.side === "sell");
+      note.textContent = !sells
+        ? "Buys every leg at the ask."
+        : collateral > 0
+          ? `Buys at the ask and sells at the bid. Sets aside ${formatMoney(collateral)} of cash as collateral until the sold legs close or expire.`
+          : "Buys at the ask and sells at the bid. What you buy covers the sold leg, so no cash is set aside.";
+      place.disabled = false;
+    } catch (error) {
+      note.textContent = (error as Error).message;
+      place.disabled = true;
+    }
 
     element("strategy-legs").replaceChildren(
       ...legs.map((leg) => {
@@ -232,39 +251,66 @@ export function createStrategyBuilder() {
     });
   }
 
-  function placeStrategy() {
-    const built = currentLegs();
-    if (!chain || "problem" in built || !canPlace(strategy)) return;
-    const underlying = chain.symbol;
-    try {
-      let account = store.account;
-      const time = Date.now();
-      const names: string[] = [];
-      for (const recipe of strategy.legs) {
-        if (recipe.kind === "stock") continue;
-        const quote = quoteFor(recipe.kind, strikes[recipe.slot ?? 0])!;
-        names.push(contractLabel(underlying, quote));
-        account = placeOptionOrder(
+  /**
+   * Fills every leg on `account` and returns the result without saving it.
+   * Shares and bought options go first, so each sold leg finds its cover.
+   */
+  function fillLegs(
+    account: Account,
+    time: number,
+  ): { account: Account; names: string[] } {
+    const underlying = chain!.symbol;
+    const names: string[] = [];
+    const ordered = [...strategy.legs].sort(
+      (a, b) => Number(a.side === "sell") - Number(b.side === "sell"),
+    );
+    for (const recipe of ordered) {
+      if (recipe.kind === "stock") {
+        const shares = contracts() * CONTRACT_SIZE;
+        names.push(`${shares} ${underlying} shares`);
+        account = placeMarketOrder(
           account,
-          {
-            underlying,
-            contract: {
-              contractSymbol: quote.contractSymbol,
-              type: quote.type,
-              strike: quote.strike,
-              expiration: quote.expiration,
-            },
-            side: "buy",
-            quantity: contracts(),
-          },
-          legPrice(quote, "buy"),
+          { symbol: underlying, side: recipe.side, quantity: shares },
+          chain!.underlyingPrice,
           time,
         );
+        continue;
       }
+      const quote = quoteFor(recipe.kind, strikes[recipe.slot ?? 0])!;
+      names.push(
+        `${recipe.side === "buy" ? "bought" : "sold"} ${contractLabel(underlying, quote)}`,
+      );
+      account = placeOptionOrder(
+        account,
+        {
+          underlying,
+          contract: {
+            contractSymbol: quote.contractSymbol,
+            type: quote.type,
+            strike: quote.strike,
+            expiration: quote.expiration,
+          },
+          side: recipe.side,
+          quantity: contracts(),
+        },
+        legPrice(quote, recipe.side),
+        time,
+      );
+    }
+    return { account, names };
+  }
+
+  function placeStrategy() {
+    const built = currentLegs();
+    if (!chain || "problem" in built) return;
+    try {
       // Every leg filled, so save them together.
+      const { account, names } = fillLegs(store.account, Date.now());
       setAccount(account);
-      status.textContent = `Placed ${strategy.name.toLowerCase()}: ${names.join(" + ")}, ${formatMoney(netCost(built.legs, contracts()))} total. It's under Your options.`;
+      const cost = netCost(built.legs, contracts());
+      status.textContent = `Placed ${strategy.name.toLowerCase()}: ${names.join(", ")}. You ${cost >= 0 ? "paid" : "collected"} ${formatMoney(Math.abs(cost))}. It's under Your options.`;
       status.className = "order-status up";
+      render();
     } catch (error) {
       status.textContent = (error as Error).message;
       status.className = "order-status error";

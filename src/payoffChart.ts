@@ -35,7 +35,10 @@ export function drawPayoff(
       [breakeven(inputs), "#f0b90b", "Breakeven"],
     ],
     label: `Profit or loss at expiration. Breakeven ${formatMoney(breakeven(inputs))}.`,
-    summary: `Max loss ${formatMoney(inputs.premium * inputs.contracts * 100)} · breakeven ${formatMoney(breakeven(inputs))} · ${inputs.type === "call" ? "gain grows as the stock rises" : "gain grows as the stock falls"}`,
+    summary:
+      inputs.side === "sell"
+        ? `Max gain ${formatMoney(inputs.premium * inputs.contracts * 100)} (the premium) · breakeven ${formatMoney(breakeven(inputs))} · ${inputs.type === "call" ? "loss grows as the stock rises" : "loss grows as the stock falls"}`
+        : `Max loss ${formatMoney(inputs.premium * inputs.contracts * 100)} · breakeven ${formatMoney(breakeven(inputs))} · ${inputs.type === "call" ? "gain grows as the stock rises" : "gain grows as the stock falls"}`,
   });
 }
 

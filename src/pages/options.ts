@@ -23,8 +23,11 @@ import {
 } from "../optionMarks";
 import { drawPayoff } from "../payoffChart";
 import {
+  buyingPower,
   CONTRACT_SIZE,
   contractLabel,
+  type OptionContract,
+  optionCollateral,
   optionUnrealizedPnl,
   placeOptionOrder,
   type Side,
@@ -65,6 +68,8 @@ export function createOptionsPage(
   let visible = false;
   let scrollToMoney = false;
   let stopPolling = () => {};
+  /** Which side the ticket's payoff chart and estimate describe. */
+  let ticketSide: Side = "buy";
 
   const builder = createStrategyBuilder();
   let view: "chain" | "builder" = "chain";
@@ -335,19 +340,68 @@ export function createOptionsPage(
       : "—";
 
     const quantity = contracts();
-    const premium = buyPrice(quote);
+    const held = store.account.options[quote.contractSymbol];
+    const position = held?.quantity ?? 0;
+    for (const side of ["buy", "sell"] as const) {
+      element(`payoff-side-${side}`).setAttribute(
+        "aria-pressed",
+        String(ticketSide === side),
+      );
+    }
+    const premium = ticketSide === "buy" ? buyPrice(quote) : sellPrice(quote);
+    const total = formatMoney(quantity * premium * CONTRACT_SIZE);
     const breakeven =
       quote.type === "call" ? quote.strike + premium : quote.strike - premium;
-    element("option-estimate").textContent =
-      quantity > 0 && premium > 0
-        ? `Buy cost ≈ ${formatMoney(quantity * premium * CONTRACT_SIZE)} (the most you can lose) · breakeven ${formatMoney(breakeven)} at expiration`
-        : "";
+    let estimate = "";
+    if (quantity > 0 && premium > 0) {
+      if (ticketSide === "buy") {
+        estimate =
+          position < 0
+            ? `Buying back costs ≈ ${total} and frees its collateral.`
+            : `Buy cost ≈ ${total} (the most you can lose) · breakeven ${formatMoney(breakeven)} at expiration`;
+      } else if (position > 0) {
+        estimate = `Selling to close brings in ≈ ${total}.`;
+      } else {
+        estimate = `You collect ≈ ${total} now (the most you can make) · ${collateralText(underlying, quote, Math.floor(quantity), premium)} · breakeven ${formatMoney(breakeven)} at expiration`;
+      }
+    }
+    element("option-estimate").textContent = estimate;
     drawPayoffFor(quote, premium, quantity);
-    const held = store.account.options[quote.contractSymbol];
-    element("option-holding").textContent = held
-      ? `You hold ${held.quantity} at ${formatMoney(held.averageCost)}.`
-      : `Cash available: ${formatMoney(store.account.cash)}`;
-    element<HTMLButtonElement>("option-sell").disabled = !held;
+    element("option-buy").textContent = position < 0 ? "Buy to close" : "Buy";
+    element("option-sell").textContent =
+      position > 0 ? "Sell to close" : "Sell to open";
+    element("option-holding").textContent =
+      position > 0
+        ? `You hold ${position} at ${formatMoney(held.averageCost)}.`
+        : position < 0
+          ? `You sold ${-position} at ${formatMoney(held.averageCost)}. Buy to close ends it.`
+          : `Available to trade: ${formatMoney(buyingPower(store.account))}`;
+  }
+
+  /** What selling `quantity` of `quote` to open would set aside, in plain words. */
+  function collateralText(
+    underlying: string,
+    quote: OptionContract,
+    quantity: number,
+    premium: number,
+  ): string {
+    try {
+      const after = placeOptionOrder(
+        store.account,
+        { underlying, contract: quote, side: "sell", quantity },
+        premium,
+        Date.now(),
+      );
+      const needed = optionCollateral(after) - optionCollateral(store.account);
+      if (needed > 0) {
+        return `sets aside ${formatMoney(needed)} of cash until you buy it back or it expires`;
+      }
+      return quote.type === "call"
+        ? "covered by shares or a call you hold, so no cash is set aside"
+        : "covered by a put you hold, so no cash is set aside";
+    } catch (error) {
+      return (error as Error).message;
+    }
   }
 
   let payoffKey = "";
@@ -364,6 +418,7 @@ export function createOptionsPage(
     if (figure.hidden) return;
     const key = [
       quote.contractSymbol,
+      ticketSide,
       premium,
       quantity,
       spot.toFixed(1),
@@ -375,6 +430,7 @@ export function createOptionsPage(
       strike: quote.strike,
       premium,
       contracts: quantity,
+      side: ticketSide,
       spot,
       volatility: quote.impliedVolatility,
       years: yearsUntil(quote.expiration, Date.now() / 1000),
@@ -388,6 +444,7 @@ export function createOptionsPage(
     const premium = side === "buy" ? buyPrice(quote) : sellPrice(quote);
     try {
       const quantity = contracts();
+      const before = store.account.options[quote.contractSymbol]?.quantity ?? 0;
       setAccount(
         placeOptionOrder(
           store.account,
@@ -406,7 +463,14 @@ export function createOptionsPage(
           Date.now(),
         ),
       );
-      const verb = side === "buy" ? "Bought" : "Sold";
+      const verb =
+        side === "buy"
+          ? before < 0
+            ? "Bought back"
+            : "Bought"
+          : before > 0
+            ? "Sold"
+            : "Sold to open";
       status.textContent = `${verb} ${quantity} ${contractLabel(underlying, quote)} at ${formatMoney(premium)}.`;
       status.className = `order-status ${side === "buy" ? "up" : "down"}`;
     } catch (error) {
@@ -434,7 +498,7 @@ export function createOptionsPage(
         name.textContent = contractLabel(position.underlying, position);
         const detail = document.createElement("span");
         detail.className = "muted";
-        detail.textContent = `${position.quantity} × paid ${formatMoney(position.averageCost)} · mark ${mark === undefined ? "…" : formatMoney(mark)}`;
+        detail.textContent = `${position.quantity > 0 ? `${position.quantity} × paid` : `Sold ${-position.quantity} × received`} ${formatMoney(position.averageCost)} · mark ${mark === undefined ? "…" : formatMoney(mark)}`;
         const pnlText = document.createElement("span");
         pnlText.className = direction(pnl);
         pnlText.textContent = formatSignedMoney(pnl);
@@ -477,6 +541,12 @@ export function createOptionsPage(
   element("options-view-builder").addEventListener("click", () =>
     showView("builder"),
   );
+  for (const side of ["buy", "sell"] as const) {
+    element(`payoff-side-${side}`).addEventListener("click", () => {
+      ticketSide = side;
+      renderTicket();
+    });
+  }
   element("option-buy").addEventListener("click", () => placeOrder("buy"));
   element("option-sell").addEventListener("click", () => placeOrder("sell"));
   onStoreChange(render);
