@@ -25,6 +25,7 @@ import {
   startReplay,
   stepReplay,
 } from "./replay";
+import { rememberReplay, replayRecord } from "./replayHistory";
 
 const input = (id: string) => element<HTMLInputElement>(id);
 
@@ -78,6 +79,8 @@ interface ReplayHooks {
 export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
   let session: ReplaySession | null = null;
   let timeframe: Timeframe = "5m";
+  /** Names the session in the saved history, so saving it twice keeps one copy. */
+  let sessionId = "";
   let timer: number | null = null;
   let shownPrice: number | undefined;
   const setup = element("replay-setup");
@@ -115,6 +118,7 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
     try {
       const chartData = await fetchReplayChart(symbol, timeframe, date);
       session = startReplay(chartData.symbol, date, chartData.candles);
+      sessionId = String(Date.now());
       show(message, "");
       openSetup(false);
       hooks.onEnter();
@@ -170,8 +174,23 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
     render();
   }
 
+  /** Saves the session for Analysis → Replays; false when no trade was made. */
+  function remember(): boolean {
+    if (!session) return false;
+    return rememberReplay(
+      localStorage,
+      replayRecord(session, {
+        id: sessionId,
+        timeframe,
+        finished: isFinished(session),
+        now: Date.now(),
+      }),
+    );
+  }
+
   function showSummary() {
     if (!session) return;
+    const saved = remember();
     const summary = replaySummary(session);
     const box = element("replay-summary");
     box.hidden = false;
@@ -185,6 +204,7 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
           (session.account.positions[session.symbol]
             ? " Your open position is valued at the last price."
             : "");
+    if (saved) detail.textContent += " Saved under Analysis → Replays.";
     const again = document.createElement("button");
     again.type = "button";
     again.className = "ghost-button";
@@ -223,6 +243,8 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
       );
       input("replay-stop").value = "";
       input("replay-target").value = "";
+      // A trade after the last candle changes the result already saved.
+      if (isFinished(session)) remember();
     } catch (error) {
       show(status, (error as Error).message, "error");
     }
@@ -354,6 +376,9 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
   function exit(reload = true) {
     if (!session) return;
     pause();
+    if (remember() && !isFinished(session)) {
+      showToast("Replay saved under Analysis → Replays.", "neutral");
+    }
     session = null;
     element("replay-panel").hidden = true;
     openSetup(false);

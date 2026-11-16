@@ -12,6 +12,7 @@ import {
 import { afterLossResults, type GroupResult } from "../revengeGuard";
 import { createBotPanel } from "../botPanel";
 import { createCalendarPanel } from "../calendarPanel";
+import { createReplayHistoryPanel } from "../replayHistoryPanel";
 import { createRiskPanel } from "../riskPanel";
 import { reportCard, shiftWeek, weekStartOf } from "../reportCard";
 import { onStoreChange, store } from "../store";
@@ -180,8 +181,10 @@ export interface AnalysisPage extends Page {
 
 export function createAnalysisPage(): AnalysisPage {
   let visible = false;
-  let view: "stats" | "report" | "bot" | "calendar" | "risk" = "stats";
+  let view: "stats" | "report" | "bot" | "calendar" | "risk" | "replays" =
+    "stats";
   const riskPanel = createRiskPanel();
+  const replaysPanel = createReplayHistoryPanel();
   const calendarPanel = createCalendarPanel();
   const botPanel = createBotPanel();
   let reportWeek = weekStartOf(Date.now());
@@ -417,6 +420,17 @@ export function createAnalysisPage(): AnalysisPage {
       String(view === "risk"),
     );
     element("risk-view").hidden = view !== "risk";
+    element("analysis-tab-replays").setAttribute(
+      "aria-pressed",
+      String(view === "replays"),
+    );
+    element("replays-view").hidden = view !== "replays";
+    if (view === "replays") {
+      element("analysis-empty").hidden = true;
+      element("analysis-body").hidden = true;
+      replaysPanel.render();
+      return;
+    }
     if (view === "risk") {
       element("analysis-empty").hidden = true;
       element("analysis-body").hidden = true;
@@ -490,6 +504,10 @@ export function createAnalysisPage(): AnalysisPage {
     view = "risk";
     render();
     void riskPanel.show();
+  });
+  element("analysis-tab-replays").addEventListener("click", () => {
+    view = "replays";
+    render();
   });
   element("analysis-tab-calendar").addEventListener("click", () => {
     view = "calendar";

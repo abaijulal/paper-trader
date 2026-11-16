@@ -5366,3 +5366,27 @@ td.trade-why {
 .journal-list li span {
   white-space: pre-wrap;
 }
+
+/* Analysis → Replays. */
+.replays-view {
+  display: grid;
+  gap: 12px;
+}
+
+.replays-view #replays-body {
+  display: grid;
+  gap: 12px;
+}
+
+.replays-compare {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.replays-view .table-scroll {
+  overflow-x: auto;
+}
+
+.replays-view .ghost-button {
+  margin-top: 8px;
+}

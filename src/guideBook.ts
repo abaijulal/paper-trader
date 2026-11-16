@@ -193,6 +193,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         name: "Practice trades",
         text: "Buy, sell, short, and cover with a stop and target on a separate $100,000 practice balance, with a summary at the end of the day.",
       },
+      {
+        name: "Replay history",
+        text: "Every session with a trade is saved. Analysis → Replays lists them with practice P&L and win rate, next to your live win rate.",
+      },
     ],
   },
   {

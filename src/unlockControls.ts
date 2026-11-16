@@ -43,6 +43,7 @@ const FEATURE_TIERS: Array<{ selector: string; closest?: string; tier: Tier }> =
     // Level 4: explorer
     { selector: "#compare-button", closest: ".lines-tool", tier: 4 },
     { selector: "#replay-button", closest: ".tool-group", tier: 4 },
+    { selector: "#analysis-tab-replays", tier: 4 },
     { selector: ".layout-switch", tier: 4 },
   ];
 

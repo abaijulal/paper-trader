@@ -102,21 +102,25 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-12: Bracket orders. A limit order with a stop and target now shows them: an Exits column in Open orders, dotted "Stop (on fill)" and "Target (on fill)" lines on the chart that can't be dragged, a "Bracket set" message when it fills, and "Your target/stop is cancelled" when the other exit hits. The behavior itself already worked; it just wasn't visible. Added to the Guide. 4 tests; Claude checked a live SPY bracket fill, and Advait tried it.
 - 2026-11-12: Earnings calendar. A new /api/earnings route reads each stock's next earnings date from Yahoo's quote data (sharing the Options page's cookie-and-crumb session), cached 30 minutes. Home has an "Earnings coming up" card (your stocks and watchlist, next 2 weeks, before open / after close / estimated, "You own it"), watchlist rows get a yellow E, and the Trade ticket warns above Buy within 7 days. Funds like SPY have none. Beginner shows the card from level 2. Added to the Guide. 7 tests; Claude checked NVDA (Nov 17, after close) and SPY live, and Advait tried it.
 
+- 2026-11-16: Selling options. On the Options page, Sell on a contract you don't own now sells to open: you collect the premium and cash is set aside as collateral (nothing for a call covered by 100 shares or by a better bought option, the gap between strikes for a spread, otherwise the strike × 100). Buy to close ends it; at expiry the app buys it back at what it owes. An "If I buy / If I sell" switch on the ticket shows the seller's numbers and payoff. The Strategy builder now places every strategy for real (bull call, bear put, covered call with its shares, iron condor), and Analysis groups "Calls sold" and "Puts sold". This was "Option 2" from 11/9. Checked by Claude in the browser with live AAPL contracts, including a condor that expired that day; 392 tests pass. Not yet tried by Advait.
+- 2026-11-16: News tab on Trade (next to Alerts): recent headlines about the stock on screen, opening in a new tab. Trade notes: Add note on any closed trade in the Log to write what you'd do the same or differently; notes show under the trade, collect on Analysis under "Your trade notes", and go to the AI coach. Checked by Claude in the browser. Not yet tried by Advait.
+- 2026-11-16: Replay history. Every bar-replay session with at least one trade is saved when the day ends or you exit (the last 60). A new Analysis view, Replays, shows sessions, practice P&L, win rate, average win/loss, a sentence comparing practice with the live win rate, and a table of sessions; Clear replay history needs a second click. Checked by Claude by replaying Nov 13 twice. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait tries the 11/16 features: sell a put to open on Options (flip the ticket to "If I sell", press Sell to open, then Buy to close), place an iron condor from the Strategy builder, open the News tab on Trade, add a note to a closed trade in the Log, and run a short replay and look at Analysis → Replays.
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
 0. Decide on half-cent fills, the two clocks, and the unreproduced leads in the 11/10 report.
 0. When Advait wants it: the first scripted browser check (golden week on the weekly review card); see Validation plan.
-0. Maybe later: Option 2 for strategies, letting the account sell options (with collateral) so spreads, covered calls, and condors can be placed.
 0. Advait wants more features before putting the app online (11/4).
 0. Advait tries the position size calculator (SPY, stop a few dollars below, Risk 1%, press Use) and, during market hours, the revenge-trade card (take a small loss, then press Buy right away).
 1. Advait tries what's new since the Ideas/Sentiment pages: the ticket (stop, target, limit, setup, Short / Buy to cover), dragging the stop line, Indicators on the chart (including Candle patterns: is it too busy?), the payoff diagram on Options, and bar replay.
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.
 4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
-5. Ideas for later: keep a history of replay sessions and include them in Analysis; replay for options.
+5. Ideas for later: replay for options.
 
 Later ideas: trailing stops in bar replay, keyboard shortcuts, a real name.
 
@@ -281,6 +285,10 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - **2026-11-10: Add CI regression tests to the validation plan.** Suggested by Advait's partner. Claude's choices: GitHub Actions (the code is already on GitHub), unit tests and the build first, browser checks only with recorded prices, and no live data or Gemini key in CI. Open question: test on Node 16, 22, or both. Not set up yet.
 - **2026-11-12: Beginner mode hides features instead of only adding help.** Advait wanted Beginner "less cluttered and very UI simple and easy", unlocking features as the learner learns, with Advanced kept as it was. Advait picked 4 levels (over a faster 3) unlocked by real trades, not by pressing buttons. Levels are worked out from the account rather than saved, so resetting the account starts over at Level 1.
 - **2026-11-12: Earnings dates from Yahoo's quote data.** It's the same source and session the Options page already uses, so no new account or key; one request covers up to 20 stocks. Advait chose a Home card plus watchlist tags plus a ticket warning, over a ticket warning alone or a separate page.
+
+- 2026-11-16: Advait looked at a mock-up of a redesigned UI (grouped side menu, account in the top bar, risk box on the ticket) as a "what if" and chose to keep the original UI.
+- 2026-11-16: Collateral for sold options follows the simple broker rules a beginner can check by hand: covered by shares, covered or limited by a bought option of the same type and expiration, otherwise the full strike × 100 in cash. A naked call also sets aside its strike × 100 rather than a margin formula, because a formula would be hard to explain on the ticket; the alternative considered was refusing naked calls. Expired short options settle in cash at what they owe instead of assigning shares, the same way long options already settle. Chosen by Claude; Advait asked for the feature, not these rules.
+- 2026-11-16: Replay sessions are kept apart from the live account's stats (their own Analysis view) because they use a separate $100,000 and past prices; mixing them into win rate and the Sharpe bar would make the live numbers mean something different. Chosen by Claude.
 
 ## Problems
 

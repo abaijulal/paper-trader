@@ -1889,8 +1889,74 @@
             <button type="button" id="analysis-tab-risk" aria-pressed="false">
               Risk
             </button>
+            <button
+              type="button"
+              id="analysis-tab-replays"
+              aria-pressed="false"
+            >
+              Replays
+            </button>
           </div>
         </div>
+
+        <section class="replays-view" id="replays-view" hidden>
+          <p class="empty card" id="replays-empty">
+            No replay sessions yet. On the Trade page, press Replay, pick a past
+            day, and make a trade. Each session is saved here when it ends.
+          </p>
+          <div id="replays-body">
+            <dl class="card report-summary">
+              <div>
+                <dt>Sessions</dt>
+                <dd id="replays-sessions"></dd>
+              </div>
+              <div>
+                <dt
+                  title="Added up across sessions; each starts with its own $100,000"
+                >
+                  Practice P&amp;L
+                </dt>
+                <dd id="replays-pnl"></dd>
+              </div>
+              <div>
+                <dt title="Share of closed replay trades that made money">
+                  Win rate
+                </dt>
+                <dd id="replays-win-rate"></dd>
+              </div>
+              <div>
+                <dt>Average win / loss</dt>
+                <dd id="replays-average"></dd>
+              </div>
+            </dl>
+            <p class="card replays-compare" id="replays-compare"></p>
+            <section class="card" aria-labelledby="replays-heading">
+              <h2 id="replays-heading">Replay sessions</h2>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Played</th>
+                      <th>Stock</th>
+                      <th>Day replayed</th>
+                      <th>Trades</th>
+                      <th>Won</th>
+                      <th>P&amp;L</th>
+                      <th>Ended</th>
+                    </tr>
+                  </thead>
+                  <tbody id="replays-rows"></tbody>
+                </table>
+              </div>
+              <p class="muted">
+                Practice money only: none of this touches your paper account.
+              </p>
+              <button type="button" class="ghost-button" id="replays-clear">
+                Clear replay history
+              </button>
+            </section>
+          </div>
+        </section>
 
         <section class="risk-view" id="risk-view" hidden>
           <dl class="card report-summary risk-summary">
