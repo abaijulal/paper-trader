@@ -6140,3 +6140,18 @@ td.trade-why {
   margin: 0;
   font-size: 12px;
 }
+
+/* The expected move line on Options and in the About tab. */
+.options-move {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.options-move[hidden] {
+  display: none;
+}
+
+.about-move {
+  margin: -6px 0 14px;
+}

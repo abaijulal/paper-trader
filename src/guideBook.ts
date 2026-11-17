@@ -247,6 +247,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Above the chain, contracts that traded at least twice as many today as were open before (and at least 500), skipping contracts that expire today or tomorrow, biggest first, with the volume against open interest. Their volume is outlined in the chain, and clicking one opens it in the ticket.",
       },
       {
+        name: "Expected move",
+        text: "Above the chain, the move options price in by the chosen expiration: the at-the-money call plus put, shown as ± dollars and percent with the range it gives. The earnings card on Home and the About tab on Trade show it through the next report.",
+      },
+      {
         name: "Option ticket",
         text: "Click a price to see the cost, breakeven, and Greeks. Buy at the ask, sell to close at the bid. Expired options settle by themselves.",
       },

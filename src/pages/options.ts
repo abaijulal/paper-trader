@@ -32,6 +32,8 @@ import {
   placeOptionOrder,
   type Side,
 } from "../portfolio";
+import { expectedMove } from "../expectedMove";
+import { moveSentence } from "../expectedMoveLoader";
 import { createStrategyBuilder } from "../strategyBuilder";
 import { createStrategyCards } from "../strategyCards";
 import { groupedQuantities } from "../strategyGroups";
@@ -187,6 +189,11 @@ export function createOptionsPage(
     } else {
       change.textContent = "";
     }
+    // The move priced into this expiration, from its at-the-money straddle.
+    const move = chain.source === "live" ? expectedMove(chain) : null;
+    const moveLine = element("options-move");
+    moveLine.hidden = move === null;
+    moveLine.textContent = move ? `📏 ${moveSentence(move)}` : "";
     const badge = element("options-source");
     badge.textContent =
       chain.source === "live"

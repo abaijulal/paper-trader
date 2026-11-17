@@ -6,6 +6,7 @@ import {
   UPCOMING_DAYS,
   whenText,
 } from "./earnings";
+import { loadExpectedMove } from "./expectedMoveLoader";
 import { store } from "./store";
 import { watchlist } from "./watchlist";
 
@@ -50,10 +51,21 @@ export function createEarningsCard(openSymbol: (symbol: string) => void) {
         const symbol = document.createElement("td");
         symbol.className = "symbol";
         symbol.append(link);
+        // Filled in once the option chain loads.
+        const move = cell("…", "muted");
+        move.title =
+          "The move options price in through the report: the at-the-money call plus put for the first expiration after it";
+        void loadExpectedMove(date.symbol, date.time).then((found) => {
+          if (current !== version) return;
+          move.textContent = found
+            ? `±${(found.fraction * 100).toFixed(1)}% expected`
+            : "";
+        });
         row.append(
           symbol,
           cell(whenText(date)),
           cell(relativeDay(days), days <= 1 ? "warn" : "muted"),
+          move,
           cell(held.includes(date.symbol) ? "● You own it" : "", "warn"),
         );
         return row;

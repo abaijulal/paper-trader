@@ -1,4 +1,6 @@
 import { element } from "./dom";
+import { daysUntil, loadEarnings, UPCOMING_DAYS, whenText } from "./earnings";
+import { loadExpectedMove, moveSentence } from "./expectedMoveLoader";
 import { formatMoney } from "./format";
 import { fetchStockInfo, type StockInfo } from "./marketApi";
 import { shortCount } from "./movers";
@@ -131,6 +133,7 @@ export function createStockInfoPanel(currentSymbol: () => string) {
     const parts: HTMLElement[] = [heading, tags];
     const range = rangeBar(info, price);
     if (range) parts.push(range);
+    parts.push(moveLine(info.symbol));
     parts.push(stats);
     if (info.summary) {
       const summary = document.createElement("p");
@@ -155,6 +158,27 @@ export function createStockInfoPanel(currentSymbol: () => string) {
     parts.push(footer);
     body.replaceChildren(...parts);
     status.hidden = true;
+  }
+
+  /** The expected move, filled in once the option chain loads; through the next report when one is coming. */
+  function moveLine(symbol: string): HTMLElement {
+    const line = document.createElement("p");
+    line.className = "options-move about-move";
+    line.hidden = true;
+    void (async () => {
+      const report = (await loadEarnings([symbol])).get(symbol);
+      const soon =
+        report &&
+        daysUntil(report, Date.now()) >= 0 &&
+        daysUntil(report, Date.now()) <= UPCOMING_DAYS
+          ? report
+          : undefined;
+      const move = await loadExpectedMove(symbol, soon?.time);
+      if (!move || shown !== symbol) return;
+      line.textContent = `📏 ${soon ? `Through its earnings (${whenText(soon)}): ` : ""}${moveSentence(move)}`;
+      line.hidden = false;
+    })();
+    return line;
   }
 
   /** Shows the current stock's profile if the tab is open, loading it the first time. */
