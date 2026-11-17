@@ -248,7 +248,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Strategy builder",
-        text: "Straddle, strangle, bull call and bear put spreads, covered call, and iron condor with live prices, max profit and loss, breakevens, and a combined payoff chart. Place strategy fills every leg at once, and the strategy then shows as one card under Your options with its combined profit, Close all, and Roll out (the same strikes at the next expiration).",
+        text: "Straddle, strangle, bull call and bear put spreads, covered call, and iron condor with live prices, max profit and loss, breakevens, and a combined payoff chart. Custom builds your own from up to 4 legs (buy or sell, call or put, any strike). Place strategy fills every leg at once, and the strategy then shows as one card under Your options with its combined profit, Close all, and Roll out (the same strikes at the next expiration).",
       },
     ],
   },

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   buildLegs,
+  type CustomLeg,
+  customProblem,
+  customStrategy,
+  nextCustomLeg,
   defaultStrikes,
   netCost,
   strategyById,
@@ -101,5 +105,60 @@ describe("option strategies", () => {
     expect(netCost(legs, 1)).toBe(0);
     expect(summarize(legs, 1).maxProfit).toBe(1000);
     expect(summarize(legs, 1).maxLoss).toBe(0);
+  });
+});
+
+describe("custom strategies", () => {
+  it("prices custom legs exactly like the matching ready-made strategy", () => {
+    const custom = buildLegs(
+      customStrategy([
+        { side: "buy", kind: "call", strike: 100 },
+        { side: "sell", kind: "call", strike: 110 },
+      ]),
+      [100, 110],
+      100,
+      flat,
+    );
+    const ready = legsFor("bull-call", [100, 110]);
+    expect(custom).toEqual(ready);
+    expect(summarize(custom, 2)).toEqual(summarize(ready, 2));
+    expect(netCost(custom, 2)).toBe(netCost(ready, 2));
+  });
+
+  it("allows strikes in any order, since legs are the trader's own", () => {
+    expect(
+      customProblem([
+        { side: "sell", kind: "put", strike: 95 },
+        { side: "buy", kind: "put", strike: 90 },
+      ]),
+    ).toBeNull();
+  });
+
+  it("explains empty, too many, or repeated legs", () => {
+    expect(customProblem([])).toBe("Add at least one leg.");
+    const leg = (strike: number): CustomLeg => ({
+      side: "buy",
+      kind: "call",
+      strike,
+    });
+    expect(customProblem([90, 95, 100, 105, 110].map(leg))).toBe(
+      "Use 4 legs or fewer.",
+    );
+    expect(customProblem([leg(100), { ...leg(100), side: "sell" }])).toBe(
+      "Two legs use the 100 call. Pick another strike or remove one.",
+    );
+  });
+
+  it("suggests the other side one strike out for the next leg", () => {
+    expect(
+      nextCustomLeg([{ side: "buy", kind: "call", strike: 100 }], STRIKES),
+    ).toEqual({ side: "sell", kind: "call", strike: 105 });
+    expect(
+      nextCustomLeg([{ side: "sell", kind: "put", strike: 100 }], STRIKES),
+    ).toEqual({ side: "buy", kind: "put", strike: 95 });
+    // At the top of the chain it steps the other way.
+    expect(
+      nextCustomLeg([{ side: "buy", kind: "call", strike: 120 }], STRIKES),
+    ).toEqual({ side: "sell", kind: "call", strike: 115 });
   });
 });

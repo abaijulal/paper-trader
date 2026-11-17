@@ -123,10 +123,14 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-16: Movers, a fourth view on Ideas (Ideas / Screener / Seasonality / Movers): today's top gainers, top losers, and most active US stocks, 15 each, from Yahoo Finance's ready-made screens through a new /api/movers route. Each shows price, move, and volume, with a note for heavy volume (3× usual or more) and for stocks under $5; clicking one opens its chart. Rescan refreshes. Checked by Claude with live data. Advait opened Movers and clicked a stock on 11/16.
 - 2026-11-16: Market events coming up, a card on Home under Earnings: Fed rate decisions, inflation (CPI) reports, and jobs reports in the next 30 days with the New York time and what each is. Within 3 days of one, it warns which stocks you hold. It's in Customize Home too, and unlocks with Earnings in Beginner mode. Checked by Claude, including the warning with a test position on a pretend Dec 3 (since removed); 460 tests pass. Advait looked at it on 11/16 and said it looks right.
 
+- 2026-11-16: Download as a spreadsheet. Two buttons at the top of the Log save a CSV file: every trade (time in New York, action, instrument, quantity, price, total, realized P&L, stop, target, setup, mood, reason, how it filled, note, mistakes), or one row per closed trade (opened, closed, held, entry, exit, P&L, return, exit by, had a stop, setup, mood, why, note, mistakes). Notes that look like spreadsheet formulas are kept as text, and the file is marked UTF-8 so Excel reads it right. Checked by Claude: both files download with the right rows. Not yet tried by Advait.
+- 2026-11-16: Custom strategies. The Strategy builder has a Custom choice: up to 4 legs, each buy or sell, call or put, at any strike, with Add leg and × to remove. It prices, charts, places, and shows as a strategy card like the ready-made ones, and refuses two legs on the same contract. The strike pickers also no longer redraw on every price refresh, which used to close an open dropdown. Checked by Claude with a live 4-leg SPY strategy (placed, then closed); 473 tests pass. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait tries Download (Log → All trades CSV, open it in a spreadsheet) and Custom strategies (Options → Strategy builder → Custom, add a leg, Place strategy).
 0. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account). Everything built on 11/16 has been tried by Advait.
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
 0. Decide on half-cent fills, the two clocks, and the unreproduced leads in the 11/10 report.

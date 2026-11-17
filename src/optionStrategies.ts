@@ -103,6 +103,71 @@ export const STRATEGIES: Strategy[] = [
   },
 ];
 
+/** One leg of a strategy the trader puts together themselves. */
+export interface CustomLeg {
+  side: "buy" | "sell";
+  kind: "call" | "put";
+  strike: number;
+}
+
+export const MAX_CUSTOM_LEGS = 4;
+
+/** A strategy made from custom legs, so it prices, charts, and places like the ready-made ones. */
+export function customStrategy(legs: CustomLeg[]): Strategy {
+  return {
+    id: "custom",
+    name: "Custom strategy",
+    bet: "Whatever you build. The chart shows how it pays at expiration.",
+    slots: legs.map((_, index) => `Leg ${index + 1}`),
+    legs: legs.map((leg, index) => ({
+      kind: leg.kind,
+      side: leg.side,
+      slot: index,
+    })),
+    defaults: legs.map(() => 0),
+  };
+}
+
+/** Why these custom legs can't be placed, or null if they can. */
+export function customProblem(legs: CustomLeg[]): string | null {
+  if (legs.length === 0) return "Add at least one leg.";
+  if (legs.length > MAX_CUSTOM_LEGS) {
+    return `Use ${MAX_CUSTOM_LEGS} legs or fewer.`;
+  }
+  const seen = new Set<string>();
+  for (const leg of legs) {
+    const key = `${leg.kind} ${leg.strike}`;
+    if (seen.has(key)) {
+      return `Two legs use the ${leg.strike} ${leg.kind}. Pick another strike or remove one.`;
+    }
+    seen.add(key);
+  }
+  return null;
+}
+
+/** A sensible next leg: the other side of the last one, one strike further out. */
+export function nextCustomLeg(legs: CustomLeg[], strikes: number[]): CustomLeg {
+  const sorted = [...strikes].sort((a, b) => a - b);
+  const last = legs[legs.length - 1];
+  if (!last) return { side: "buy", kind: "call", strike: sorted[0] };
+  const index = sorted.indexOf(last.strike);
+  const up = sorted[Math.min(sorted.length - 1, index + 1)];
+  const down = sorted[Math.max(0, index - 1)];
+  const taken = (strike: number) =>
+    legs.some((leg) => leg.kind === last.kind && leg.strike === strike);
+  // Calls usually step up and puts step down; take whichever is free.
+  const preferred = last.kind === "call" ? [up, down] : [down, up];
+  const strike =
+    preferred.find((candidate) => !taken(candidate)) ??
+    sorted.find((candidate) => !taken(candidate)) ??
+    last.strike;
+  return {
+    side: last.side === "buy" ? "sell" : "buy",
+    kind: last.kind,
+    strike,
+  };
+}
+
 export function strategyById(id: string): Strategy {
   return STRATEGIES.find((strategy) => strategy.id === id) ?? STRATEGIES[0];
 }

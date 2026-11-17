@@ -5933,3 +5933,23 @@ td.trade-why {
   gap: 8px;
   align-self: end;
 }
+
+/* Strategy builder → Custom: one row per leg. */
+.strategy-strikes.custom-legs {
+  display: grid;
+  flex-basis: 100%;
+  gap: 6px;
+  justify-items: start;
+}
+
+.custom-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.custom-leg .muted {
+  min-width: 44px;
+  font-size: 12px;
+}

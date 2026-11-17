@@ -3,7 +3,12 @@ import { formatMoney, formatSignedMoney } from "./format";
 import type { OptionChain, OptionQuote } from "./marketApi";
 import {
   buildLegs,
+  type CustomLeg,
+  customProblem,
+  customStrategy,
   defaultStrikes,
+  MAX_CUSTOM_LEGS,
+  nextCustomLeg,
   type Leg,
   netCost,
   STRATEGIES,
@@ -46,9 +51,17 @@ export function createStrategyBuilder() {
   /** The symbol the strikes were picked for; a new symbol starts over. */
   let strikesFor = "";
   let chartKey = "";
+  /** What the strike pickers were last drawn for. */
+  let drawnPickers = "";
+  /** The legs of the Custom choice, kept while switching to other strategies and back. */
+  let customLegs: CustomLeg[] = [];
+  const isCustom = () => strategy.id === "custom";
 
   const select = element<HTMLSelectElement>("strategy-select");
-  select.append(...STRATEGIES.map((item) => new Option(item.name, item.id)));
+  select.append(
+    ...STRATEGIES.map((item) => new Option(item.name, item.id)),
+    new Option("Custom (build your own)", "custom"),
+  );
   const contractsInput = element<HTMLInputElement>("strategy-contracts");
   const status = element("strategy-status");
 
@@ -67,14 +80,131 @@ export function createStrategyBuilder() {
     );
   }
 
+  /** The chain strike nearest `price`. */
+  function nearestStrike(price: number): number {
+    return chainStrikes().reduce((best, strike) =>
+      Math.abs(strike - price) < Math.abs(best - price) ? strike : best,
+    );
+  }
+
+  /** Points `strategy` and `strikes` at the custom legs after an edit. */
+  function useCustomLegs() {
+    strategy = customStrategy(customLegs);
+    strikes = customLegs.map((leg) => leg.strike);
+  }
+
   function resetStrikes() {
     if (!chain) return;
-    strikes = defaultStrikes(strategy, chainStrikes(), chain.underlyingPrice);
     strikesFor = chain.symbol;
+    if (isCustom()) {
+      const all = chainStrikes();
+      // Start with one call bought at the money; keep legs whose strike still exists.
+      customLegs =
+        customLegs.length === 0
+          ? [
+              {
+                side: "buy",
+                kind: "call",
+                strike: nearestStrike(chain.underlyingPrice),
+              },
+            ]
+          : customLegs.map((leg) =>
+              all.includes(leg.strike)
+                ? leg
+                : { ...leg, strike: nearestStrike(leg.strike) },
+            );
+      useCustomLegs();
+      return;
+    }
+    strikes = defaultStrikes(strategy, chainStrikes(), chain.underlyingPrice);
+  }
+
+  /** One row per custom leg (buy or sell, call or put, strike, remove), then Add leg. */
+  function renderCustomEditor() {
+    const all = chainStrikes();
+    const choose = (
+      label: string,
+      options: [string, string][],
+      value: string,
+      onChange: (value: string) => void,
+    ) => {
+      const picker = document.createElement("select");
+      picker.setAttribute("aria-label", label);
+      picker.append(...options.map(([text, key]) => new Option(text, key)));
+      picker.value = value;
+      picker.addEventListener("change", () => {
+        onChange(picker.value);
+        useCustomLegs();
+        status.textContent = "";
+        render();
+      });
+      return picker;
+    };
+    const rows = customLegs.map((leg, index) => {
+      const row = document.createElement("span");
+      row.className = "custom-leg";
+      const name = document.createElement("span");
+      name.className = "muted";
+      name.textContent = `Leg ${index + 1}`;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "icon-button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", `Remove leg ${index + 1}`);
+      remove.disabled = customLegs.length === 1;
+      remove.addEventListener("click", () => {
+        customLegs = customLegs.filter((_, at) => at !== index);
+        useCustomLegs();
+        render();
+      });
+      row.append(
+        name,
+        choose(
+          `Leg ${index + 1}: buy or sell`,
+          [
+            ["Buy", "buy"],
+            ["Sell", "sell"],
+          ],
+          leg.side,
+          (value) => (leg.side = value as CustomLeg["side"]),
+        ),
+        choose(
+          `Leg ${index + 1}: call or put`,
+          [
+            ["Call", "call"],
+            ["Put", "put"],
+          ],
+          leg.kind,
+          (value) => (leg.kind = value as CustomLeg["kind"]),
+        ),
+        choose(
+          `Leg ${index + 1}: strike`,
+          all.map((strike) => [strike.toFixed(2), String(strike)]),
+          String(leg.strike),
+          (value) => (leg.strike = Number(value)),
+        ),
+        remove,
+      );
+      return row;
+    });
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "ghost-button";
+    add.textContent = "+ Add leg";
+    add.hidden = customLegs.length >= MAX_CUSTOM_LEGS;
+    add.addEventListener("click", () => {
+      customLegs = [...customLegs, nextCustomLeg(customLegs, all)];
+      useCustomLegs();
+      render();
+    });
+    const container = element("strategy-strikes");
+    container.classList.add("custom-legs");
+    container.replaceChildren(...rows, add);
   }
 
   function renderPickers() {
     const all = chainStrikes();
+    element("strategy-strikes").classList.remove("custom-legs");
     element("strategy-strikes").replaceChildren(
       ...strategy.slots.map((name, slot) => {
         const label = document.createElement("label");
@@ -106,7 +236,9 @@ export function createStrategyBuilder() {
   /** Builds the legs, or explains why it can't. */
   function currentLegs(): { legs: Leg[] } | { problem: string } {
     if (!chain) return { problem: "Loading the option chain…" };
-    const problem = strikeProblem(strategy, strikes);
+    const problem = isCustom()
+      ? customProblem(customLegs)
+      : strikeProblem(strategy, strikes);
     if (problem) return { problem };
     for (const recipe of strategy.legs) {
       if (recipe.kind === "stock") continue;
@@ -132,8 +264,17 @@ export function createStrategyBuilder() {
     const all = chainStrikes();
     // A new expiration may not list a chosen strike; start over then.
     if (strikes.some((strike) => !all.includes(strike))) resetStrikes();
-    renderPickers();
-    element("strategy-bet").textContent = `Bets on: ${strategy.bet}`;
+    // Price refreshes come every few seconds; rebuilding the pickers then
+    // would close a dropdown someone has open, so redraw only on a change.
+    const pickersKey = JSON.stringify([strategy.id, customLegs, strikes, all]);
+    if (pickersKey !== drawnPickers) {
+      drawnPickers = pickersKey;
+      if (isCustom()) renderCustomEditor();
+      else renderPickers();
+    }
+    element("strategy-bet").textContent = isCustom()
+      ? "Build your own: up to 4 legs, any mix of buying and selling calls and puts at this expiration. The chart shows how it pays."
+      : `Bets on: ${strategy.bet}`;
 
     const place = element<HTMLButtonElement>("strategy-place");
     const note = element("strategy-place-note");
@@ -355,7 +496,10 @@ export function createStrategyBuilder() {
   }
 
   select.addEventListener("change", () => {
-    strategy = strategyById(select.value);
+    strategy =
+      select.value === "custom"
+        ? customStrategy(customLegs)
+        : strategyById(select.value);
     status.textContent = "";
     resetStrikes();
     render();
