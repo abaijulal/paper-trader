@@ -141,8 +141,16 @@ export interface ReplaySummary {
   wins: number;
 }
 
-export function replaySummary(session: ReplaySession): ReplaySummary {
+/**
+ * The session's result so far. `prices` adds marks for anything besides the
+ * stock (replay options are priced in replayOptions.ts).
+ */
+export function replaySummary(
+  session: ReplaySession,
+  prices: Record<string, number> = {},
+): ReplaySummary {
   const value = equity(session.account, {
+    ...prices,
     [session.symbol]: currentCandle(session).close,
   });
   const stats = tradeStats(closedTrades(session.account.trades));

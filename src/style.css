@@ -5603,3 +5603,19 @@ td.trade-why {
   padding-top: 8px;
   border-top: 1px solid var(--border);
 }
+
+/* Options inside the Replay panel. */
+.replay-options {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.replay-options summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.replay-options > * + * {
+  margin-top: 8px;
+}

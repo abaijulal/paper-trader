@@ -10,7 +10,10 @@ import { fetchReplayChart, type Timeframe } from "./marketApi";
 import { checkExitPlan } from "./orders";
 import {
   type ExitPlan,
+  CONTRACT_SIZE,
+  contractLabel,
   isOpening,
+  optionUnrealizedPnl,
   realizedPnl,
   sideLabel,
   type Side,
@@ -26,6 +29,14 @@ import {
   stepReplay,
 } from "./replay";
 import { rememberReplay, replayRecord } from "./replayHistory";
+import {
+  replayContract,
+  replayOptionTrade,
+  replayPremium,
+  replayPrices,
+  replayStrikes,
+  replayVolatility,
+} from "./replayOptions";
 
 const input = (id: string) => element<HTMLInputElement>(id);
 
@@ -119,6 +130,7 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
       const chartData = await fetchReplayChart(symbol, timeframe, date);
       session = startReplay(chartData.symbol, date, chartData.candles);
       sessionId = String(Date.now());
+      fillStrikes();
       show(message, "");
       openSetup(false);
       hooks.onEnter();
@@ -191,7 +203,7 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
   function showSummary() {
     if (!session) return;
     const saved = remember();
-    const summary = replaySummary(session);
+    const summary = replaySummary(session, replayPrices(session));
     const box = element("replay-summary");
     box.hidden = false;
     const title = document.createElement("strong");
@@ -249,6 +261,74 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
       show(status, (error as Error).message, "error");
     }
     render();
+  }
+
+  // ---------- Options ----------
+
+  const optionType = element<HTMLSelectElement>("replay-option-type");
+  const optionStrike = element<HTMLSelectElement>("replay-option-strike");
+
+  /** Offers strikes around the day's opening price, starting at the nearest. */
+  function fillStrikes() {
+    if (!session) return;
+    const strikes = replayStrikes(session);
+    optionStrike.replaceChildren(
+      ...strikes.map((strike) => new Option(strike.toFixed(2), String(strike))),
+    );
+    optionStrike.value = String(strikes[Math.floor(strikes.length / 2)]);
+  }
+
+  const chosenContract = () =>
+    replayContract(
+      session!,
+      optionType.value as "call" | "put",
+      Number(optionStrike.value),
+    );
+
+  function tradeOption(side: Side) {
+    if (!session) return;
+    try {
+      const contract = chosenContract();
+      const quantity = Number(input("replay-option-quantity").value);
+      session = replayOptionTrade(session, contract, side, quantity);
+      const trade = session.account.trades[0];
+      show(
+        status,
+        `${sideLabel(trade)} ${quantity} ${contractLabel(session.symbol, contract)} at ${formatMoney(trade.price)}.`,
+        side === "buy" ? "up" : "down",
+      );
+      if (isFinished(session)) remember();
+    } catch (error) {
+      show(status, (error as Error).message, "error");
+    }
+    render();
+  }
+
+  function renderOptions() {
+    if (!session) return;
+    const candle = currentCandle(session);
+    const volatility = replayVolatility(session);
+    const contract = chosenContract();
+    const premium = replayPremium(contract, candle, volatility);
+    const held =
+      session.account.options[contract.contractSymbol]?.quantity ?? 0;
+    element("replay-option-quote").textContent =
+      `${contractLabel(session.symbol, contract)}: about ${formatMoney(premium)} a share, ${formatMoney(premium * CONTRACT_SIZE)} per contract.`;
+    element("replay-option-buy").textContent =
+      held < 0 ? "Buy to close" : "Buy";
+    element("replay-option-sell").textContent =
+      held > 0 ? "Sell to close" : "Sell to open";
+    const prices = replayPrices(session);
+    element("replay-options-held").replaceChildren(
+      ...Object.values(session.account.options).map((position) => {
+        const item = document.createElement("li");
+        const mark = prices[position.contractSymbol];
+        const pnl = optionUnrealizedPnl(position, mark);
+        item.textContent = `${position.quantity > 0 ? `${position.quantity} ×` : `Sold ${-position.quantity} ×`} ${contractLabel(session!.symbol, position)} @ ${formatMoney(position.averageCost)} · now ${formatMoney(mark)} · ${formatSignedMoney(pnl)}`;
+        item.className = direction(pnl);
+        return item;
+      }),
+    );
   }
 
   /** Dragging a replay stop or target line moves it (checked against the current price). */
@@ -316,8 +396,9 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
     changeText.textContent = `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)} (${formatPercent(change / previousClose)}) · replay`;
     changeText.className = `quote-change ${direction(change)}`;
 
+    renderOptions();
     const position = session.account.positions[session.symbol];
-    const summary = replaySummary(session);
+    const summary = replaySummary(session, replayPrices(session));
     element("replay-value").textContent =
       `${formatMoney(summary.value)} (${formatSignedMoney(summary.pnl)})`;
     element("replay-position").textContent = position
@@ -364,7 +445,11 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
           trade.realizedPnl === undefined
             ? ""
             : ` · ${formatSignedMoney(trade.realizedPnl)}`;
-        item.textContent = `${when} ${sideLabel(trade)} ${trade.quantity} @ ${formatMoney(trade.price)}${pnl}`;
+        // Option trades name their contract; stock trades are all in the replayed stock.
+        const what = trade.contract
+          ? ` ${contractLabel(trade.symbol, trade.contract)}`
+          : "";
+        item.textContent = `${when} ${sideLabel(trade)} ${trade.quantity}${what} @ ${formatMoney(trade.price)}${pnl}`;
         if (trade.realizedPnl !== undefined)
           item.className = direction(trade.realizedPnl);
         return item;
@@ -410,6 +495,14 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
   });
   element("replay-buy").addEventListener("click", () => trade("buy"));
   element("replay-sell").addEventListener("click", () => trade("sell"));
+  element("replay-option-buy").addEventListener("click", () =>
+    tradeOption("buy"),
+  );
+  element("replay-option-sell").addEventListener("click", () =>
+    tradeOption("sell"),
+  );
+  optionType.addEventListener("change", render);
+  optionStrike.addEventListener("change", render);
   element("replay-exit").addEventListener("click", () => exit());
   document.addEventListener("keydown", (event) => {
     if (!session || element("page-trade").hidden) return;

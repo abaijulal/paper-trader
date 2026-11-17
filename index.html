@@ -1259,6 +1259,51 @@
               <button type="button" class="buy" id="replay-buy">Buy</button>
               <button type="button" class="sell" id="replay-sell">Short</button>
             </div>
+            <details class="replay-options" id="replay-options">
+              <summary>Options on this stock</summary>
+              <p class="muted">
+                Estimated prices: past option quotes aren't available, so these
+                are worked out from the replayed stock price. They expire that
+                week's Friday.
+              </p>
+              <div class="ticket-row">
+                <label class="field-label">
+                  Type
+                  <select id="replay-option-type" class="quantity-input">
+                    <option value="call">Call</option>
+                    <option value="put">Put</option>
+                  </select>
+                </label>
+                <label class="field-label">
+                  Strike
+                  <select
+                    id="replay-option-strike"
+                    class="quantity-input"
+                  ></select>
+                </label>
+                <label class="field-label">
+                  Contracts
+                  <input
+                    id="replay-option-quantity"
+                    class="quantity-input"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="1"
+                  />
+                </label>
+              </div>
+              <p class="order-estimate" id="replay-option-quote"></p>
+              <div class="order-buttons">
+                <button type="button" class="buy" id="replay-option-buy">
+                  Buy
+                </button>
+                <button type="button" class="sell" id="replay-option-sell">
+                  Sell to open
+                </button>
+              </div>
+              <ul class="replay-trades" id="replay-options-held"></ul>
+            </details>
             <p class="order-status" id="replay-status" role="status"></p>
             <div class="replay-summary" id="replay-summary" hidden></div>
             <ul class="replay-trades" id="replay-trades"></ul>

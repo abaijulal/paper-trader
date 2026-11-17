@@ -1,6 +1,7 @@
 import type { KeyValueStorage, Trade } from "./portfolio";
 import type { ReplaySession } from "./replay";
 import { replaySummary } from "./replay";
+import { replayPrices } from "./replayOptions";
 import { closedTrades, tradeStats } from "./tradeStats";
 
 const STORAGE_KEY = "paper-replay-history-v1";
@@ -34,7 +35,7 @@ export function replayRecord(
   details: { id: string; timeframe: string; finished: boolean; now: number },
 ): ReplayRecord | null {
   if (session.account.trades.length === 0) return null;
-  const summary = replaySummary(session);
+  const summary = replaySummary(session, replayPrices(session));
   return {
     id: details.id,
     symbol: session.symbol,

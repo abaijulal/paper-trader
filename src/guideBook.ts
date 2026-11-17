@@ -205,6 +205,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         name: "Replay history",
         text: "Every session with a trade is saved. Analysis → Replays lists them with practice P&L and win rate, next to your live win rate.",
       },
+      {
+        name: "Options in replay",
+        text: "Open Options on this stock in the Replay panel to buy or sell a call or put on the replayed day. Prices are estimates worked out from the replayed stock price, and they count in the practice balance.",
+      },
     ],
   },
   {

@@ -110,10 +110,15 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-16: About a quarter more 3D, at Advait's request after seeing the first pass: keys are 5px deep instead of 4, panel shadows are stronger, market tiles, summary tiles, and idea cards sit raised, the small outlined buttons are low keys, and the current page and chosen view look pressed in. Claude read "25% more features" as more of the 3D look. Checked by Claude on Home and Trade. Not yet tried by Advait.
 
+- 2026-11-16: Keyboard shortcuts on Trade: 1–5 for candle size, B / S / Q jump to Buy, Sell, and Shares, / to search, I / W / R for Indicators, the watchlist, and Replay, + − 0 to zoom, Esc to close panels and leave a text box, ? or the new Keys button for the list. Keys do nothing while typing, and candle-size keys are off during a replay. Checked by Claude in the browser. Not yet tried by Advait.
+- 2026-11-16: Today's plan on Home: before trading, write the day's rules (only these stocks, a setup, max trades, max loss per trade, a stop on every stock trade, plus a free note). Each rule shows ✓ kept, ✗ broken (naming the stock), or … waiting, graded from that New York day's trades, with a line for how the last plan went. Plans are kept for 30 days. Checked by Claude in the browser. Not yet tried by Advait.
+- 2026-11-16: Options in replay: the Replay panel has "Options on this stock" with calls and puts at seven strikes around the day's open, expiring that week's Friday. Buy, sell to close, sell to open, and buy to close work like the live Options page and count in the practice balance, the summary, and Analysis → Replays. Prices are estimates (Black-Scholes from the replayed price, time to Friday's close, and how much the stock moved on the days before), and the panel says so. Checked by Claude replaying SPY on Nov 13; 419 tests pass. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait tries the later 11/16 features: press ? on Trade and try a few keys; write a plan on Home, make a trade, and watch the rules grade; start a replay, open "Options on this stock", and buy a call.
 0. Advait tries the 11/16 features: sell a put to open on Options (flip the ticket to "If I sell", press Sell to open, then Buy to close), place an iron condor from the Strategy builder, open the News tab on Trade, add a note to a closed trade in the Log, and run a short replay and look at Analysis → Replays.
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
 0. Decide on half-cent fills, the two clocks, and the unreproduced leads in the 11/10 report.
@@ -124,9 +129,8 @@ Next time:
 2. Advait adds a Gemini key to `.env` (still empty) and tries the AI coach and headline scoring.
 3. Advait tries Ideas and Sentiment.
 4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
-5. Ideas for later: replay for options.
 
-Later ideas: trailing stops in bar replay, keyboard shortcuts, a real name.
+Later ideas: trailing stops in bar replay, a real name, grouping a strategy's legs into one card with Close all and Roll, a share card for a trade or the weekly review.
 
 ## Validation plan
 
@@ -295,6 +299,9 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - 2026-11-16: Replay sessions are kept apart from the live account's stats (their own Analysis view) because they use a separate $100,000 and past prices; mixing them into win rate and the Sharpe bar would make the live numbers mean something different. Chosen by Claude.
 
 - 2026-11-16: 3D only where it helps. Advait asked what a 3D UI could look like; the mock-up tilted every panel in perspective. For the real app Advait chose "add some 3D": raised keys and panel shadows only, because a tilted chart makes prices harder to read and click (Claude's reasoning, which Advait accepted by choosing the lighter option).
+
+- 2026-11-16: Replay options use estimated prices because Yahoo has no past option quotes. The alternative was leaving options out of replay; estimates let the selling strategies be practiced on past days, and the panel labels them as estimates. Volatility comes only from candles before the replayed day so the price can't peek ahead. Chosen by Claude.
+- 2026-11-16: The daily plan grades only rules a trade record can prove (stocks, setup tag, stop, count, loss per trade); the free-text note is shown but not graded. "Max trades" counts trades opened, options included, not the sells that close them. Chosen by Claude.
 
 ## Problems
 
