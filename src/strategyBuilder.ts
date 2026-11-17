@@ -23,6 +23,7 @@ import {
   placeOptionOrder,
 } from "./portfolio";
 import { setAccount, store } from "./store";
+import { addGroup, type GroupLeg } from "./strategyGroups";
 
 const CURVE_POINTS = 80;
 
@@ -300,13 +301,49 @@ export function createStrategyBuilder() {
     return { account, names };
   }
 
+  /** The legs as the account now holds them, for the strategy card. */
+  function groupLegs(): GroupLeg[] {
+    return strategy.legs.map((recipe) => {
+      const sign = recipe.side === "buy" ? 1 : -1;
+      if (recipe.kind === "stock") {
+        return {
+          kind: "stock",
+          quantity: sign * contracts() * CONTRACT_SIZE,
+          price: chain!.underlyingPrice,
+        };
+      }
+      const quote = quoteFor(recipe.kind, strikes[recipe.slot ?? 0])!;
+      return {
+        kind: recipe.kind,
+        contract: {
+          contractSymbol: quote.contractSymbol,
+          type: quote.type,
+          strike: quote.strike,
+          expiration: quote.expiration,
+        },
+        quantity: sign * contracts(),
+        price: legPrice(quote, recipe.side),
+      };
+    });
+  }
+
   function placeStrategy() {
     const built = currentLegs();
     if (!chain || "problem" in built) return;
     try {
-      // Every leg filled, so save them together.
-      const { account, names } = fillLegs(store.account, Date.now());
-      setAccount(account);
+      // Every leg filled, so save them together, as one strategy.
+      const time = Date.now();
+      const { account, names } = fillLegs(store.account, time);
+      setAccount(
+        addGroup(account, {
+          id: `s${time}`,
+          name: strategy.name,
+          underlying: chain.symbol,
+          expiration: chain.expiration,
+          legs: groupLegs(),
+          openedAt: time,
+        }),
+      );
       const cost = netCost(built.legs, contracts());
       status.textContent = `Placed ${strategy.name.toLowerCase()}: ${names.join(", ")}. You ${cost >= 0 ? "paid" : "collected"} ${formatMoney(Math.abs(cost))}. It's under Your options.`;
       status.className = "order-status up";

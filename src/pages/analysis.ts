@@ -1,6 +1,7 @@
 import { cell, element, type Page, setSigned } from "../dom";
 import { direction, formatPercent, formatSignedMoney } from "../format";
 import { analyzeTrades, type TradeAnalysis } from "../marketApi";
+import { mistakeName, mistakeReport } from "../mistakes";
 import { contractLabel } from "../portfolio";
 import {
   BAR_MAX,
@@ -71,6 +72,9 @@ function forAi(trade: ClosedTrade) {
     ...(trade.entryReason ? { whyTheyBought: trade.entryReason } : {}),
     ...(trade.note ? { note: trade.note } : {}),
     ...(trade.journal ? { noteTheyWroteAfterwards: trade.journal } : {}),
+    ...(trade.mistakes?.length
+      ? { mistakesTheyTicked: trade.mistakes.map(mistakeName) }
+      : {}),
   };
 }
 
@@ -211,6 +215,37 @@ export function createAnalysisPage(): AnalysisPage {
     );
   }
 
+  function renderMistakes(closed: ClosedTrade[]) {
+    const report = mistakeReport(closed);
+    element("mistakes-empty").hidden = report.rows.length > 0;
+    element("mistakes-table").hidden = report.rows.length === 0;
+    element("mistakes-rows").replaceChildren(
+      ...report.rows.map((row) => {
+        const line = document.createElement("tr");
+        line.append(
+          cell(row.name),
+          cell(String(row.trades)),
+          cell(formatSignedMoney(row.pnl), direction(row.pnl)),
+          cell(formatSignedMoney(row.pnl / row.trades), direction(row.pnl)),
+        );
+        return line;
+      }),
+    );
+    const { clean, withMistakes } = report;
+    const average = (value: number | null) =>
+      value === null ? "—" : formatSignedMoney(value);
+    const costliest = report.rows[0];
+    element("mistakes-summary").textContent =
+      report.rows.length === 0
+        ? ""
+        : (costliest.pnl < 0
+            ? `Costliest: ${costliest.name.toLowerCase()}, ${formatSignedMoney(costliest.pnl)} over ${costliest.trades} trade${costliest.trades === 1 ? "" : "s"}. `
+            : "") +
+          (clean.trades > 0
+            ? `Reviewed trades with no mistake averaged ${average(clean.average)}; with a mistake, ${average(withMistakes.average)}.`
+            : `Trades with a mistake averaged ${average(withMistakes.average)}. Review a trade that went to plan, tick nothing, and it shows up here for comparison.`);
+  }
+
   function renderStats(closed: ClosedTrade[]) {
     const stats = tradeStats(closed);
     element("analysis-empty").hidden = closed.length > 0;
@@ -279,11 +314,14 @@ export function createAnalysisPage(): AnalysisPage {
       notes.map((trade) =>
         item(
           `${trade.label} ${formatSignedMoney(trade.pnl)} · ${newYorkTime.format(trade.closedAt)}`,
-          trade.journal ?? "",
+          [trade.mistakes?.map(mistakeName).join(", "), trade.journal]
+            .filter(Boolean)
+            .join(" · "),
           direction(trade.pnl),
         ),
       ),
     );
+    renderMistakes(closed);
     const { afterLoss, others } = afterLossResults(
       closed.filter(
         (trade) => trade.kind === "stock" || trade.kind === "short",

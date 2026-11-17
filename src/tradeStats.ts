@@ -28,6 +28,8 @@ export interface ClosedTrade {
   checklistScore?: number;
   /** The note the trader wrote on the closing trade afterwards. */
   journal?: string;
+  /** Mistakes ticked on the closing trade (ids from mistakes.ts). */
+  mistakes?: string[];
   /** How it was closed. */
   exit: ExitKind;
   /** Whether a stop loss was set when it closed. */
@@ -161,6 +163,7 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
       holdMinutes: (trade.time - openedAt) / 60_000,
       ...(trade.note ? { note: trade.note } : {}),
       ...(trade.journal ? { journal: trade.journal } : {}),
+      ...(trade.mistakes?.length ? { mistakes: trade.mistakes } : {}),
       ...(firstLot?.setup ? { setup: firstLot.setup } : {}),
       ...(firstLot?.reason ? { entryReason: firstLot.reason } : {}),
       ...(firstLot?.mood ? { mood: firstLot.mood } : {}),
@@ -174,10 +177,10 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
   return closed;
 }
 
-/** Closed trades the trader wrote a note on, newest first. */
+/** Closed trades the trader reviewed (a note or a mistake ticked), newest first. */
 export function journalEntries(closed: ClosedTrade[]): ClosedTrade[] {
   return closed
-    .filter((trade) => trade.journal)
+    .filter((trade) => trade.journal || trade.mistakes?.length)
     .sort((a, b) => b.closedAt - a.closedAt);
 }
 

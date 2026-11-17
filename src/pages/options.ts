@@ -33,6 +33,8 @@ import {
   type Side,
 } from "../portfolio";
 import { createStrategyBuilder } from "../strategyBuilder";
+import { createStrategyCards } from "../strategyCards";
+import { groupedQuantities } from "../strategyGroups";
 import { onStoreChange, setAccount, setQuotes, store } from "../store";
 
 const CHAIN_POLL_MS = 5000;
@@ -72,6 +74,10 @@ export function createOptionsPage(
   let ticketSide: Side = "buy";
 
   const builder = createStrategyBuilder();
+  const strategyCards = createStrategyCards(
+    element("my-strategies"),
+    (next, nextExpiration) => void load(next, nextExpiration),
+  );
   let view: "chain" | "builder" = "chain";
   const chainWrap = element("chain-wrap");
   const message = element("chain-message");
@@ -482,7 +488,16 @@ export function createOptionsPage(
   // ---------- Held options ----------
 
   function renderHeld() {
-    const held = Object.values(store.account.options);
+    strategyCards.render();
+    // Contracts in a strategy show on its card; only what's left shows here.
+    const grouped = groupedQuantities(store.account);
+    const all = Object.values(store.account.options);
+    const held = all
+      .map((position) => ({
+        ...position,
+        quantity: position.quantity - (grouped[position.contractSymbol] ?? 0),
+      }))
+      .filter((position) => position.quantity !== 0);
     element("my-options").replaceChildren(
       ...held.map((position) => {
         const mark = store.prices[position.contractSymbol];
@@ -506,7 +521,7 @@ export function createOptionsPage(
         return item;
       }),
     );
-    element("my-options-empty").hidden = held.length > 0;
+    element("my-options-empty").hidden = all.length > 0;
   }
 
   function render() {

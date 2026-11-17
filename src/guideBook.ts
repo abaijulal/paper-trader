@@ -244,7 +244,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Strategy builder",
-        text: "Straddle, strangle, bull call and bear put spreads, covered call, and iron condor with live prices, max profit and loss, breakevens, and a combined payoff chart. Place strategy fills every leg at once.",
+        text: "Straddle, strangle, bull call and bear put spreads, covered call, and iron condor with live prices, max profit and loss, breakevens, and a combined payoff chart. Place strategy fills every leg at once, and the strategy then shows as one card under Your options with its combined profit, Close all, and Roll out (the same strikes at the next expiration).",
       },
     ],
   },
@@ -259,8 +259,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "All trades with setup, reason, and automatic fills marked (stop, target, limit). Filter by stock and by side.",
       },
       {
-        name: "Trade notes",
-        text: "Add note on any closed trade to write what you'd do the same or differently. Notes show under the trade and collect on Analysis under Your trade notes.",
+        name: "Trade reviews",
+        text: "Review on any closed trade lets you write what you'd do the same or differently and tick mistakes such as chasing the entry or moving your stop. Reviews show under the trade, collect on Analysis under Your trade notes, and Your mistakes adds up what each mistake has cost you.",
       },
       {
         name: "What if?",

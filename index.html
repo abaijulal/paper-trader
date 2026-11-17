@@ -1984,6 +1984,7 @@
 
           <section class="card" aria-labelledby="my-options-heading">
             <h2 id="my-options-heading">Your options</h2>
+            <div class="my-strategies" id="my-strategies"></div>
             <div class="my-options" id="my-options"></div>
             <p class="muted" id="my-options-empty">No options yet.</p>
           </section>
@@ -2519,11 +2520,31 @@
             </section>
           </div>
 
+          <section class="card" aria-labelledby="mistakes-heading">
+            <h2 id="mistakes-heading">Your mistakes</h2>
+            <p class="muted" id="mistakes-empty">
+              No mistakes ticked yet. On the Log page, press Review on a closed
+              trade and tick what went wrong. This shows which mistake costs you
+              the most.
+            </p>
+            <table id="mistakes-table" hidden>
+              <thead>
+                <tr>
+                  <th>Mistake</th>
+                  <th>Trades</th>
+                  <th>Total P&amp;L</th>
+                  <th>Per trade</th>
+                </tr>
+              </thead>
+              <tbody id="mistakes-rows"></tbody>
+            </table>
+            <p class="mistakes-summary" id="mistakes-summary"></p>
+          </section>
           <section class="card" aria-labelledby="journal-heading">
             <h2 id="journal-heading">Your trade notes</h2>
             <ul class="ai-list journal-list" id="journal-list"></ul>
             <p class="muted" id="journal-empty">
-              No notes yet. On the Log page, press Add note on a closed trade
+              No reviews yet. On the Log page, press Review on a closed trade
               and write what you'd do the same or differently. Your notes
               collect here.
             </p>

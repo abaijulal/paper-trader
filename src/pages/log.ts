@@ -17,6 +17,7 @@ import {
   tradeLabel,
   tradeTotal,
 } from "../portfolio";
+import { MISTAKES, mistakeName } from "../mistakes";
 import { onStoreChange, resetAccount, setAccount, store } from "../store";
 import { createTradeReview } from "../tradeReview";
 
@@ -34,7 +35,7 @@ export function createLogPage(): Page {
   /** The trade whose note is being written; the table holds still meanwhile. */
   let editingId: string | null = null;
 
-  /** A full-width row under a trade: its note, or the box to write one. */
+  /** A full-width row under a trade: its review, or the boxes to write one. */
   function noteRow(trade: Trade): HTMLTableRowElement {
     const row = document.createElement("tr");
     row.className = "journal-row";
@@ -42,45 +43,83 @@ export function createLogPage(): Page {
     box.colSpan = 9;
     row.append(box);
     if (editingId !== trade.id) {
-      const label = document.createElement("strong");
-      label.textContent = "Note: ";
-      box.append(label, trade.journal ?? "");
+      if (trade.mistakes?.length) {
+        const tags = document.createElement("span");
+        tags.className = "mistake-tags";
+        tags.append(
+          ...trade.mistakes.map((id) => {
+            const tag = document.createElement("span");
+            tag.className = "mistake-tag";
+            tag.textContent = mistakeName(id);
+            return tag;
+          }),
+        );
+        box.append(tags);
+      }
+      if (trade.journal) {
+        const label = document.createElement("strong");
+        label.textContent = "Note: ";
+        box.append(label, trade.journal);
+      }
       return row;
     }
     const inputId = `journal-${trade.id}`;
     const label = document.createElement("label");
     label.className = "field-label";
     label.htmlFor = inputId;
-    label.textContent = `Your note on this ${trade.symbol} trade: what would you do the same or differently?`;
+    label.textContent = `Your note on this ${tradeLabel(trade)} trade: what would you do the same or differently?`;
     const input = document.createElement("textarea");
     input.id = inputId;
     input.className = "journal-input";
     input.rows = 2;
     input.maxLength = JOURNAL_MAX;
     input.value = trade.journal ?? "";
-    const finish = (text: string | null) => {
+
+    const picks = document.createElement("fieldset");
+    picks.className = "mistake-picks";
+    const legend = document.createElement("legend");
+    legend.textContent = "Any mistakes? Tick all that apply (none is fine).";
+    picks.append(legend);
+    const boxes = MISTAKES.map((mistake) => {
+      const choice = document.createElement("label");
+      const tick = document.createElement("input");
+      tick.type = "checkbox";
+      tick.value = mistake.id;
+      tick.checked = trade.mistakes?.includes(mistake.id) ?? false;
+      choice.append(tick, mistake.name);
+      picks.append(choice);
+      return tick;
+    });
+
+    const finish = (save: boolean) => {
       editingId = null;
-      if (text === null) {
+      if (!save) {
         render();
         return;
       }
-      setAccount(setTradeJournal(store.account, trade.id, text));
-      showToast(text.trim() ? "Note saved." : "Note removed.", "up");
+      const ticked = boxes.filter((tick) => tick.checked).map((t) => t.value);
+      setAccount(setTradeJournal(store.account, trade.id, input.value, ticked));
+      showToast(
+        input.value.trim() || ticked.length > 0
+          ? "Review saved."
+          : "Review removed.",
+        "up",
+      );
     };
     const save = document.createElement("button");
     save.type = "button";
     save.className = "primary-button";
-    save.textContent = "Save note";
-    save.addEventListener("click", () => finish(input.value));
+    save.textContent = "Save";
+    save.addEventListener("click", () => finish(true));
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.className = "ghost-button";
     cancel.textContent = "Cancel";
-    cancel.addEventListener("click", () => finish(null));
+    cancel.addEventListener("click", () => finish(false));
     const buttons = document.createElement("div");
     buttons.className = "journal-buttons";
     buttons.append(save, cancel);
-    box.append(label, input, buttons);
+    box.append(label, input, picks, buttons);
     return row;
   }
 
@@ -184,7 +223,8 @@ export function createLogPage(): Page {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "text-link";
-          button.textContent = trade.journal ? "Edit note" : "Add note";
+          const reviewed = Boolean(trade.journal || trade.mistakes?.length);
+          button.textContent = reviewed ? "Edit review" : "Review";
           button.dataset.unlock = "3";
           button.setAttribute(
             "aria-label",
@@ -198,7 +238,7 @@ export function createLogPage(): Page {
           action.append(button);
         }
         row.append(action);
-        return trade.journal || editingId === trade.id
+        return trade.journal || trade.mistakes?.length || editingId === trade.id
           ? [row, noteRow(trade)]
           : [row];
       }),

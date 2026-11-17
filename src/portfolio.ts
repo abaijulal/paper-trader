@@ -1,5 +1,6 @@
 import type { OptionType } from "../server/blackScholes";
 import { formatExpiration, hasExpired } from "../server/optionDates";
+import type { StrategyGroup } from "./strategyGroups";
 
 export const STARTING_CASH = 100_000;
 /** One option contract covers 100 shares. */
@@ -90,6 +91,8 @@ export interface Trade {
   trigger?: Trigger;
   /** What the trader wrote about it afterwards: the lesson, in their words. */
   journal?: string;
+  /** Mistakes the trader ticked when reviewing it (ids from mistakes.ts). */
+  mistakes?: string[];
   /** The exit plan in force: set by a buy, or held by the position when it was sold. */
   stopLoss?: number;
   takeProfit?: number;
@@ -113,6 +116,8 @@ export interface Account {
   trades: Trade[];
   /** Limit orders not yet filled, oldest first. */
   orders: PendingOrder[];
+  /** Option strategies placed from the Strategy builder, oldest first (see strategyGroups.ts). */
+  strategies: StrategyGroup[];
 }
 
 export interface Order extends ExitPlan {
@@ -135,6 +140,7 @@ export function newAccount(): Account {
     options: {},
     trades: [],
     orders: [],
+    strategies: [],
   };
 }
 
@@ -543,19 +549,28 @@ export function tradeTotal(trade: Trade): number {
 /** The longest note a trade can carry. */
 export const JOURNAL_MAX = 280;
 
-/** Saves the trader's note on a trade (trimmed and capped); an empty note removes it. */
+/**
+ * Saves the trader's review of a trade: the note (trimmed and capped) and, when
+ * given, the mistakes ticked. An empty note or an empty list removes it.
+ */
 export function setTradeJournal(
   account: Account,
   tradeId: string,
   text: string,
+  mistakes?: string[],
 ): Account {
   const journal = text.trim().slice(0, JOURNAL_MAX);
   return {
     ...account,
     trades: account.trades.map((trade) => {
       if (trade.id !== tradeId) return trade;
-      const { journal: _previous, ...rest } = trade;
-      return journal ? { ...rest, journal } : rest;
+      const { journal: _note, mistakes: previous, ...rest } = trade;
+      const ticked = mistakes ?? previous ?? [];
+      return {
+        ...rest,
+        ...(journal ? { journal } : {}),
+        ...(ticked.length > 0 ? { mistakes: [...new Set(ticked)] } : {}),
+      };
     }),
   };
 }
@@ -655,6 +670,7 @@ export function loadAccount(storage: KeyValueStorage): Account {
         ...saved,
         options: saved.options ?? {},
         orders: saved.orders ?? [],
+        strategies: saved.strategies ?? [],
       };
     }
   } catch {
