@@ -890,6 +890,25 @@
             </table>
             <p class="empty" id="earnings-empty">Loading earnings dates…</p>
           </section>
+          <section
+            class="card events-card"
+            id="events-card"
+            aria-labelledby="events-heading"
+          >
+            <div class="card-header">
+              <h2 id="events-heading">Market events coming up</h2>
+              <span class="muted">Fed, inflation, and jobs, next 30 days</span>
+            </div>
+            <ul class="events-list" id="events-list"></ul>
+            <p class="empty" id="events-empty" hidden></p>
+            <p class="muted events-source">
+              Times are New York time. Dates from the Federal Reserve and the
+              Bureau of Labor Statistics.
+              <span id="events-stale" hidden
+                >The schedule ends soon and needs next year's dates.</span
+              >
+            </p>
+          </section>
         </div>
       </main>
 

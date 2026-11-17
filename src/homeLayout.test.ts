@@ -27,6 +27,7 @@ describe("Home layout", () => {
         "positions",
         "trades",
         "earnings",
+        "events",
       ],
       hidden: [],
     });
@@ -46,7 +47,7 @@ describe("Home layout", () => {
   it("leaves the first and last cards where they are at the ends", () => {
     const layout = defaultLayout();
     expect(moveCard(layout, "plan", -1)).toBe(layout);
-    expect(moveCard(layout, "earnings", 1)).toBe(layout);
+    expect(moveCard(layout, "events", 1)).toBe(layout);
   });
 
   it("hides a card once and shows it again", () => {
@@ -71,6 +72,7 @@ describe("Home layout", () => {
         "markets",
         "positions",
         "earnings",
+        "events",
       ],
       hidden: ["account"],
     });

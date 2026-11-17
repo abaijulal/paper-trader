@@ -31,6 +31,7 @@ const FEATURE_TIERS: Array<{ selector: string; closest?: string; tier: Tier }> =
     { selector: "#tab-orders", tier: 2 },
     { selector: "#tab-news", tier: 2 },
     { selector: "#earnings-card", tier: 2 },
+    { selector: "#events-card", tier: 2 },
     // Level 3: trader
     { selector: ".stop-kind-row", tier: 3 },
     { selector: "#size-calc", tier: 3 },

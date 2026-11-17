@@ -120,10 +120,14 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-16: Strategy cards. A strategy placed from the Strategy builder now shows as one card under Your options: the strategy name, every leg with its fill price, the combined profit, and what it cost or collected to open. Close all closes every leg at once (sold legs bought back first); Roll out closes the option legs and reopens the same strikes at the next expiration (a covered call keeps its shares). Both need a second click. Legs inside a card don't also show as loose positions, and closing one leg by hand breaks the card back into separate positions. Checked by Claude with a live SPY bull call spread: placed, rolled from Nov 18 to Nov 19, then closed. Advait placed a spread and closed it on 11/16.
 - 2026-11-16: Mistake tags. Add note in the Log is now Review: write a note and tick any of seven mistakes (chased the entry, no stop or moved my stop, held a loser too long, sold a winner too early, position too big, not in my plan, revenge or FOMO). Ticks show as red tags under the trade. Analysis has a new Your mistakes card: each mistake with how many trades and their total and per-trade P&L, costliest first, plus a line comparing reviewed trades with and without a mistake. The AI coach is told the mistakes too. Checked by Claude in the browser; 444 tests pass. Advait reviewed a trade with a mistake ticked on 11/16.
 
+- 2026-11-16: Movers, a fourth view on Ideas (Ideas / Screener / Seasonality / Movers): today's top gainers, top losers, and most active US stocks, 15 each, from Yahoo Finance's ready-made screens through a new /api/movers route. Each shows price, move, and volume, with a note for heavy volume (3× usual or more) and for stocks under $5; clicking one opens its chart. Rescan refreshes. Checked by Claude with live data. Not yet tried by Advait.
+- 2026-11-16: Market events coming up, a card on Home under Earnings: Fed rate decisions, inflation (CPI) reports, and jobs reports in the next 30 days with the New York time and what each is. Within 3 days of one, it warns which stocks you hold. It's in Customize Home too, and unlocks with Earnings in Beginner mode. Checked by Claude, including the warning with a test position on a pretend Dec 3 (since removed); 460 tests pass. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait tries Movers (Ideas → Movers, click a stock) and looks at Market events coming up on Home.
 0. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account). Everything built on 11/16 has been tried by Advait.
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
 0. Decide on half-cent fills, the two clocks, and the unreproduced leads in the 11/10 report.
@@ -311,6 +315,8 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - 2026-11-16: Home cards reorder with up and down arrows instead of drag and drop, because arrows work with the keyboard and on a trackpad and are far simpler to keep reliable; resizing cards was left out. Sounds are made in the browser (short sine tones) rather than audio files, so there is nothing to download or license. Both chosen by Claude.
 
 - 2026-11-16: Strategy groups are stored with the account (which contracts, how many, and the fill prices) rather than worked out from what's held, because two strategies can share a contract and only the account knows which legs were placed together. A group shows only while every leg is still held in full; closing a leg by hand breaks it up rather than guessing. Mistakes are a fixed list of seven, not free text, so Analysis can add them up. A spread closed with Close all is still two trades in the Log, so each leg is reviewed on its own. Chosen by Claude.
+
+- 2026-11-16: The economic calendar is a fixed schedule in the app (src/economicCalendar.ts), copied on 11/16 from the Federal Reserve and Bureau of Labor Statistics pages, because no free source offers these dates without a key. It runs through December 2027; the card says when it's running out. Movers come from Yahoo's public screens, which answered without the sign-in the options route needs. Chosen by Claude.
 
 ## Problems
 

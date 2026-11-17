@@ -19,6 +19,7 @@ export const HOME_CARDS = [
     selector: '[aria-labelledby="home-trades-heading"]',
   },
   { id: "earnings", name: "Earnings coming up", selector: "#earnings-card" },
+  { id: "events", name: "Market events coming up", selector: "#events-card" },
 ] as const;
 
 export type HomeCardId = (typeof HOME_CARDS)[number]["id"];

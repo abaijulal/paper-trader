@@ -90,6 +90,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         name: "Earnings coming up",
         text: "Stocks you own or watch that report earnings in the next 2 weeks, soonest first, with the day and whether it's before the open or after the close. Watchlist rows get a yellow E, and the Trade ticket warns when a stock reports within a week.",
       },
+      {
+        name: "Market events coming up",
+        text: "Fed rate decisions, inflation reports, and jobs reports in the next 30 days, with the New York time. Within 3 days of one, it warns you if you hold anything, because prices can jump the moment it comes out.",
+      },
     ],
   },
   {
