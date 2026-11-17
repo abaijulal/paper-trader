@@ -106,6 +106,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-16: News tab on Trade (next to Alerts): recent headlines about the stock on screen, opening in a new tab. Trade notes: Add note on any closed trade in the Log to write what you'd do the same or differently; notes show under the trade, collect on Analysis under "Your trade notes", and go to the AI coach. Checked by Claude in the browser. Not yet tried by Advait.
 - 2026-11-16: Replay history. Every bar-replay session with at least one trade is saved when the day ends or you exit (the last 60). A new Analysis view, Replays, shows sessions, practice P&L, win rate, average win/loss, a sentence comparing practice with the live win rate, and a table of sessions; Clear replay history needs a second click. Checked by Claude by replaying Nov 13 twice. Not yet tried by Advait.
 
+- 2026-11-16: A little 3D, same theme. Buy, Sell/Short, and the main blue buttons are raised keys with a darker edge that press down when clicked (disabled ones sit flat), panels have a soft shadow so they sit above the page, and position cards lift on hover. Charts and tables stay flat. Advait picked this after seeing a fully tilted 3D mock-up of Trade. Checked by Claude on Trade and Home. Not yet tried by Advait.
+
 ## Next
 
 Next time:
@@ -289,6 +291,8 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - 2026-11-16: Advait looked at a mock-up of a redesigned UI (grouped side menu, account in the top bar, risk box on the ticket) as a "what if" and chose to keep the original UI.
 - 2026-11-16: Collateral for sold options follows the simple broker rules a beginner can check by hand: covered by shares, covered or limited by a bought option of the same type and expiration, otherwise the full strike × 100 in cash. A naked call also sets aside its strike × 100 rather than a margin formula, because a formula would be hard to explain on the ticket; the alternative considered was refusing naked calls. Expired short options settle in cash at what they owe instead of assigning shares, the same way long options already settle. Chosen by Claude; Advait asked for the feature, not these rules.
 - 2026-11-16: Replay sessions are kept apart from the live account's stats (their own Analysis view) because they use a separate $100,000 and past prices; mixing them into win rate and the Sharpe bar would make the live numbers mean something different. Chosen by Claude.
+
+- 2026-11-16: 3D only where it helps. Advait asked what a 3D UI could look like; the mock-up tilted every panel in perspective. For the real app Advait chose "add some 3D": raised keys and panel shadows only, because a tilted chart makes prices harder to read and click (Claude's reasoning, which Advait accepted by choosing the lighter option).
 
 ## Problems
 
