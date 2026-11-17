@@ -251,6 +251,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Above the chain, the move options price in by the chosen expiration: the at-the-money call plus put, shown as ± dollars and percent with the range it gives. The earnings card on Home and the About tab on Trade show it through the next report.",
       },
       {
+        name: "Your options, added up",
+        text: "A line under Your options (and Your positions on Home) adds up every option you hold: dollars gained per $1 rise in each stock, counting your shares too; dollars lost (or earned, if you sold) per day as time passes; and dollars per 1-point rise in volatility.",
+      },
+      {
         name: "Option ticket",
         text: "Click a price to see the cost, breakeven, and Greeks. Buy at the ask, sell to close at the bid. Expired options settle by themselves.",
       },

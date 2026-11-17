@@ -1,3 +1,4 @@
+import type { Greeks } from "../server/blackScholes";
 import { hasExpired } from "../server/optionDates";
 import {
   fetchOptionChain,
@@ -15,12 +16,16 @@ export function optionMark(quote: OptionQuote): number {
     : quote.last;
 }
 
-/** Saves the marks of any contracts in `chain` that the account holds. */
+/** The latest Greeks (per share) of contracts the account holds, by contract symbol. */
+export const heldGreeks: Record<string, Greeks> = {};
+
+/** Saves the marks and Greeks of any contracts in `chain` that the account holds. */
 export function recordHeldMarks(chain: OptionChain): void {
   const marks: Record<string, number> = {};
   for (const quote of [...chain.calls, ...chain.puts]) {
     if (store.account.options[quote.contractSymbol]) {
       marks[quote.contractSymbol] = optionMark(quote);
+      if (quote.greeks) heldGreeks[quote.contractSymbol] = quote.greeks;
     }
   }
   if (Object.keys(marks).length > 0) setMarks(marks);

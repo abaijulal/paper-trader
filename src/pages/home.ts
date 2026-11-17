@@ -20,7 +20,8 @@ import {
   formatSignedMoney,
 } from "../format";
 import { fetchQuotes } from "../marketApi";
-import { refreshHeldOptions } from "../optionMarks";
+import { heldGreeks, refreshHeldOptions } from "../optionMarks";
+import { greeksLine, portfolioGreeks } from "../portfolioGreeks";
 import {
   CONTRACT_SIZE,
   contractLabel,
@@ -227,6 +228,9 @@ export function createHomePage(
   }
 
   function renderPositions() {
+    const line = greeksLine(portfolioGreeks(store.account, heldGreeks));
+    element("home-greeks").hidden = line === "";
+    element("home-greeks").textContent = line;
     const cards = holdingCards();
     element("home-positions").replaceChildren(
       ...cards.map((holding) => {

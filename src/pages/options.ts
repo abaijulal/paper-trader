@@ -18,6 +18,7 @@ import {
 } from "../marketApi";
 import {
   optionMark,
+  heldGreeks,
   recordHeldMarks,
   refreshHeldOptions,
 } from "../optionMarks";
@@ -33,6 +34,7 @@ import {
   type Side,
 } from "../portfolio";
 import { expectedMove } from "../expectedMove";
+import { greeksLine, portfolioGreeks } from "../portfolioGreeks";
 import { moveSentence } from "../expectedMoveLoader";
 import { createStrategyBuilder } from "../strategyBuilder";
 import { createStrategyCards } from "../strategyCards";
@@ -550,6 +552,9 @@ export function createOptionsPage(
 
   function renderHeld() {
     strategyCards.render();
+    const line = greeksLine(portfolioGreeks(store.account, heldGreeks));
+    element("options-greeks").hidden = line === "";
+    element("options-greeks").textContent = line;
     // Contracts in a strategy show on its card; only what's left shows here.
     const grouped = groupedQuantities(store.account);
     const all = Object.values(store.account.options);
