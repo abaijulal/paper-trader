@@ -108,6 +108,8 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-16: A little 3D, same theme. Buy, Sell/Short, and the main blue buttons are raised keys with a darker edge that press down when clicked (disabled ones sit flat), panels have a soft shadow so they sit above the page, and position cards lift on hover. Charts and tables stay flat. Advait picked this after seeing a fully tilted 3D mock-up of Trade. Checked by Claude on Trade and Home. Not yet tried by Advait.
 
+- 2026-11-16: About a quarter more 3D, at Advait's request after seeing the first pass: keys are 5px deep instead of 4, panel shadows are stronger, market tiles, summary tiles, and idea cards sit raised, the small outlined buttons are low keys, and the current page and chosen view look pressed in. Claude read "25% more features" as more of the 3D look. Checked by Claude on Home and Trade. Not yet tried by Advait.
+
 ## Next
 
 Next time:
