@@ -938,8 +938,43 @@
                 Fib settings
               </button>
             </div>
+            <div
+              class="tool-group"
+              role="group"
+              aria-label="Keyboard shortcuts"
+            >
+              <button
+                type="button"
+                id="shortcuts-button"
+                aria-pressed="false"
+                aria-controls="shortcuts-help"
+                title="Keyboard shortcuts (press ?)"
+              >
+                Keys
+              </button>
+            </div>
             <span class="tool-hint" id="tool-hint" role="status"></span>
           </div>
+          <section
+            class="fib-panel shortcuts-help"
+            id="shortcuts-help"
+            aria-labelledby="shortcuts-heading"
+            hidden
+          >
+            <div class="card-header">
+              <h3 id="shortcuts-heading">Keyboard shortcuts</h3>
+              <button
+                type="button"
+                class="icon-button"
+                id="shortcuts-close"
+                aria-label="Close keyboard shortcuts"
+              >
+                ×
+              </button>
+            </div>
+            <dl class="shortcuts-list" id="shortcuts-list"></dl>
+            <p class="muted">They work on this page when you aren't typing.</p>
+          </section>
           <section
             class="fib-panel replay-setup"
             id="replay-setup"

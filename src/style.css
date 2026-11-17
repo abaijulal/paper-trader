@@ -5495,3 +5495,32 @@ td.trade-why {
     transition: none;
   }
 }
+
+/* The keyboard shortcut list on the Trade page. */
+.shortcuts-help {
+  width: 340px;
+}
+
+.shortcuts-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.shortcuts-list dt {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  box-shadow: 0 2px 0 #0c0f17;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  justify-self: start;
+}
+
+.shortcuts-list dd {
+  margin: 0;
+}

@@ -32,6 +32,7 @@ import { onStoreChange, setQuotes, store } from "../store";
 import { createWatchlistPanel } from "../watchlistPanel";
 import { createAlertsPanel } from "../alertsPanel";
 import { createNewsPanel } from "../newsPanel";
+import { createShortcutControls } from "../shortcutControls";
 
 const LIVE_POLL_MS = 2000;
 const HOLDINGS_POLL_MS = 10000;
@@ -88,6 +89,7 @@ export function createTradePage(
     onRender: () => indicators.refreshLegend(),
   });
 
+  createShortcutControls(() => replay.isActive());
   const alertsPanel = createAlertsPanel(chart, () => symbol);
   const news = createNewsPanel(() => symbol);
   const watch = createWatchlistPanel({

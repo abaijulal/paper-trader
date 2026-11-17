@@ -127,6 +127,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         name: "News",
         text: "The News tab under the chart lists recent headlines about the stock on screen. Click one to read it in a new tab.",
       },
+      {
+        name: "Keyboard shortcuts",
+        text: "Press ? on the Trade page (or the Keys button) for the list: number keys change the candle size, B and S jump to the Buy and Sell buttons, Esc closes panels.",
+      },
     ],
   },
   {
