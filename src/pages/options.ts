@@ -36,7 +36,11 @@ import { createStrategyBuilder } from "../strategyBuilder";
 import { createStrategyCards } from "../strategyCards";
 import { groupedQuantities } from "../strategyGroups";
 import { onStoreChange, setAccount, setQuotes, store } from "../store";
-import { expiresToday, unusualActivity, unusualText } from "../unusualOptions";
+import {
+  expiresTooSoon,
+  unusualActivity,
+  unusualText,
+} from "../unusualOptions";
 
 const CHAIN_POLL_MS = 5000;
 const HELD_POLL_MS = 15000;
@@ -274,7 +278,8 @@ export function createOptionsPage(
       found.map((item) => [item.quote.contractSymbol, unusualText(item)]),
     );
     // Same-day contracts are never flagged; say why instead of showing nothing.
-    const sameDay = expiresToday(chain, now) && chain.source === "live";
+    // Contracts this close to expiring are never flagged; say why instead.
+    const sameDay = expiresTooSoon(chain, now) && chain.source === "live";
     element("unusual-today").hidden = !sameDay;
     element("unusual-list").hidden = sameDay;
     const strip = element("unusual-strip");

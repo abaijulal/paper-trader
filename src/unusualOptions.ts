@@ -16,16 +16,17 @@ export interface UnusualContract {
  * Contracts trading at least twice as much today as all the open positions in
  * them, which means mostly new bets. Open interest is counted once a day, before the open,
  * so this compares today's trading with yesterday's positions. Estimated
- * chains have no volume, so they never show any. Contracts expiring today are
- * left out: nearly all their trading opens and closes the same day, so they
- * always trade far more than their open interest. Biggest volume first.
+ * chains have no volume, so they never show any. Contracts expiring today or
+ * tomorrow are left out: most of their trading opens and closes within a day,
+ * so they nearly always trade far more than their open interest. Biggest
+ * volume first.
  */
 export function unusualActivity(
   chain: OptionChain,
   nowSeconds: number,
   minVolume = MIN_UNUSUAL_VOLUME,
 ): UnusualContract[] {
-  if (expiresToday(chain, nowSeconds)) return [];
+  if (expiresTooSoon(chain, nowSeconds)) return [];
   return [...chain.calls, ...chain.puts]
     .flatMap((quote) => {
       const volume = quote.volume ?? 0;
@@ -37,9 +38,9 @@ export function unusualActivity(
     .sort((a, b) => (b.quote.volume ?? 0) - (a.quote.volume ?? 0));
 }
 
-/** True when the chain's contracts expire today (or have already). */
-export const expiresToday = (chain: OptionChain, nowSeconds: number) =>
-  daysUntil(chain.expiration, nowSeconds) <= 0;
+/** True when the chain's contracts expire today or tomorrow (or have already). */
+export const expiresTooSoon = (chain: OptionChain, nowSeconds: number) =>
+  daysUntil(chain.expiration, nowSeconds) <= 1;
 
 /** "12.4K", "850". */
 const count = (value: number) =>

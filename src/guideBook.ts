@@ -244,7 +244,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Unusual activity",
-        text: "Above the chain, contracts that traded at least twice as many today as were open before (and at least 500), skipping same-day expirations,, biggest first, with the volume against open interest. Their volume is outlined in the chain, and clicking one opens it in the ticket.",
+        text: "Above the chain, contracts that traded at least twice as many today as were open before (and at least 500), skipping contracts that expire today or tomorrow, biggest first, with the volume against open interest. Their volume is outlined in the chain, and clicking one opens it in the ticket.",
       },
       {
         name: "Option ticket",

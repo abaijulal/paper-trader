@@ -77,11 +77,15 @@ describe("unusual options activity", () => {
     );
   });
 
-  it("leaves out contracts that expire today", () => {
-    const sameDay = {
-      ...chain([quote(350, 12_400, 100)]),
-      expiration: Date.UTC(2026, 10, 17) / 1000,
-    };
-    expect(unusualActivity(sameDay, NOW)).toEqual([]);
+  it("leaves out contracts that expire today or tomorrow", () => {
+    const busy = chain([quote(350, 12_400, 100)]);
+    const expiring = (day: number) => ({
+      ...busy,
+      expiration: Date.UTC(2026, 10, day) / 1000,
+    });
+    expect(unusualActivity(expiring(17), NOW)).toEqual([]);
+    expect(unusualActivity(expiring(18), NOW)).toEqual([]);
+    // Two days out counts again.
+    expect(unusualActivity(expiring(19), NOW)).toHaveLength(1);
   });
 });
