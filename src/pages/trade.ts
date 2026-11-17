@@ -33,6 +33,7 @@ import { createWatchlistPanel } from "../watchlistPanel";
 import { createAlertsPanel } from "../alertsPanel";
 import { createNewsPanel } from "../newsPanel";
 import { createShortcutControls } from "../shortcutControls";
+import { createStockInfoPanel } from "../stockInfoPanel";
 
 const LIVE_POLL_MS = 2000;
 const HOLDINGS_POLL_MS = 10000;
@@ -92,6 +93,7 @@ export function createTradePage(
   createShortcutControls(() => replay.isActive());
   const alertsPanel = createAlertsPanel(chart, () => symbol);
   const news = createNewsPanel(() => symbol);
+  const about = createStockInfoPanel(() => symbol);
   const watch = createWatchlistPanel({
     open: (next) => void loadView(next, timeframe),
     currentSymbol: () => symbol,
@@ -130,6 +132,7 @@ export function createTradePage(
         watch.render();
         alertsPanel.render();
         news.refresh();
+        about.refresh();
       }
     } catch (error) {
       if (version !== viewVersion) return;

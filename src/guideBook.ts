@@ -148,6 +148,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "The News tab under the chart lists recent headlines about the stock on screen. Click one to read it in a new tab.",
       },
       {
+        name: "About",
+        text: "The About tab under the chart says what the company is (sector, industry, a short description) and its key numbers: market cap, P/E, dividend, beta, average volume, and how much is sold short, each explained in a line, plus where today's price sits in its 52-week range.",
+      },
+      {
         name: "Keyboard shortcuts",
         text: "Press ? on the Trade page (or the Keys button) for the list: number keys change the candle size, B and S jump to the Buy and Sell buttons, Esc closes panels.",
       },
