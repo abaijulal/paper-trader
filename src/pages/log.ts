@@ -17,9 +17,24 @@ import {
   tradeLabel,
   tradeTotal,
 } from "../portfolio";
+import { closedTradesCsv, exportFileName, tradesCsv } from "../csvExport";
 import { MISTAKES, mistakeName } from "../mistakes";
 import { onStoreChange, resetAccount, setAccount, store } from "../store";
 import { createTradeReview } from "../tradeReview";
+import { closedTrades } from "../tradeStats";
+
+/** Hands the browser a text file to save. The byte-order mark tells Excel it's UTF-8. */
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(
+    new Blob(["\uFEFF", text], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  // Give the download a moment to start before letting go of the file.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 const TRIGGER_LABELS: Record<string, string> = {
   stop: "Stop loss hit",
@@ -251,6 +266,36 @@ export function createLogPage(): Page {
         : "No trades match these filters.";
   }
 
+  function exportFile(kind: "trades" | "closed") {
+    const exportStatus = element("export-status");
+    const { trades } = store.account;
+    const closed = closedTrades(trades);
+    const count = kind === "trades" ? trades.length : closed.length;
+    if (count === 0) {
+      exportStatus.textContent =
+        kind === "trades"
+          ? "No trades to download yet."
+          : "No closed trades to download yet. Sell or cover a position first.";
+      exportStatus.className = "order-status";
+      return;
+    }
+    download(
+      exportFileName(
+        kind === "trades" ? "trades" : "closed-trades",
+        Date.now(),
+      ),
+      kind === "trades" ? tradesCsv(trades) : closedTradesCsv(closed),
+    );
+    exportStatus.textContent = `Downloaded ${count} ${kind === "trades" ? "trade" : "closed trade"}${count === 1 ? "" : "s"}. It opens in Excel, Numbers, or Google Sheets (File → Import).`;
+    exportStatus.className = "order-status up";
+  }
+
+  element("export-trades").addEventListener("click", () =>
+    exportFile("trades"),
+  );
+  element("export-closed").addEventListener("click", () =>
+    exportFile("closed"),
+  );
   symbolSelect.addEventListener("change", () => render(true));
   sideSelect.addEventListener("change", () => render(true));
 
@@ -281,6 +326,7 @@ export function createLogPage(): Page {
       visible = true;
       editingId = null;
       resetStatus.textContent = "";
+      element("export-status").textContent = "";
       render();
     },
     hide() {

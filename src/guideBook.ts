@@ -267,6 +267,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Review on any closed trade lets you write what you'd do the same or differently and tick mistakes such as chasing the entry or moving your stop. Reviews show under the trade, collect on Analysis under Your trade notes, and Your mistakes adds up what each mistake has cost you.",
       },
       {
+        name: "Download as a spreadsheet",
+        text: "Two buttons at the top of the Log save your trades as a CSV file for Excel, Numbers, or Google Sheets: every buy and sell, or one row per closed trade with entry, exit, P&L, hold time, and your review.",
+      },
+      {
         name: "What if?",
         text: "On a closing stock trade, opens that day's chart and shows what holding longer, holding to the close, or waiting for your target or stop would have made.",
       },

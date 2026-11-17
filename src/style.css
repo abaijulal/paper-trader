@@ -5925,3 +5925,11 @@ td.trade-why {
   margin: 10px 0 0;
   font-size: 12px;
 }
+
+/* Download buttons at the top of the Log. */
+.export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-self: end;
+}

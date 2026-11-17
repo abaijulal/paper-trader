@@ -2027,8 +2027,27 @@
                 <option value="sell">Sells</option>
               </select>
             </label>
+            <div class="export-buttons" role="group" aria-label="Download">
+              <button
+                type="button"
+                class="ghost-button"
+                id="export-trades"
+                title="Every buy and sell, oldest first, as a spreadsheet file"
+              >
+                ⬇ All trades (CSV)
+              </button>
+              <button
+                type="button"
+                class="ghost-button"
+                id="export-closed"
+                title="One row per closed trade with entry, exit, P&amp;L, and your review"
+              >
+                ⬇ Closed trades (CSV)
+              </button>
+            </div>
           </div>
         </div>
+        <p class="order-status" id="export-status" role="status"></p>
         <dl class="summary-tiles">
           <div>
             <dt>Trades</dt>
