@@ -75,6 +75,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Each Monday: last week's P&L, trades, win rate, grade, best and worst trade, habits that slipped, and one thing to work on. Got it hides it until next week.",
       },
       {
+        name: "Today's plan",
+        text: "Write your rules before trading: which stocks, which setup, how many trades, the most to lose on one, and a stop on every trade. Each rule is checked off or marked broken from your real trades that day.",
+      },
+      {
         name: "Earnings coming up",
         text: "Stocks you own or watch that report earnings in the next 2 weeks, soonest first, with the day and whether it's before the open or after the close. Watchlist rows get a yellow E, and the Trade ticket warns when a stock reports within a week.",
       },

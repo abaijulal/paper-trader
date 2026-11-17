@@ -34,6 +34,7 @@ import {
   unrealizedPnl,
 } from "../portfolio";
 import { onStoreChange, setQuotes, store } from "../store";
+import { createDailyPlanCard } from "../dailyPlanCard";
 import { createWeeklyReviewCard } from "../weeklyReviewCard";
 import { createEarningsCard } from "../earningsCard";
 
@@ -63,6 +64,7 @@ export function createHomePage(
   openReport: (weekStart: string) => void,
 ): Page {
   const weeklyReview = createWeeklyReviewCard(openReport);
+  const dailyPlan = createDailyPlanCard();
   const earnings = createEarningsCard(openSymbol);
   const equityChart = createChart(element("equity-chart"), {
     autoSize: true,
@@ -284,6 +286,7 @@ export function createHomePage(
   function render() {
     if (!visible) return;
     weeklyReview.render();
+    dailyPlan.render();
     renderSummary();
     renderEquityChart();
     renderIndexes();

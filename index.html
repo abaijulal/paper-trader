@@ -657,6 +657,93 @@
             <p class="muted unlock-count" id="unlock-count"></p>
           </section>
           <section
+            class="card daily-plan"
+            id="daily-plan"
+            aria-labelledby="daily-plan-heading"
+          >
+            <div class="card-header">
+              <h2 id="daily-plan-heading">
+                Today's plan <span class="muted" id="daily-plan-date"></span>
+              </h2>
+            </div>
+            <p class="muted" id="plan-intro">
+              Decide your rules before you trade. The app grades each one from
+              your real trades today. Leave a box empty to skip that rule.
+            </p>
+            <form class="plan-form" id="plan-form" autocomplete="off">
+              <label>
+                Only these stocks
+                <input
+                  id="plan-symbols"
+                  class="quantity-input"
+                  maxlength="80"
+                  spellcheck="false"
+                  placeholder="AAPL, SPY (empty = any)"
+                />
+              </label>
+              <label>
+                Setup
+                <select id="plan-setup" class="quantity-input"></select>
+              </label>
+              <label>
+                Max trades
+                <input
+                  id="plan-max-trades"
+                  class="quantity-input"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="3"
+                />
+              </label>
+              <label>
+                Max loss per trade ($)
+                <input
+                  id="plan-max-loss"
+                  class="quantity-input"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="100"
+                />
+              </label>
+              <label class="plan-check">
+                <input id="plan-require-stop" type="checkbox" checked />
+                Every stock trade has a stop loss
+              </label>
+              <label class="plan-wide">
+                Anything else (not graded)
+                <input
+                  id="plan-note"
+                  class="quantity-input"
+                  maxlength="200"
+                  placeholder="No trades in the first 15 minutes"
+                />
+              </label>
+              <div class="plan-buttons">
+                <button type="submit" class="primary-button">Save plan</button>
+                <button type="button" class="ghost-button" id="plan-cancel">
+                  Cancel
+                </button>
+              </div>
+            </form>
+            <div id="plan-score" hidden>
+              <p class="plan-summary" id="plan-summary"></p>
+              <ul class="plan-rules" id="plan-rules"></ul>
+              <p class="muted" id="plan-note-shown" hidden></p>
+              <div class="plan-buttons">
+                <button type="button" class="ghost-button" id="plan-edit">
+                  Edit plan
+                </button>
+                <button type="button" class="ghost-button" id="plan-remove">
+                  Remove
+                </button>
+              </div>
+            </div>
+            <p class="order-status" id="daily-plan-status" role="status"></p>
+            <p class="muted plan-previous" id="plan-previous" hidden></p>
+          </section>
+          <section
             class="card weekly-review"
             id="weekly-review"
             aria-labelledby="weekly-review-heading"
