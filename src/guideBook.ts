@@ -140,6 +140,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Set one from the Alerts tab or a watchlist 🔔. A dotted yellow line marks it, and a notice pops up on any page when the price gets there.",
       },
       {
+        name: "Indicator alerts",
+        text: "In the Alerts tab, set When to RSI crosses a level or Price crosses an average, pick 5-minute or daily candles, and get a notice when RSI rises above or falls below your level, or the price crosses the 9 or 21 EMA or the 20, 50, or 200 SMA. Checked about once a minute.",
+      },
+      {
         name: "News",
         text: "The News tab under the chart lists recent headlines about the stock on screen. Click one to read it in a new tab.",
       },

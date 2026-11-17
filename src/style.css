@@ -5953,3 +5953,20 @@ td.trade-why {
   min-width: 44px;
   font-size: 12px;
 }
+
+/* The extra fields for an RSI or moving-average alert. */
+.alert-indicator-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.alert-indicator-fields[hidden],
+.alert-form label[hidden] {
+  display: none;
+}
+
+.alert-form #alert-level {
+  width: 80px;
+}

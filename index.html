@@ -1694,6 +1694,14 @@
                 />
               </label>
               <label>
+                When
+                <select id="alert-kind" class="quantity-input">
+                  <option value="price">Price reaches</option>
+                  <option value="rsi">RSI crosses a level</option>
+                  <option value="average">Price crosses an average</option>
+                </select>
+              </label>
+              <label id="alert-price-field">
                 Alert me at
                 <input
                   id="alert-price"
@@ -1702,6 +1710,48 @@
                   placeholder="Price, like 400"
                 />
               </label>
+              <span
+                class="alert-indicator-fields"
+                id="alert-indicator-fields"
+                hidden
+              >
+                <label>
+                  Direction
+                  <select id="alert-direction" class="quantity-input">
+                    <option value="above">Rises above</option>
+                    <option value="below">Falls below</option>
+                  </select>
+                </label>
+                <label id="alert-level-field">
+                  RSI level
+                  <input
+                    id="alert-level"
+                    class="quantity-input"
+                    type="number"
+                    min="1"
+                    max="99"
+                    step="1"
+                    value="70"
+                  />
+                </label>
+                <label id="alert-line-field" hidden>
+                  Average
+                  <select id="alert-line" class="quantity-input">
+                    <option value="ema9">9 EMA</option>
+                    <option value="ema21">21 EMA</option>
+                    <option value="sma20">20 SMA</option>
+                    <option value="sma50" selected>50 SMA</option>
+                    <option value="sma200">200 SMA</option>
+                  </select>
+                </label>
+                <label>
+                  Candles
+                  <select id="alert-candles" class="quantity-input">
+                    <option value="5m">5-minute</option>
+                    <option value="1D">Daily</option>
+                  </select>
+                </label>
+              </span>
               <button type="submit" class="primary-button">Set alert</button>
               <p class="order-status" id="alert-status" role="status"></p>
             </form>
@@ -1718,7 +1768,8 @@
             </table>
             <p class="empty" id="alerts-empty">
               No alerts yet. Set one above, or click 🔔 next to a stock in your
-              watchlist. A notice pops up on any page when the price gets there.
+              watchlist. A notice pops up on any page when the price gets there,
+              or when RSI or a moving average is crossed.
             </p>
             <button
               type="button"

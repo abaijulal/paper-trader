@@ -2,7 +2,17 @@ import { alerts, describeAlert, makeAlert, type PriceAlert } from "./alerts";
 import type { CandleChart } from "./chartView";
 import { cell, element, tradeTimeFormat } from "./dom";
 import { formatMoney } from "./format";
-import { fetchQuotes } from "./marketApi";
+import {
+  type AlertCandles,
+  describeIndicatorAlert,
+  type IndicatorAlert,
+  type IndicatorCondition,
+  indicatorAlerts,
+  makeIndicatorAlert,
+  type MovingAverage,
+  readIndicator,
+} from "./indicatorAlerts";
+import { fetchChart, fetchQuotes } from "./marketApi";
 import { store } from "./store";
 
 /**
@@ -16,7 +26,76 @@ export function createAlertsPanel(
   const symbolInput = element<HTMLInputElement>("alert-symbol");
   const priceInput = element<HTMLInputElement>("alert-price");
   const status = element("alert-status");
+  const kindSelect = element<HTMLSelectElement>("alert-kind");
+  const directionSelect = element<HTMLSelectElement>("alert-direction");
+  const levelInput = element<HTMLInputElement>("alert-level");
   let typedSymbol = false;
+
+  /** Shows the fields for the chosen kind of alert. */
+  function showKindFields() {
+    const kind = kindSelect.value;
+    element("alert-price-field").hidden = kind !== "price";
+    element("alert-indicator-fields").hidden = kind === "price";
+    element("alert-level-field").hidden = kind !== "rsi";
+    element("alert-line-field").hidden = kind !== "average";
+    directionSelect.options[0].textContent =
+      kind === "rsi" ? "Rises above" : "Crosses above";
+    directionSelect.options[1].textContent =
+      kind === "rsi" ? "Falls below" : "Crosses below";
+  }
+
+  /** The indicator condition the form describes. */
+  function formCondition(): IndicatorCondition {
+    const direction = directionSelect.value as "above" | "below";
+    return kindSelect.value === "rsi"
+      ? { kind: "rsi", direction, level: Number(levelInput.value) }
+      : {
+          kind: "average",
+          direction,
+          line: element<HTMLSelectElement>("alert-line").value as MovingAverage,
+        };
+  }
+
+  async function setIndicatorAlert(symbol: string) {
+    const candles = element<HTMLSelectElement>("alert-candles")
+      .value as AlertCandles;
+    const condition = formCondition();
+    let reading = null;
+    if (symbol) {
+      say(`Reading ${symbol}'s chart…`, "ok");
+      try {
+        const chart = await fetchChart(symbol, candles);
+        reading = readIndicator(
+          chart.candles.map((candle) => candle.close),
+          condition,
+        );
+      } catch {
+        say(
+          `Couldn't load ${symbol}'s chart. Check the ticker and try again.`,
+          "error",
+        );
+        return;
+      }
+    }
+    const result = makeIndicatorAlert(
+      symbol,
+      candles,
+      condition,
+      reading,
+      indicatorAlerts.waiting,
+      Date.now(),
+    );
+    if (typeof result === "string") {
+      say(result, "error");
+      return;
+    }
+    indicatorAlerts.add(result);
+    typedSymbol = false;
+    say(
+      `Alert set: ${describeIndicatorAlert(result)}. It's checked about once a minute, and you'll get a notice on any page while the app is open.`,
+      "ok",
+    );
+  }
 
   function say(message: string, tone: "ok" | "error") {
     status.textContent = message;
@@ -40,9 +119,45 @@ export function createAlertsPanel(
     );
   }
 
+  /** A row for an indicator alert, in the same columns as price alerts. */
+  function indicatorRow(alert: IndicatorAlert): HTMLTableRowElement {
+    const row = document.createElement("tr");
+    const waiting = alert.firedAt === undefined;
+    if (!waiting) row.className = "alert-done";
+    const now = store.prices[alert.symbol];
+    const action = document.createElement("td");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "text-link";
+    button.textContent = waiting ? "Cancel" : "Remove";
+    button.setAttribute(
+      "aria-label",
+      `${waiting ? "Cancel" : "Remove"} alert: ${describeIndicatorAlert(alert)}`,
+    );
+    button.addEventListener("click", () => indicatorAlerts.cancel(alert.id));
+    action.append(button);
+    row.append(
+      cell(`📈 ${describeIndicatorAlert(alert)}`),
+      cell(now === undefined ? "—" : formatMoney(now)),
+      waiting
+        ? cell("Waiting · checked each minute", "muted")
+        : cell(
+            `Went off ${tradeTimeFormat.format(alert.firedAt!)} · ${alert.firedText ?? ""}`,
+            "up",
+          ),
+      action,
+    );
+    return row;
+  }
+
   function render() {
     // Follow the chart's stock until the trader types a different one.
     if (!typedSymbol) symbolInput.value = currentSymbol();
+    const indicatorList = [...indicatorAlerts.all].sort(
+      (a, b) =>
+        Number(a.firedAt !== undefined) - Number(b.firedAt !== undefined) ||
+        (b.firedAt ?? b.createdAt) - (a.firedAt ?? a.createdAt),
+    );
     const list = [...alerts.all].sort(
       (a, b) =>
         Number(a.firedAt !== undefined) - Number(b.firedAt !== undefined) ||
@@ -73,13 +188,16 @@ export function createAlertsPanel(
         );
         return row;
       }),
+      ...indicatorList.map(indicatorRow),
     );
     const waiting = alerts.waiting;
-    element("alerts-count").textContent = waiting.length
-      ? String(waiting.length)
+    const waitingCount = waiting.length + indicatorAlerts.waiting.length;
+    const total = list.length + indicatorList.length;
+    element("alerts-count").textContent = waitingCount
+      ? String(waitingCount)
       : "";
-    element("alerts-empty").hidden = list.length > 0;
-    element("alert-clear").hidden = list.length === waiting.length;
+    element("alerts-empty").hidden = total > 0;
+    element("alert-clear").hidden = total === waitingCount;
     chart.setAlertLines(
       waiting
         .filter((alert) => alert.symbol === currentSymbol())
@@ -95,6 +213,10 @@ export function createAlertsPanel(
     event.preventDefault();
     void (async () => {
       const symbol = symbolInput.value.trim().toUpperCase();
+      if (kindSelect.value !== "price") {
+        await setIndicatorAlert(symbol);
+        return;
+      }
       say(symbol ? `Getting ${symbol}'s price…` : "", "ok");
       const result = makeAlert(
         symbol,
@@ -117,16 +239,34 @@ export function createAlertsPanel(
     })();
   });
 
-  element("alert-clear").addEventListener("click", () =>
-    alerts.clearFinished(),
-  );
+  element("alert-clear").addEventListener("click", () => {
+    alerts.clearFinished();
+    indicatorAlerts.clearFinished();
+  });
   alerts.onChange(render);
+  indicatorAlerts.onChange(render);
+  kindSelect.addEventListener("change", () => {
+    showKindFields();
+    status.textContent = "";
+  });
+  // Flipping the direction suggests the usual opposite RSI level.
+  directionSelect.addEventListener("change", () => {
+    if (kindSelect.value !== "rsi") return;
+    if (directionSelect.value === "below" && levelInput.value === "70") {
+      levelInput.value = "30";
+    } else if (directionSelect.value === "above" && levelInput.value === "30") {
+      levelInput.value = "70";
+    }
+  });
+  showKindFields();
 
   return {
     render,
     /** Opens the Alerts tab ready to set an alert on `symbol`. */
     prepare(symbol: string) {
       element("tab-alerts").click();
+      kindSelect.value = "price";
+      showKindFields();
       symbolInput.value = symbol;
       typedSymbol = symbol !== currentSymbol();
       const price = store.prices[symbol];

@@ -1,4 +1,9 @@
 import {
+  indicatorAlerts,
+  indicatorFiredMessage,
+  seriesKey,
+} from "./indicatorAlerts";
+import {
   playSound,
   setSoundEnabled,
   soundEnabled,
@@ -19,7 +24,7 @@ import { createSentimentPage } from "./pages/sentiment";
 import { createStrategiesPage } from "./pages/strategies";
 import { createTradePage } from "./pages/trade";
 import { createPageGuide } from "./pageGuide";
-import { fetchQuotes } from "./marketApi";
+import { fetchChart, fetchQuotes } from "./marketApi";
 import { alerts, firedMessage } from "./alerts";
 import { checkBadges, renderBadges } from "./badgeTracker";
 import { onOrderEvent, onStoreChange, setQuotes, store } from "./store";
@@ -175,6 +180,32 @@ repeat(() => {
       // The next check tries again.
     });
 }, ORDER_WATCH_MS);
+
+const INDICATOR_CHECK_MS = 60_000;
+
+/** Checks indicator alerts about once a minute on any page, one chart load per stock and candle size. */
+repeat(() => {
+  const waiting = indicatorAlerts.waiting;
+  if (waiting.length === 0) return;
+  const series = new Map(
+    waiting.map((alert) => [seriesKey(alert), alert] as const),
+  );
+  void Promise.allSettled(
+    [...series.entries()].map(async ([key, alert]) => {
+      const chart = await fetchChart(alert.symbol, alert.candles);
+      return [key, chart.candles.map((candle) => candle.close)] as const;
+    }),
+  ).then((results) => {
+    const closes = Object.fromEntries(
+      results.flatMap((result) =>
+        result.status === "fulfilled" ? [result.value] : [],
+      ),
+    );
+    for (const alert of indicatorAlerts.check(closes, Date.now())) {
+      showToast(indicatorFiredMessage(alert), "neutral");
+    }
+  });
+}, INDICATOR_CHECK_MS);
 
 /** The tour runs on Home, where every step's target is on screen. */
 function openTour() {
