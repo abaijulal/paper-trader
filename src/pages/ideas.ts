@@ -1,3 +1,4 @@
+import { createMoversPanel } from "../moversPanel";
 import { cell, element, type Page } from "../dom";
 import { direction, formatMoney, formatPercent } from "../format";
 import { fetchChart } from "../marketApi";
@@ -205,15 +206,18 @@ export function createIdeasPage(
   // ---------- Ideas / Screener ----------
 
   const VIEW_KEY = "paper-ideas-view-v1";
-  let view: "ideas" | "screener" | "season" = "ideas";
+  let view: "ideas" | "screener" | "season" | "movers" = "ideas";
   try {
     const saved = localStorage.getItem(VIEW_KEY);
-    if (saved === "screener" || saved === "season") view = saved;
+    if (saved === "screener" || saved === "season" || saved === "movers") {
+      view = saved;
+    }
   } catch {
     // Start on Ideas.
   }
   const screener = createScreenerPanel(openSymbol);
   const season = createSeasonPanel();
+  const movers = createMoversPanel(openSymbol);
   const SUBTITLES = {
     ideas:
       "Chart signals on your watchlist, explained. Practice ideas to learn from, not financial advice.",
@@ -221,6 +225,8 @@ export function createIdeasPage(
       "Filter popular stocks by what their charts are doing, then click one to open it. Practice ideas, not financial advice.",
     season:
       "How a stock has usually done in each month and on each weekday over the last 10 years.",
+    movers:
+      "Today's biggest gainers, losers, and most traded stocks. Click one to open its chart.",
   };
 
   function showView(next: typeof view) {
@@ -242,13 +248,19 @@ export function createIdeasPage(
       "aria-pressed",
       String(view === "season"),
     );
+    element("ideas-view-movers").setAttribute(
+      "aria-pressed",
+      String(view === "movers"),
+    );
     element("ideas-subtitle").textContent = SUBTITLES[view];
     element("ideas-view").hidden = view !== "ideas";
     element("screener-view").hidden = view !== "screener";
     element("season-view").hidden = view !== "season";
+    element("movers-view").hidden = view !== "movers";
     // Rescan only means something for Ideas and the Screener.
     element("rescan-button").hidden = view === "season";
-    if (view === "screener") screener.show();
+    if (view === "movers") movers.show();
+    else if (view === "screener") screener.show();
     else if (view === "season") season.open();
     else if (Date.now() - lastScan > STALE_MS) void scan();
   }
@@ -262,8 +274,12 @@ export function createIdeasPage(
   element("ideas-view-season").addEventListener("click", () =>
     showView("season"),
   );
+  element("ideas-view-movers").addEventListener("click", () =>
+    showView("movers"),
+  );
   element("rescan-button").addEventListener("click", () => {
-    if (view === "screener") screener.rescan();
+    if (view === "movers") movers.refresh();
+    else if (view === "screener") screener.rescan();
     else void scan();
   });
 

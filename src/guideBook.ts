@@ -351,6 +351,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         name: "Seasonality",
         text: "How a stock usually does each month and weekday over the last 10 years.",
       },
+      {
+        name: "Movers",
+        text: "Today's top gainers, top losers, and most active US stocks from Yahoo Finance, with price, move, and volume. A note flags heavy volume and very cheap stocks. Click one to open its chart.",
+      },
     ],
   },
   {

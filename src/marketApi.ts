@@ -1,5 +1,6 @@
 import type { ChartData, Quote, Timeframe } from "../server/marketData";
 import type { TradeAnalysis } from "../server/analysis";
+import type { MoverLists } from "../server/movers";
 import type { Headline, NewsScores } from "../server/news";
 import type { EarningsDate } from "../server/earnings";
 import type { OptionChain } from "../server/options";
@@ -7,6 +8,7 @@ import type { OptionChain } from "../server/options";
 export type { Candle, ChartData, Quote, Timeframe } from "../server/marketData";
 export type { TradeAnalysis } from "../server/analysis";
 export type { Headline, Mood, NewsScores } from "../server/news";
+export type { Mover, MoverLists } from "../server/movers";
 export type { OptionChain, OptionQuote } from "../server/options";
 export type { EarningsDate, EarningsTiming } from "../server/earnings";
 
@@ -69,6 +71,11 @@ async function postJson<T>(path: string, request: object): Promise<T> {
 
 export function analyzeTrades(request: object): Promise<TradeAnalysis> {
   return postJson("/api/analyze", request);
+}
+
+/** Today's biggest gainers, losers, and most traded stocks. */
+export function fetchMovers(): Promise<MoverLists> {
+  return getJson("/api/movers");
 }
 
 export async function fetchNews(symbols: string[]): Promise<Headline[]> {
