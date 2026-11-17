@@ -129,13 +129,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-16: Indicator alerts. The Alerts tab on Trade has a When choice: Price reaches (as before), RSI crosses a level (rises above or falls below, default 70 and 30), or Price crosses an average (9 or 21 EMA, 20, 50, or 200 SMA), on 5-minute or daily candles. Like price alerts, one can only be set while its condition is still false, and it goes off once. They're checked about once a minute on any page, one chart load per stock and candle size, and pop up a notice; they sit in the same list as price alerts. Checked by Claude: set three on SPY, saw an already-true one refused, and saw a planted one go off with its RSI reading (test alerts removed); 480 tests pass. Advait set one on 11/17.
 
 - 2026-11-17: About tab on Trade (next to News): what the company is (name, stock or fund, sector, industry, headquarters, a short description, employees, website) and its key numbers (market cap or a fund's assets, P/E and next year's P/E, dividend, beta, average volume, share sold short), each with a one-line plain reading, plus a bar showing where today's price sits in its 52-week range. From Yahoo's company profile through a new /api/stock-info route, cached 6 hours. Checked by Claude with SPY and NVDA. Not yet tried by Advait.
-- 2026-11-17: Unusual options activity. On the Options chain, contracts that traded at least 500 today and more than their open interest (mostly new bets) have their volume outlined in yellow, and a strip above the chain lists the five biggest with volume against open interest; clicking one opens it in the ticket. Hidden in the Strategy builder and for estimated chains. Checked by Claude with NVDA on its earnings day (47 flagged, so the rule may be loose on busy days); 493 tests pass. Not yet tried by Advait.
+- 2026-11-17: Unusual options activity. On the Options chain, contracts that traded at least 500 today and at least twice their open interest (mostly new bets), skipping contracts that expire today, have their volume outlined in yellow, and a strip above the chain lists the five biggest with volume against open interest; clicking one opens it in the ticket. Hidden in the Strategy builder and for estimated chains. Advait asked for 2× after 1× flagged 47 NVDA contracts on its earnings day. Same-day expirations are skipped with a note, because they always trade far more than their open interest (SPY flagged 92). Checked by Claude: NVDA's Nov 18 chain (the earnings expiration) still flags 48 and Nov 20 flags 3; SPY's next-day chain flags 68, since SPY has new expirations every day. 494 tests pass. Not yet tried by Advait.
 
 ## Next
 
 Next time:
 
-0. Advait tries the About tab (Trade → About) and Unusual activity (Options, click a contract in the strip). Decide whether unusual activity should need more than 1× open interest.
+0. Advait tries the About tab (Trade → About) and Unusual activity (Options, click a contract in the strip). Decide whether to also skip next-day expirations for stocks and funds with daily options, like SPY.
 0. Advait tries Custom strategies (Options → Strategy builder → Custom, add a leg, Place strategy).
 0. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account). Everything built on 11/16 has been tried by Advait.
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
@@ -328,6 +328,8 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - 2026-11-16: The economic calendar is a fixed schedule in the app (src/economicCalendar.ts), copied on 11/16 from the Federal Reserve and Bureau of Labor Statistics pages, because no free source offers these dates without a key. It runs through December 2027; the card says when it's running out. Movers come from Yahoo's public screens, which answered without the sign-in the options route needs. Chosen by Claude.
 
 - 2026-11-16: Indicator alerts fire when the condition becomes true rather than on a strict candle-to-candle cross, the same rule price alerts use, so a cross that happens between checks isn't missed; an alert for something already true is refused instead. They're checked once a minute instead of every few seconds, because each check loads a whole chart. Chosen by Claude after Advait picked the feature.
+
+- 2026-11-17: Unusual options activity needs today's volume to be at least 2× open interest (Advait's choice; the common 1× rule flagged 47 NVDA contracts on its earnings day). Contracts expiring today are skipped (Claude's choice, said to Advait), because same-day trades open and close within the day and always look unusual.
 
 ## Problems
 

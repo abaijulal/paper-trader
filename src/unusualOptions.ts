@@ -1,7 +1,10 @@
+import { daysUntil } from "../server/optionDates";
 import type { OptionChain, OptionQuote } from "./marketApi";
 
 /** Contracts need at least this many traded today to count, so tiny trades don't show up. */
 export const MIN_UNUSUAL_VOLUME = 500;
+/** Today's volume must be at least this many times the open interest. */
+export const MIN_UNUSUAL_RATIO = 2;
 
 export interface UnusualContract {
   quote: OptionQuote;
@@ -10,25 +13,33 @@ export interface UnusualContract {
 }
 
 /**
- * Contracts trading more today than all the open positions in them, which
- * means mostly new bets. Open interest is counted once a day, before the open,
+ * Contracts trading at least twice as much today as all the open positions in
+ * them, which means mostly new bets. Open interest is counted once a day, before the open,
  * so this compares today's trading with yesterday's positions. Estimated
- * chains have no volume, so they never show any. Biggest volume first.
+ * chains have no volume, so they never show any. Contracts expiring today are
+ * left out: nearly all their trading opens and closes the same day, so they
+ * always trade far more than their open interest. Biggest volume first.
  */
 export function unusualActivity(
   chain: OptionChain,
+  nowSeconds: number,
   minVolume = MIN_UNUSUAL_VOLUME,
 ): UnusualContract[] {
+  if (expiresToday(chain, nowSeconds)) return [];
   return [...chain.calls, ...chain.puts]
     .flatMap((quote) => {
       const volume = quote.volume ?? 0;
       const open = quote.openInterest ?? 0;
-      return volume >= minVolume && volume > open
+      return volume >= minVolume && volume >= MIN_UNUSUAL_RATIO * open
         ? [{ quote, ratio: volume / Math.max(open, 1) }]
         : [];
     })
     .sort((a, b) => (b.quote.volume ?? 0) - (a.quote.volume ?? 0));
 }
+
+/** True when the chain's contracts expire today (or have already). */
+export const expiresToday = (chain: OptionChain, nowSeconds: number) =>
+  daysUntil(chain.expiration, nowSeconds) <= 0;
 
 /** "12.4K", "850". */
 const count = (value: number) =>

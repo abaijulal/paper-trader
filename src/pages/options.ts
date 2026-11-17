@@ -36,7 +36,7 @@ import { createStrategyBuilder } from "../strategyBuilder";
 import { createStrategyCards } from "../strategyCards";
 import { groupedQuantities } from "../strategyGroups";
 import { onStoreChange, setAccount, setQuotes, store } from "../store";
-import { unusualActivity, unusualText } from "../unusualOptions";
+import { expiresToday, unusualActivity, unusualText } from "../unusualOptions";
 
 const CHAIN_POLL_MS = 5000;
 const HELD_POLL_MS = 15000;
@@ -159,7 +159,9 @@ export function createOptionsPage(
     }
     chainWrap.hidden = view !== "chain";
     element("options-help").hidden = view !== "chain";
-    element("unusual-strip").hidden = view !== "chain" || unusual.size === 0;
+    element("unusual-strip").hidden =
+      view !== "chain" ||
+      (unusual.size === 0 && element("unusual-today").hidden);
     element("strategy-builder").hidden = view !== "builder";
     if (view === "builder") builder.render();
   }
@@ -266,12 +268,17 @@ export function createOptionsPage(
   /** The strip above the chain naming the contracts with unusual volume. */
   function renderUnusual() {
     if (!chain) return;
-    const found = unusualActivity(chain);
+    const now = Date.now() / 1000;
+    const found = unusualActivity(chain, now);
     unusual = new Map(
       found.map((item) => [item.quote.contractSymbol, unusualText(item)]),
     );
+    // Same-day contracts are never flagged; say why instead of showing nothing.
+    const sameDay = expiresToday(chain, now) && chain.source === "live";
+    element("unusual-today").hidden = !sameDay;
+    element("unusual-list").hidden = sameDay;
     const strip = element("unusual-strip");
-    strip.hidden = found.length === 0 || view !== "chain";
+    strip.hidden = (found.length === 0 && !sameDay) || view !== "chain";
     element("unusual-list").replaceChildren(
       ...found.slice(0, 5).map((item) => {
         const pick = document.createElement("button");
