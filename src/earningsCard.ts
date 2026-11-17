@@ -6,7 +6,8 @@ import {
   UPCOMING_DAYS,
   whenText,
 } from "./earnings";
-import { loadExpectedMove } from "./expectedMoveLoader";
+import { historySentence, usualText } from "./earningsHistory";
+import { loadEarningsMoves, loadExpectedMove } from "./expectedMoveLoader";
 import { store } from "./store";
 import { watchlist } from "./watchlist";
 
@@ -55,11 +56,20 @@ export function createEarningsCard(openSymbol: (symbol: string) => void) {
         const move = cell("…", "muted");
         move.title =
           "The move options price in through the report: the at-the-money call plus put for the first expiration after it";
-        void loadExpectedMove(date.symbol, date.time).then((found) => {
+        void Promise.all([
+          loadExpectedMove(date.symbol, date.time),
+          loadEarningsMoves(date.symbol),
+        ]).then(([found, history]) => {
           if (current !== version) return;
-          move.textContent = found
-            ? `±${(found.fraction * 100).toFixed(1)}% expected`
-            : "";
+          move.textContent = [
+            found ? `±${(found.fraction * 100).toFixed(1)}% expected` : "",
+            history ? usualText(history) : "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          if (history) {
+            move.title = historySentence(history, found?.fraction);
+          }
         });
         row.append(
           symbol,

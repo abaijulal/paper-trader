@@ -2,6 +2,7 @@ import type { IncomingMessage } from "node:http";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { handleAnalyzeRequest } from "./server/analysis";
 import { handleEarningsRequest } from "./server/earnings";
+import { handleEarningsMovesRequest } from "./server/earningsMoves";
 import { handleMoversRequest } from "./server/movers";
 import { handleStockInfoRequest } from "./server/stockInfo";
 import {
@@ -23,6 +24,7 @@ const GET_ROUTES: Record<
   "/api/options": handleOptionsRequest,
   "/api/news": handleNewsRequest,
   "/api/earnings": (params) => handleEarningsRequest(params),
+  "/api/earnings-moves": (params) => handleEarningsMovesRequest(params),
   "/api/movers": () => handleMoversRequest(),
   "/api/stock-info": (params) => handleStockInfoRequest(params),
 };

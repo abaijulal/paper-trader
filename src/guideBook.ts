@@ -252,7 +252,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Expected move",
-        text: "Above the chain, the move options price in by the chosen expiration: the at-the-money call plus put, shown as ± dollars and percent with the range it gives. The earnings card on Home and the About tab on Trade show it through the next report.",
+        text: "Above the chain, the move options price in by the chosen expiration: the at-the-money call plus put, shown as ± dollars and percent with the range it gives. The earnings card on Home and the About tab on Trade show it through the next report, next to how much the stock actually moved after its last 4 reports, and say whether options expect more or less than usual.",
       },
       {
         name: "Your options, added up",

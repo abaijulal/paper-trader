@@ -5,7 +5,11 @@ import {
   moveText,
   pickExpiration,
 } from "./expectedMove";
-import { fetchOptionChain } from "./marketApi";
+import {
+  type EarningsMoves,
+  fetchEarningsMoves,
+  fetchOptionChain,
+} from "./marketApi";
 
 /** Option prices move all day; reuse a measurement for this long. */
 const FRESH_MS = 10 * 60_000;
@@ -45,6 +49,20 @@ export async function loadExpectedMove(
   }
   cache.set(key, { at: Date.now(), move });
   return move;
+}
+
+const historyCache = new Map<string, Promise<EarningsMoves | null>>();
+
+/** How `symbol` moved after its last reports, loaded once a session; null if unavailable. */
+export function loadEarningsMoves(
+  symbol: string,
+): Promise<EarningsMoves | null> {
+  let saved = historyCache.get(symbol);
+  if (!saved) {
+    saved = fetchEarningsMoves(symbol).catch(() => null);
+    historyCache.set(symbol, saved);
+  }
+  return saved;
 }
 
 /** "Options price in ±$9.12 (5.9%) by Fri, Nov 20: $145.20 to $163.44." */

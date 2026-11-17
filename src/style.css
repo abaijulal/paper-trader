@@ -6168,6 +6168,10 @@ td.trade-why {
   margin: -6px 0 14px;
 }
 
+.about-move p {
+  margin: 0 0 4px;
+}
+
 /* Portfolio Greeks: one line adding up the options held. */
 .greeks-line {
   margin: 0 0 10px;

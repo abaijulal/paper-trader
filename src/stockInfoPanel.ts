@@ -1,6 +1,11 @@
 import { element } from "./dom";
 import { daysUntil, loadEarnings, UPCOMING_DAYS, whenText } from "./earnings";
-import { loadExpectedMove, moveSentence } from "./expectedMoveLoader";
+import { historySentence } from "./earningsHistory";
+import {
+  loadEarningsMoves,
+  loadExpectedMove,
+  moveSentence,
+} from "./expectedMoveLoader";
 import { formatMoney } from "./format";
 import { fetchStockInfo, type StockInfo } from "./marketApi";
 import { shortCount } from "./movers";
@@ -160,11 +165,20 @@ export function createStockInfoPanel(currentSymbol: () => string) {
     status.hidden = true;
   }
 
-  /** The expected move, filled in once the option chain loads; through the next report when one is coming. */
+  /**
+   * The expected move (through the next report when one is coming) and how
+   * the stock moved after its last reports, filled in as they load.
+   */
   function moveLine(symbol: string): HTMLElement {
+    const box = document.createElement("div");
+    box.className = "about-move";
     const line = document.createElement("p");
-    line.className = "options-move about-move";
+    line.className = "options-move";
     line.hidden = true;
+    const past = document.createElement("p");
+    past.className = "options-move muted";
+    past.hidden = true;
+    box.append(line, past);
     void (async () => {
       const report = (await loadEarnings([symbol])).get(symbol);
       const soon =
@@ -173,12 +187,23 @@ export function createStockInfoPanel(currentSymbol: () => string) {
         daysUntil(report, Date.now()) <= UPCOMING_DAYS
           ? report
           : undefined;
-      const move = await loadExpectedMove(symbol, soon?.time);
-      if (!move || shown !== symbol) return;
-      line.textContent = `📏 ${soon ? `Through its earnings (${whenText(soon)}): ` : ""}${moveSentence(move)}`;
-      line.hidden = false;
+      const [move, history] = await Promise.all([
+        loadExpectedMove(symbol, soon?.time),
+        loadEarningsMoves(symbol),
+      ]);
+      if (shown !== symbol) return;
+      if (move) {
+        line.textContent = `📏 ${soon ? `Through its earnings (${whenText(soon)}): ` : ""}${moveSentence(move)}`;
+        line.hidden = false;
+      }
+      // Comparing only makes sense when the expected move spans a report.
+      const sentence = history
+        ? historySentence(history, soon && move ? move.fraction : undefined)
+        : "";
+      past.textContent = sentence ? `📊 ${sentence}` : "";
+      past.hidden = sentence === "";
     })();
-    return line;
+    return box;
   }
 
   /** Shows the current stock's profile if the tab is open, loading it the first time. */

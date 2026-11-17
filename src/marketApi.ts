@@ -1,5 +1,6 @@
 import type { ChartData, Quote, Timeframe } from "../server/marketData";
 import type { TradeAnalysis } from "../server/analysis";
+import type { EarningsMoves } from "../server/earningsMoves";
 import type { MoverLists } from "../server/movers";
 import type { StockInfo } from "../server/stockInfo";
 import type { Headline, NewsScores } from "../server/news";
@@ -9,6 +10,7 @@ import type { OptionChain } from "../server/options";
 export type { Candle, ChartData, Quote, Timeframe } from "../server/marketData";
 export type { TradeAnalysis } from "../server/analysis";
 export type { Headline, Mood, NewsScores } from "../server/news";
+export type { EarningsMove, EarningsMoves } from "../server/earningsMoves";
 export type { Mover, MoverLists } from "../server/movers";
 export type { StockInfo } from "../server/stockInfo";
 export type { OptionChain, OptionQuote } from "../server/options";
@@ -73,6 +75,11 @@ async function postJson<T>(path: string, request: object): Promise<T> {
 
 export function analyzeTrades(request: object): Promise<TradeAnalysis> {
   return postJson("/api/analyze", request);
+}
+
+/** How a stock moved after its last few earnings reports. */
+export function fetchEarningsMoves(symbol: string): Promise<EarningsMoves> {
+  return getJson(`/api/earnings-moves?${new URLSearchParams({ symbol })}`);
 }
 
 /** What a company or fund is, and its key numbers. */
