@@ -1,4 +1,5 @@
 import { element, type Page, showToast } from "../dom";
+import { playSound } from "../sounds";
 import {
   activitySince,
   type Challenge,
@@ -165,7 +166,8 @@ export function createLearnPage(openSymbol: (symbol: string) => void): Page {
     if (announce) {
       for (const item of finished) {
         const kind = isLesson(item) ? "Lesson" : "Challenge";
-        showToast(`✓ ${kind} done: ${item.title}`, "up");
+        showToast(`✓ ${kind} done: ${item.title}`, "up", "celebrate");
+        playSound("badge");
       }
     }
   }

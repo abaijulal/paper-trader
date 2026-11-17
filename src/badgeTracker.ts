@@ -9,6 +9,7 @@ import {
 import { loadMatches } from "./botRival";
 import { loadDailyResults } from "./dailyChart";
 import { element, showToast } from "./dom";
+import { playSound } from "./sounds";
 import { loadStats } from "./guessGame";
 import { HARD_STATS_KEY } from "./patternQuiz";
 import { store } from "./store";
@@ -36,7 +37,14 @@ export function checkBadges(announce: boolean): void {
   if (found.length === 0) return;
   for (const badge of found) {
     earned.add(badge.id);
-    if (announce) showToast(`${badge.icon} Badge earned: ${badge.title}`, "up");
+    if (announce) {
+      showToast(
+        `${badge.icon} Badge earned: ${badge.title}`,
+        "up",
+        "celebrate",
+      );
+      playSound("badge");
+    }
   }
   saveEarned(localStorage, earned);
   renderBadges();

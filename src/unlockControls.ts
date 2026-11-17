@@ -1,3 +1,4 @@
+import { playSound } from "./sounds";
 import { element, showToast } from "./dom";
 import { loadMode, type Mode } from "./beginnerGuide";
 import { onStoreChange, store } from "./store";
@@ -124,7 +125,9 @@ export function createUnlocks(onChange: () => void): Unlocks {
       showToast(
         `🔓 Unlocked: ${level.name}. You can now use ${level.unlocks}.`,
         "up",
+        "celebrate",
       );
+      playSound("badge");
     }
     apply();
   });

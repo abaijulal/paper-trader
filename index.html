@@ -135,6 +135,15 @@
         </div>
         <button
           type="button"
+          class="ghost-button sound-button"
+          id="sound-button"
+          aria-pressed="true"
+          title="Sounds when trades fill and badges are earned"
+        >
+          Sound on
+        </button>
+        <button
+          type="button"
           class="tour-button"
           id="tour-button"
           title="Show the tour"
@@ -655,6 +664,46 @@
               <span id="unlock-fill"></span>
             </div>
             <p class="muted unlock-count" id="unlock-count"></p>
+          </section>
+          <div class="home-tools">
+            <button
+              type="button"
+              class="ghost-button"
+              id="home-customize"
+              aria-expanded="false"
+              aria-controls="home-customize-panel"
+            >
+              Customize Home
+            </button>
+          </div>
+          <section
+            class="card home-customize-panel"
+            id="home-customize-panel"
+            aria-labelledby="home-customize-heading"
+            hidden
+          >
+            <h2 id="home-customize-heading">Customize Home</h2>
+            <p class="muted">
+              Untick a card to hide it, and use the arrows to move it. Your
+              layout is remembered on this computer.
+            </p>
+            <ul class="home-card-list" id="home-card-list"></ul>
+            <div class="plan-buttons">
+              <button
+                type="button"
+                class="primary-button"
+                id="home-customize-done"
+              >
+                Done
+              </button>
+              <button
+                type="button"
+                class="ghost-button"
+                id="home-customize-reset"
+              >
+                Reset to default
+              </button>
+            </div>
           </section>
           <section
             class="card daily-plan"

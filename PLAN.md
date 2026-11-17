@@ -114,10 +114,14 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-16: Today's plan on Home: before trading, write the day's rules (only these stocks, a setup, max trades, max loss per trade, a stop on every stock trade, plus a free note). Each rule shows ✓ kept, ✗ broken (naming the stock), or … waiting, graded from that New York day's trades, with a line for how the last plan went. Plans are kept for 30 days. Checked by Claude in the browser. Not yet tried by Advait.
 - 2026-11-16: Options in replay: the Replay panel has "Options on this stock" with calls and puts at seven strikes around the day's open, expiring that week's Friday. Buy, sell to close, sell to open, and buy to close work like the live Options page and count in the practice balance, the summary, and Analysis → Replays. Prices are estimates (Black-Scholes from the replayed price, time to Friday's close, and how much the stock moved on the days before), and the panel says so. Checked by Claude replaying SPY on Nov 13; 419 tests pass. Not yet tried by Advait.
 
+- 2026-11-16: Customize Home: a button on Home opens a panel to untick cards (plan, last week's review, account value, markets, positions, recent trades, earnings) and move them up or down; the layout is remembered and Reset to default restores it. Checked by Claude: hid Markets, moved Recent trades up, reloaded, and reset. Not yet tried by Advait.
+- 2026-11-16: Sounds and motion: a soft click when an order fills, a rising chime for a winning close, a low note for a losing one, and a three-note tune with a pop-and-glow notice for a badge, challenge, lesson, or new level. A Sound on / off button in the top bar remembers the choice; animations switch off for people who ask their computer for reduced motion. Claude checked the switch and the notices but cannot hear the sounds, so Advait needs to listen. 431 tests pass.
+
 ## Next
 
 Next time:
 
+0. Advait listens to the sounds (buy and sell a stock with Sound on: are they too loud, too quiet, annoying?) and tries Customize Home.
 0. Advait tries the later 11/16 features: press ? on Trade and try a few keys; write a plan on Home, make a trade, and watch the rules grade; start a replay, open "Options on this stock", and buy a call.
 0. Advait tries the 11/16 features: sell a put to open on Options (flip the ticket to "If I sell", press Sell to open, then Buy to close), place an iron condor from the Strategy builder, open the News tab on Trade, add a note to a closed trade in the Log, and run a short replay and look at Analysis → Replays.
 0. Advait tries the weekly review card (Home), the Market map (Sentiment page), Badges, Friday predictions, and the Options strategy builder (Options → Strategy builder → pick Iron condor, then Straddle → Place strategy).
@@ -302,6 +306,8 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 
 - 2026-11-16: Replay options use estimated prices because Yahoo has no past option quotes. The alternative was leaving options out of replay; estimates let the selling strategies be practiced on past days, and the panel labels them as estimates. Volatility comes only from candles before the replayed day so the price can't peek ahead. Chosen by Claude.
 - 2026-11-16: The daily plan grades only rules a trade record can prove (stocks, setup tag, stop, count, loss per trade); the free-text note is shown but not graded. "Max trades" counts trades opened, options included, not the sells that close them. Chosen by Claude.
+
+- 2026-11-16: Home cards reorder with up and down arrows instead of drag and drop, because arrows work with the keyboard and on a trackpad and are far simpler to keep reliable; resizing cards was left out. Sounds are made in the browser (short sine tones) rather than audio files, so there is nothing to download or license. Both chosen by Claude.
 
 ## Problems
 

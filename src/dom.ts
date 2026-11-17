@@ -50,13 +50,17 @@ export function repeat(task: () => void, ms: number): () => void {
   return () => clearInterval(timer);
 }
 
-/** A short notice in the corner, like "Stop loss hit…", that fades after a few seconds. */
+/**
+ * A short notice in the corner, like "Stop loss hit…", that fades after a few seconds.
+ * "celebrate" is for something earned (a badge, a challenge, a level): it pops in and glows.
+ */
 export function showToast(
   message: string,
   tone: "up" | "down" | "neutral",
+  effect?: "celebrate",
 ): void {
   const toast = document.createElement("p");
-  toast.className = `toast ${tone}`;
+  toast.className = `toast ${tone} ${effect ?? ""}`.trim();
   toast.textContent = message;
   element("toasts").append(toast);
   setTimeout(() => toast.remove(), 8000);

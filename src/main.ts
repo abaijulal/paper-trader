@@ -1,3 +1,9 @@
+import {
+  playSound,
+  setSoundEnabled,
+  soundEnabled,
+  soundForTrades,
+} from "./sounds";
 import "./style.css";
 import { element, type Page, repeat, showToast } from "./dom";
 import { createAnalysisPage } from "./pages/analysis";
@@ -178,6 +184,28 @@ function openTour() {
 }
 
 element("tour-button").addEventListener("click", openTour);
+
+// Sounds: a click, chime, or low note as each trade fills, with a switch in the top bar.
+const soundButton = element("sound-button");
+function showSoundState() {
+  const on = soundEnabled(localStorage);
+  soundButton.setAttribute("aria-pressed", String(on));
+  soundButton.textContent = on ? "Sound on" : "Sound off";
+}
+soundButton.addEventListener("click", () => {
+  setSoundEnabled(localStorage, !soundEnabled(localStorage));
+  showSoundState();
+  // Proof it works, and the click browsers need before audio can play.
+  playSound("fill");
+});
+showSoundState();
+let soundTrades = store.account.trades;
+onStoreChange(() => {
+  if (store.account.trades === soundTrades) return;
+  const sound = soundForTrades(soundTrades, store.account.trades);
+  soundTrades = store.account.trades;
+  if (sound) playSound(sound);
+});
 
 window.addEventListener("hashchange", route);
 route();

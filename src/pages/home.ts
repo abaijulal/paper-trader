@@ -35,6 +35,7 @@ import {
 } from "../portfolio";
 import { onStoreChange, setQuotes, store } from "../store";
 import { createDailyPlanCard } from "../dailyPlanCard";
+import { createHomeLayoutControls } from "../homeLayoutControls";
 import { createWeeklyReviewCard } from "../weeklyReviewCard";
 import { createEarningsCard } from "../earningsCard";
 
@@ -65,6 +66,7 @@ export function createHomePage(
 ): Page {
   const weeklyReview = createWeeklyReviewCard(openReport);
   const dailyPlan = createDailyPlanCard();
+  createHomeLayoutControls();
   const earnings = createEarningsCard(openSymbol);
   const equityChart = createChart(element("equity-chart"), {
     autoSize: true,

@@ -79,6 +79,14 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Write your rules before trading: which stocks, which setup, how many trades, the most to lose on one, and a stop on every trade. Each rule is checked off or marked broken from your real trades that day.",
       },
       {
+        name: "Customize Home",
+        text: "The Customize Home button hides cards you don't use and moves the rest up or down. Reset to default puts everything back.",
+      },
+      {
+        name: "Sounds",
+        text: "A click when an order fills, a rising chime for a winning close, a low note for a losing one, and a short tune for a badge or challenge. The Sound button in the top bar turns them off.",
+      },
+      {
         name: "Earnings coming up",
         text: "Stocks you own or watch that report earnings in the next 2 weeks, soonest first, with the day and whether it's before the open or after the close. Watchlist rows get a yellow E, and the Trade ticket warns when a stock reports within a week.",
       },
