@@ -1,4 +1,4 @@
-import { addSnapshot, type Snapshot } from "./equityHistory";
+import { addSnapshot, cleanHistory, type Snapshot } from "./equityHistory";
 import type { Quote } from "./marketApi";
 import { type OrderEvent, processOrders } from "./orders";
 import {
@@ -13,8 +13,10 @@ const HISTORY_KEY = "paper-equity-v1";
 
 function loadHistory(): Snapshot[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]");
-    return Array.isArray(saved) ? saved : [];
+    return cleanHistory(
+      JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]"),
+      Date.now(),
+    );
   } catch {
     return [];
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addSnapshot, startOfDayValue } from "./equityHistory";
+import { addSnapshot, cleanHistory, startOfDayValue } from "./equityHistory";
 
 describe("account value history", () => {
   it("keeps at most one price snapshot a minute", () => {
@@ -35,5 +35,45 @@ describe("account value history", () => {
 
   it("has no starting value before any snapshot", () => {
     expect(startOfDayValue([], new Date())).toBeNull();
+  });
+
+  it("drops a point from the future so the chart stays in order", () => {
+    // Saved while the computer's clock was set to Dec 3.
+    const saved = [
+      { time: 1000, value: 100_000 },
+      { time: 9_000_000, value: 99_000 },
+      { time: 2000, value: 100_500 },
+    ];
+    expect(cleanHistory(saved, 5000)).toEqual([
+      { time: 1000, value: 100_000 },
+      { time: 2000, value: 100_500 },
+    ]);
+  });
+
+  it("keeps one point per time and skips damaged ones", () => {
+    expect(
+      cleanHistory(
+        [
+          { time: 1000, value: 1 },
+          { time: 1000, value: 2 },
+          { time: "x", value: 3 },
+          null,
+          { time: 1500, value: Number.NaN },
+        ],
+        5000,
+      ),
+    ).toEqual([{ time: 1000, value: 2 }]);
+    expect(cleanHistory("not a list", 5000)).toEqual([]);
+  });
+
+  it("replaces later points when a new one is added, keeping order", () => {
+    const history = [
+      { time: 1000, value: 1 },
+      { time: 9_000_000, value: 2 },
+    ];
+    expect(addSnapshot(history, { time: 2000, value: 3 }, true)).toEqual([
+      { time: 1000, value: 1 },
+      { time: 2000, value: 3 },
+    ]);
   });
 });
