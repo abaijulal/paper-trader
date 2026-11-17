@@ -6061,3 +6061,72 @@ td.trade-why {
   margin: 0;
   font-size: 12px;
 }
+
+/* Unusual options activity above the chain. */
+.unusual-strip {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.unusual-strip[hidden] {
+  display: none;
+}
+
+.unusual-strip h2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.unusual-strip h2 .muted {
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.unusual-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.unusual-pick {
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--text);
+  text-align: left;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.unusual-pick:hover,
+.unusual-pick:focus-visible {
+  border-color: var(--warn);
+}
+
+.unusual-strip #unusual-more {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.unusual-strip #unusual-more:empty {
+  display: none;
+}
+
+.chain td.unusual {
+  outline: 1px solid var(--warn);
+  outline-offset: -2px;
+  color: var(--warn);
+  font-weight: 600;
+}

@@ -1,0 +1,48 @@
+import type { OptionChain, OptionQuote } from "./marketApi";
+
+/** Contracts need at least this many traded today to count, so tiny trades don't show up. */
+export const MIN_UNUSUAL_VOLUME = 500;
+
+export interface UnusualContract {
+  quote: OptionQuote;
+  /** Today's volume divided by open interest; open interest of 0 counts as 1. */
+  ratio: number;
+}
+
+/**
+ * Contracts trading more today than all the open positions in them, which
+ * means mostly new bets. Open interest is counted once a day, before the open,
+ * so this compares today's trading with yesterday's positions. Estimated
+ * chains have no volume, so they never show any. Biggest volume first.
+ */
+export function unusualActivity(
+  chain: OptionChain,
+  minVolume = MIN_UNUSUAL_VOLUME,
+): UnusualContract[] {
+  return [...chain.calls, ...chain.puts]
+    .flatMap((quote) => {
+      const volume = quote.volume ?? 0;
+      const open = quote.openInterest ?? 0;
+      return volume >= minVolume && volume > open
+        ? [{ quote, ratio: volume / Math.max(open, 1) }]
+        : [];
+    })
+    .sort((a, b) => (b.quote.volume ?? 0) - (a.quote.volume ?? 0));
+}
+
+/** "12.4K", "850". */
+const count = (value: number) =>
+  value >= 10_000
+    ? `${(value / 1000).toFixed(0)}K`
+    : value >= 1000
+      ? `${(value / 1000).toFixed(1)}K`
+      : String(value);
+
+/** "12.4K traded today vs 3.1K open (4.0×)" or "...vs none open (new)". */
+export function unusualText(item: UnusualContract): string {
+  const volume = item.quote.volume ?? 0;
+  const open = item.quote.openInterest ?? 0;
+  return open === 0
+    ? `${count(volume)} traded today, none open before (all new)`
+    : `${count(volume)} traded today vs ${count(open)} open (${item.ratio.toFixed(1)}×)`;
+}

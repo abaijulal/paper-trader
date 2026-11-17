@@ -36,6 +36,7 @@ import { createStrategyBuilder } from "../strategyBuilder";
 import { createStrategyCards } from "../strategyCards";
 import { groupedQuantities } from "../strategyGroups";
 import { onStoreChange, setAccount, setQuotes, store } from "../store";
+import { unusualActivity, unusualText } from "../unusualOptions";
 
 const CHAIN_POLL_MS = 5000;
 const HELD_POLL_MS = 15000;
@@ -158,6 +159,7 @@ export function createOptionsPage(
     }
     chainWrap.hidden = view !== "chain";
     element("options-help").hidden = view !== "chain";
+    element("unusual-strip").hidden = view !== "chain" || unusual.size === 0;
     element("strategy-builder").hidden = view !== "builder";
     if (view === "builder") builder.render();
   }
@@ -229,6 +231,9 @@ export function createOptionsPage(
     return td;
   }
 
+  /** Contracts trading more today than their open interest, by contract symbol. */
+  let unusual = new Map<string, string>();
+
   /** The six cells for one side, in the order given (calls read outward-in, puts inward-out). */
   function sideCells(quote: OptionQuote | undefined, order: string[]) {
     const values: Record<string, string> = quote
@@ -243,17 +248,54 @@ export function createOptionsPage(
           ask: priceOrDash(quote.ask),
         }
       : {};
-    return order.map((key) =>
-      chainCell(
+    const flagged = quote ? unusual.get(quote.contractSymbol) : undefined;
+    return order.map((key) => {
+      const td = chainCell(
         values[key] ?? "",
         quote,
         key === "bid" || key === "ask" ? "price" : "muted",
-      ),
+      );
+      if (flagged && key === "volume") {
+        td.classList.add("unusual");
+        td.title = `Unusual: ${flagged}`;
+      }
+      return td;
+    });
+  }
+
+  /** The strip above the chain naming the contracts with unusual volume. */
+  function renderUnusual() {
+    if (!chain) return;
+    const found = unusualActivity(chain);
+    unusual = new Map(
+      found.map((item) => [item.quote.contractSymbol, unusualText(item)]),
     );
+    const strip = element("unusual-strip");
+    strip.hidden = found.length === 0 || view !== "chain";
+    element("unusual-list").replaceChildren(
+      ...found.slice(0, 5).map((item) => {
+        const pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "unusual-pick";
+        const name = document.createElement("strong");
+        name.textContent = contractLabel(chain!.symbol, item.quote);
+        const detail = document.createElement("span");
+        detail.textContent = unusualText(item);
+        pick.append(name, detail);
+        pick.title = "Open this contract in the order ticket";
+        pick.addEventListener("click", () => selectQuote(item.quote));
+        return pick;
+      }),
+    );
+    element("unusual-more").textContent =
+      found.length > 5
+        ? `and ${found.length - 5} more, marked in the chain`
+        : "";
   }
 
   function renderChain() {
     if (!chain) return;
+    renderUnusual();
     const byStrike = new Map<
       number,
       { call?: OptionQuote; put?: OptionQuote }
@@ -530,6 +572,15 @@ export function createOptionsPage(
     renderHeld();
   }
 
+  /** Puts a contract in the order ticket. */
+  function selectQuote(quote: OptionQuote) {
+    if (!chain) return;
+    selected = { underlying: chain.symbol, quote };
+    element("option-status").textContent = "";
+    renderChain();
+    renderTicket();
+  }
+
   // ---------- Wiring ----------
 
   element("chain-rows").addEventListener("click", (event) => {
@@ -540,11 +591,7 @@ export function createOptionsPage(
     const quote = [...chain.calls, ...chain.puts].find(
       (candidate) => candidate.contractSymbol === cell.dataset.contract,
     );
-    if (!quote) return;
-    selected = { underlying: chain.symbol, quote };
-    element("option-status").textContent = "";
-    renderChain();
-    renderTicket();
+    if (quote) selectQuote(quote);
   });
   element("expiration-select").addEventListener("change", (event) => {
     void load(symbol, Number((event.target as HTMLSelectElement).value));

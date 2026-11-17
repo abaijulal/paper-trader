@@ -243,6 +243,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Calls on the left, puts on the right, for every expiration: bid, ask, volume, open interest, implied volatility, and delta, with in-the-money rows shaded.",
       },
       {
+        name: "Unusual activity",
+        text: "Above the chain, contracts that traded more today than were open before (at least 500), biggest first, with the volume against open interest. Their volume is outlined in the chain, and clicking one opens it in the ticket.",
+      },
+      {
         name: "Option ticket",
         text: "Click a price to see the cost, breakeven, and Greeks. Buy at the ask, sell to close at the bid. Expired options settle by themselves.",
       },
