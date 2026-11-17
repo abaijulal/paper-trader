@@ -565,6 +565,18 @@ h1 {
   font-size: 13px;
 }
 
+/* A button styled as a link everywhere, not only where a page reset it. */
+button.text-link {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+button.text-link:hover,
+button.text-link:focus-visible {
+  text-decoration: underline;
+}
+
 .button-link,
 .ghost-button {
   display: inline-block;
@@ -6168,4 +6180,92 @@ td.trade-why {
 
 .greeks-line[hidden] {
   display: none;
+}
+
+/* Paper accounts: the top bar button and its menu. */
+.account-button {
+  max-width: 200px;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.account-panel {
+  position: fixed;
+  top: 52px;
+  right: 16px;
+  z-index: 30;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+}
+
+.account-panel[hidden] {
+  display: none;
+}
+
+.account-panel > p {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.account-list {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.account-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+}
+
+.account-list li.current {
+  border-color: var(--accent);
+}
+
+.account-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.account-text .muted {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.account-actions .danger {
+  color: var(--down);
+}
+
+.account-rename,
+.account-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.account-new label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
 }
