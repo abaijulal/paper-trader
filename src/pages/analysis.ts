@@ -1,3 +1,4 @@
+import { accountStorageKey } from "../accounts";
 import { cell, element, type Page, setSigned } from "../dom";
 import { direction, formatPercent, formatSignedMoney } from "../format";
 import { analyzeTrades, type TradeAnalysis } from "../marketApi";
@@ -16,7 +17,7 @@ import { createCalendarPanel } from "../calendarPanel";
 import { createReplayHistoryPanel } from "../replayHistoryPanel";
 import { createRiskPanel } from "../riskPanel";
 import { reportCard, shiftWeek, weekStartOf } from "../reportCard";
-import { onStoreChange, store } from "../store";
+import { accounts, onStoreChange, store } from "../store";
 import {
   type ClosedTrade,
   closedTrades,
@@ -27,7 +28,8 @@ import {
   tradeStats,
 } from "../tradeStats";
 
-const ANALYSIS_KEY = "paper-analysis-v1";
+/** The AI coach's last answer, kept per paper account. */
+const ANALYSIS_KEY = accountStorageKey("paper-analysis-v1", accounts.active);
 const MIN_TRADES_FOR_AI = 3;
 
 interface SavedAnalysis {

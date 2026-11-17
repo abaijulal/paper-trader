@@ -117,6 +117,17 @@
           <button type="submit">Go</button>
         </form>
         <span class="market-status" id="market-status"></span>
+        <button
+          type="button"
+          class="ghost-button account-button"
+          id="account-button"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="account-panel"
+          title="Switch, add, or rename paper accounts"
+        >
+          👤 Main account
+        </button>
         <div class="mode-switch" role="group" aria-label="App mode">
           <button
             type="button"
@@ -153,6 +164,47 @@
         </button>
       </header>
       <p class="search-error" id="search-error" role="alert" hidden></p>
+      <section
+        class="card account-panel"
+        id="account-panel"
+        aria-labelledby="account-panel-heading"
+        hidden
+      >
+        <div class="card-header">
+          <h2 id="account-panel-heading">Paper accounts</h2>
+          <button
+            type="button"
+            class="icon-button"
+            id="account-close"
+            aria-label="Close accounts"
+          >
+            ×
+          </button>
+        </div>
+        <p class="muted">
+          Each account has its own $100,000, trades, and stats. Your watchlist,
+          alerts, plans, lessons, and badges are shared.
+        </p>
+        <ul class="account-list" id="account-list"></ul>
+        <form class="account-new" id="account-new" autocomplete="off">
+          <label>
+            New account
+            <input
+              id="account-new-name"
+              class="quantity-input"
+              maxlength="30"
+              placeholder="Like Options practice"
+            />
+          </label>
+          <button type="submit" class="primary-button" id="account-create">
+            Create and switch
+          </button>
+        </form>
+        <p class="muted" id="account-full" hidden>
+          That's the most accounts you can have. Delete one to add another.
+        </p>
+        <p class="order-status" id="account-status" role="status"></p>
+      </section>
       <aside
         class="page-guide"
         id="page-guide"

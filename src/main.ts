@@ -1,3 +1,4 @@
+import { createAccountMenu } from "./accountMenu";
 import {
   indicatorAlerts,
   indicatorFiredMessage,
@@ -215,6 +216,7 @@ function openTour() {
 }
 
 element("tour-button").addEventListener("click", openTour);
+createAccountMenu();
 
 // Sounds: a click, chime, or low note as each trade fills, with a switch in the top bar.
 const soundButton = element("sound-button");

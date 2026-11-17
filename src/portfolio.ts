@@ -654,11 +654,13 @@ export function filterTrades(trades: Trade[], filter: TradeFilter): Trade[] {
   );
 }
 
-export function loadAccount(storage: KeyValueStorage): Account {
+/** Loads the account saved under `key` (each paper account has its own; see accounts.ts). */
+export function loadAccount(
+  storage: KeyValueStorage,
+  key = STORAGE_KEY,
+): Account {
   try {
-    const saved = JSON.parse(
-      storage.getItem(STORAGE_KEY) ?? "null",
-    ) as Account | null;
+    const saved = JSON.parse(storage.getItem(key) ?? "null") as Account | null;
     if (
       saved &&
       typeof saved.cash === "number" &&
@@ -679,6 +681,10 @@ export function loadAccount(storage: KeyValueStorage): Account {
   return newAccount();
 }
 
-export function saveAccount(storage: KeyValueStorage, account: Account): void {
-  storage.setItem(STORAGE_KEY, JSON.stringify(account));
+export function saveAccount(
+  storage: KeyValueStorage,
+  account: Account,
+  key = STORAGE_KEY,
+): void {
+  storage.setItem(key, JSON.stringify(account));
 }

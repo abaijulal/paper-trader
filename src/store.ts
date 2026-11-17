@@ -1,3 +1,4 @@
+import { accountStorageKey, loadRegistry } from "./accounts";
 import { addSnapshot, cleanHistory, type Snapshot } from "./equityHistory";
 import type { Quote } from "./marketApi";
 import { type OrderEvent, processOrders } from "./orders";
@@ -9,7 +10,10 @@ import {
   saveAccount,
 } from "./portfolio";
 
-const HISTORY_KEY = "paper-equity-v1";
+/** The paper account in use: each one saves its trades and history under its own keys. */
+export const accounts = loadRegistry(localStorage);
+const ACCOUNT_KEY = accountStorageKey("paper-account-v1", accounts.active);
+const HISTORY_KEY = accountStorageKey("paper-equity-v1", accounts.active);
 
 function loadHistory(): Snapshot[] {
   try {
@@ -24,7 +28,7 @@ function loadHistory(): Snapshot[] {
 
 /** State every page shares: the paper account, the latest prices, and account value over time. */
 export const store = {
-  account: loadAccount(localStorage),
+  account: loadAccount(localStorage, ACCOUNT_KEY),
   /** The latest price of every symbol seen. */
   prices: {} as Record<string, number>,
   /** The latest full quote of every symbol seen (name, day change, market hours). */
@@ -49,7 +53,7 @@ function fillReachedOrders(): boolean {
   );
   if (account === store.account) return false;
   store.account = account;
-  saveAccount(localStorage, account);
+  saveAccount(localStorage, account, ACCOUNT_KEY);
   events.forEach((event) =>
     orderListeners.forEach((listener) => listener(event)),
   );
@@ -77,7 +81,7 @@ function changed(forceSnapshot: boolean) {
 
 export function setAccount(account: Account): void {
   store.account = account;
-  saveAccount(localStorage, account);
+  saveAccount(localStorage, account, ACCOUNT_KEY);
   changed(true);
 }
 
