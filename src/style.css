@@ -6273,3 +6273,58 @@ td.trade-why {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* What if… sliders under positions. */
+.scenario {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.scenario[hidden],
+.scenario-total[hidden] {
+  display: none;
+}
+
+.scenario h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.scenario-intro {
+  margin: 2px 0 8px;
+  font-size: 12px;
+}
+
+.scenario-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.scenario-row {
+  display: grid;
+  grid-template-columns: 56px minmax(100px, 220px) 48px 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-row label {
+  font-weight: 700;
+}
+
+.scenario-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.scenario-percent {
+  text-align: right;
+}
+
+.scenario-total {
+  margin: 8px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

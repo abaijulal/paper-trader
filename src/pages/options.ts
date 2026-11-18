@@ -35,6 +35,7 @@ import {
 } from "../portfolio";
 import { expectedMove } from "../expectedMove";
 import { greeksLine, portfolioGreeks } from "../portfolioGreeks";
+import { createScenarioPanel } from "../scenarioPanel";
 import { moveSentence } from "../expectedMoveLoader";
 import { createStrategyBuilder } from "../strategyBuilder";
 import { createStrategyCards } from "../strategyCards";
@@ -83,6 +84,7 @@ export function createOptionsPage(
   let ticketSide: Side = "buy";
 
   const builder = createStrategyBuilder();
+  const scenarioPanel = createScenarioPanel(element("options-scenario"));
   const strategyCards = createStrategyCards(
     element("my-strategies"),
     (next, nextExpiration) => void load(next, nextExpiration),
@@ -555,6 +557,7 @@ export function createOptionsPage(
     const line = greeksLine(portfolioGreeks(store.account, heldGreeks));
     element("options-greeks").hidden = line === "";
     element("options-greeks").textContent = line;
+    scenarioPanel.render();
     // Contracts in a strategy show on its card; only what's left shows here.
     const grouped = groupedQuantities(store.account);
     const all = Object.values(store.account.options);

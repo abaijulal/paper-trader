@@ -22,6 +22,7 @@ import {
 import { fetchQuotes } from "../marketApi";
 import { heldGreeks, refreshHeldOptions } from "../optionMarks";
 import { greeksLine, portfolioGreeks } from "../portfolioGreeks";
+import { createScenarioPanel } from "../scenarioPanel";
 import {
   CONTRACT_SIZE,
   contractLabel,
@@ -68,6 +69,7 @@ export function createHomePage(
 ): Page {
   const weeklyReview = createWeeklyReviewCard(openReport);
   const dailyPlan = createDailyPlanCard();
+  const scenarioPanel = createScenarioPanel(element("home-scenario"));
   const economic = createEconomicCard();
   createHomeLayoutControls();
   const earnings = createEarningsCard(openSymbol);
@@ -231,6 +233,7 @@ export function createHomePage(
     const line = greeksLine(portfolioGreeks(store.account, heldGreeks));
     element("home-greeks").hidden = line === "";
     element("home-greeks").textContent = line;
+    scenarioPanel.render();
     const cards = holdingCards();
     element("home-positions").replaceChildren(
       ...cards.map((holding) => {

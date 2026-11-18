@@ -259,6 +259,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "A line under Your options (and Your positions on Home) adds up every option you hold: dollars gained per $1 rise in each stock, counting your shares too; dollars lost (or earned, if you sold) per day as time passes; and dollars per 1-point rise in volatility.",
       },
       {
+        name: "What if…",
+        text: "Under Your positions on Home and Your options on Options, a slider for each stock you hold, from −20% to +20%. It shows what your account would make or lose if the stock closed there tomorrow, with options re-priced a day closer to expiring, and the total if every move happened together.",
+      },
+      {
         name: "Option ticket",
         text: "Click a price to see the cost, breakeven, and Greeks. Buy at the ask, sell to close at the bid. Expired options settle by themselves.",
       },

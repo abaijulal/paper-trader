@@ -18,6 +18,8 @@ export function optionMark(quote: OptionQuote): number {
 
 /** The latest Greeks (per share) of contracts the account holds, by contract symbol. */
 export const heldGreeks: Record<string, Greeks> = {};
+/** The latest implied volatility of contracts the account holds, by contract symbol. */
+export const heldVolatility: Record<string, number> = {};
 
 /** Saves the marks and Greeks of any contracts in `chain` that the account holds. */
 export function recordHeldMarks(chain: OptionChain): void {
@@ -26,6 +28,9 @@ export function recordHeldMarks(chain: OptionChain): void {
     if (store.account.options[quote.contractSymbol]) {
       marks[quote.contractSymbol] = optionMark(quote);
       if (quote.greeks) heldGreeks[quote.contractSymbol] = quote.greeks;
+      if (quote.impliedVolatility) {
+        heldVolatility[quote.contractSymbol] = quote.impliedVolatility;
+      }
     }
   }
   if (Object.keys(marks).length > 0) setMarks(marks);
