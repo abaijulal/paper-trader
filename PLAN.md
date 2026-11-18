@@ -136,10 +136,14 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-17: Portfolio Greeks. A line under Your options (Options) and Your positions (Home) adds up every option held: dollars per $1 rise in each stock (shares in that stock included), time decay per day, and dollars per 1-point rise in volatility; sold options count against you. Greeks are saved whenever held option prices refresh. Checked by Claude with live NVDA options (2 calls bought, 1 put sold: +$137 per $1, −$131/day), then closed. Not yet tried by Advait.
 - 2026-11-17: Separate paper accounts. The 👤 button in the top bar opens a menu to create (up to 8), rename, switch, and delete accounts. Each has its own $100,000, positions, trades, account-value chart, and AI coach result; the watchlist, alerts, plans, lessons, badges, and replays are shared. The first account keeps the original storage. Switching reloads the page; deleting takes two clicks and can't remove the account in use. Also fixed link-style buttons (Rename, Review, Cancel) showing as gray boxes. Checked by Claude: created an account, bought in it, switched back to Main (30 trades intact), renamed it, and deleted it; 512 tests pass. Advait created an account on 11/17.
 
+- 2026-11-18: Past earnings moves. A new /api/earnings-moves route takes the last four report times from Yahoo and measures each on daily closes (next day for after-the-close reports, same day for before-the-open). The About tab and Home's earnings card show them next to the expected move ("±8.2% expected · ±4.8% usual"; NVDA moved +8.7%, −1.8%, −5.5%, −3.2%) and say whether options expect more, less, or about the usual move. Checked by Claude with NVDA and AAPL. Not yet tried by Advait.
+- 2026-11-18: What if… sliders. Under Your positions on Home and Your options on Options, one slider per stock held from −20% to +20% shows the gain or loss if it closed there tomorrow: shares by the move, options re-priced (Black-Scholes at their own implied volatility, a day closer to expiring, or at what they're in the money if they expire first), and the total if all happen together. At 0% it shows a day of time decay. Checked by Claude with 10 AAPL shares (±$176 at ±5%) and an NVDA call (+$911 at +10%, −$702 at −10%), then closed both; 528 tests pass. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait tries past earnings moves (Trade → About on a stock) and the What if… sliders (hold a stock or option, then Home under Your positions).
 0. Advait tries expected move (Options above the chain; Home earnings card) and portfolio Greeks (hold an option, look under Your options).
 0. Advait tries the About tab (Trade → About) and Unusual activity (Options, click a contract in the strip).
 0. Advait tries Custom strategies (Options → Strategy builder → Custom, add a leg, Place strategy).
@@ -338,6 +342,8 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - 2026-11-17: Unusual options activity needs today's volume to be at least 2× open interest (Advait's choice; the common 1× rule flagged 47 NVDA contracts on its earnings day). Contracts expiring today are skipped (Claude's choice, said to Advait), and then tomorrow's too (Advait's choice), because short-dated trades mostly open and close within a day and nearly always look unusual. Funds with daily expirations like SPY still flag many two-day contracts.
 
 - 2026-11-17: Expected move uses the at-the-money straddle price as is, the common trader's reading, rather than a volatility formula, because it's the number that already includes the earnings jump. Accounts keep only the money side separate (trades, history, AI result); the watchlist, alerts, plans, lessons, badges, and replays stay shared so switching doesn't lose setup. Switching reloads the page rather than swapping data live, because every page reads the account when it starts. Chosen by Claude after Advait picked the features.
+
+- 2026-11-18: Past earnings moves use the last four reports, because Yahoo's quote summary lists exact report times for those; its longer history (the visualization endpoint) stopped in mid-2025. What if… measures to tomorrow's close so options include a day of time decay, and keeps each stock's slider separate so you can test one stock or several together. Chosen by Claude after Advait picked the features.
 
 ## Problems
 
