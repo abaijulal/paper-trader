@@ -152,9 +152,14 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-22: Market clock. The top bar counts down, in New York time, to the open, the close, or the end of pre-market or after hours, skipping weekends and NYSE holidays and knowing the 1 PM early closes (from nyse.com, through 2028). The dot still shows live data. Checked by Claude on a Sunday night. Not yet tried by Advait.
 - 2026-11-22: Monthly report, a Month view on Analysis: pick a month for one page of realized P&L, trades closed, win rate, average win and loss, profit factor, best and worst trades, setups, costliest mistakes, and plan days kept; Print prints only the report. Checked by Claude in the browser; printing itself not checked by Claude. Also fixed the Replays view showing under every Analysis view. 562 tests pass. Advait opened it, pressed Print, and said the printed page looks right on 11/22.
 
+- 2026-11-22: Repeating alerts with a sound. A Repeat box on the Alerts form makes a price, RSI, or moving-average alert go off every time the level is crossed, re-arming once it crosses back; the list shows "Went off 3 times · last …". Every alert now plays two quick pings when Sound is on. Checked by Claude with a repeating AAPL alert and test prices (fired at each of three crossings and not in between); 566 tests pass. Not yet tried by Advait.
+- 2026-11-22: Phone layout. Under 600 px the page menu becomes a bar across the top that scrolls sideways, each page scrolls as a whole, Trade stacks chart → ticket → account → watchlist → tabs, wide tables scroll in their own box, and rows of filters and view buttons wrap or scroll. Checked by Claude at 375 px: no page scrolls sideways (Log, Ideas, and Analysis did before the fix), and desktop is unchanged. Not yet tried by Advait.
+
 ## Next
 
 Next time:
+
+0. Advait tries Repeat on an alert (Trade → Alerts, tick Repeat, set it near the price) and the app on his phone or the browser's phone view.
 
 0. Advait tries the chain filters (Options → Strikes: Within 10%) and glances at the market clock in the top bar.
 0. Advait tries the rest of the 11/22 features: Home → Today's plan history; Options → a strategy's Roll out…; Trade → Replay with Stop set to Trail $.
@@ -283,6 +288,7 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - **2026-10-26: Scrapped the voice journal for a stock trading simulator.** Advait wanted to switch to an interactive stock analysis app with a TradingView-like UI, options, and live paper trading. The journal is kept under the git tag `voice-journal-final`.
 - **2026-10-26: Paper account lives in the app, not at a broker.** Advait chose this over an Alpaca paper account: each user (including classmates) gets their own $100,000 account in their browser with no sign-up, and the app controls the rules.
 - **2026-10-26: Laptop first.** TradingView-style screens fit a laptop; the iPhone can come later.
+- **2026-11-22: A phone layout in the same web app.** Advait asked for one. Claude chose CSS for screens under 600 px over a separate phone app: one set of pages, and classmates can open the same link on a phone. The page menu moves to a top bar that scrolls sideways instead of a bottom tab bar, because twelve pages don't fit in one row.
 - **2026-10-26: Web app, Vite + TypeScript, TradingView's lightweight-charts library** for the real TradingView chart look.
 - **2026-10-26: Yahoo Finance for market data (Claude's choice).** Free, no API key or sign-up. It is unofficial and could break; Alpaca or Finnhub are the fallback. Fetched by the server route `/api/chart` (the browser can't call Yahoo directly). Prices refresh every 2 seconds rather than tick by tick.
 - **2026-10-26: Long only, orders fill when the market is closed (Claude's choices).** No short selling yet. After hours, orders fill at the last price so classmates can try it in the evening; the header says "Market closed".
