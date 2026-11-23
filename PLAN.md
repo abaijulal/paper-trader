@@ -140,14 +140,14 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-18: What if… sliders. Under Your positions on Home and Your options on Options, one slider per stock held from −20% to +20% shows the gain or loss if it closed there tomorrow: shares by the move, options re-priced (Black-Scholes at their own implied volatility, a day closer to expiring, or at what they're in the money if they expire first), and the total if all happen together. At 0% it shows a day of time decay. Checked by Claude with 10 AAPL shares (±$176 at ±5%) and an NVDA call (+$911 at +10%, −$702 at −10%), then closed both; 528 tests pass. Not yet tried by Advait.
 
 - 2026-11-18: CS 124 "Find the Right Level" lesson. Advait handed over "the Practice page, working well and easy to use, stopped before it's added"; Claude added keyboard play (↑/↓, number keys, N), focus on Next, and a read-aloud result, uncommitted. Advait decided the keys didn't fit his vision for the page. On 11/22 the changes were set aside in a git stash ("Practice page keyboard keys from the 11/18 lesson"), not deleted.
-- 2026-11-22: Movers watchlist star. Each row on Ideas → Movers has a ☆ that adds the stock to the shared watchlist (★ when it's already there; click again to remove), following changes made on other pages; a full watchlist says so. Checked by Claude in the browser. Not yet tried by Advait.
+- 2026-11-22: Movers watchlist star. Each row on Ideas → Movers has a ☆ that adds the stock to the shared watchlist (★ when it's already there; click again to remove), following changes made on other pages; a full watchlist says so. Checked by Claude in the browser. Advait starred a mover on 11/22.
 - 2026-11-22: Unusual activity only flags standouts in busy chains. A contract now also needs at least 2% of everything traded at its expiration that day (never under 500). On Friday's data SPY two to seven days out went from 38–97 flags to 6–10, QQQ to 7–8, NVDA to 7–11; quiet chains like AAPL and META barely changed. Checked by Claude on the Options page (SPY Nov 25: 6; NVDA Nov 25: 10); 529 tests pass. Not yet tried by Advait.
 
 ## Next
 
 Next time:
 
-0. Advait tries the Movers ☆ (Ideas → Movers, star a stock, see it on Trade's watchlist) and unusual activity on SPY (Options, pick an expiration 2+ days out). Decide whether the Practice keys in the git stash should be deleted for good.
+0. Advait tries unusual activity on SPY (Options, pick an expiration 2+ days out). Decide whether the Practice keys in the git stash should be deleted for good.
 0. Advait tries past earnings moves (Trade → About on a stock) and the What if… sliders (hold a stock or option, then Home under Your positions).
 0. Advait tries expected move (Options above the chain; Home earnings card) and portfolio Greeks (hold an option, look under Your options).
 0. Advait tries the About tab (Trade → About) and Unusual activity (Options, click a contract in the strip).
