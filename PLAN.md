@@ -143,10 +143,16 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-22: Movers watchlist star. Each row on Ideas → Movers has a ☆ that adds the stock to the shared watchlist (★ when it's already there; click again to remove), following changes made on other pages; a full watchlist says so. Checked by Claude in the browser. Advait starred a mover on 11/22.
 - 2026-11-22: Unusual activity only flags standouts in busy chains. A contract now also needs at least 2% of everything traded at its expiration that day (never under 500). On Friday's data SPY two to seven days out went from 38–97 flags to 6–10, QQQ to 7–8, NVDA to 7–11; quiet chains like AAPL and META barely changed. Checked by Claude on the Options page (SPY Nov 25: 6; NVDA Nov 25: 10); 529 tests pass. Advait then chose funds only: the 2% rule now applies only when Yahoo labels the symbol a fund (ETF), so SPY Nov 25 still flags 6 and NVDA Nov 25 is back to 64 under the plain rule. 530 tests pass. Advait checked SPY on 11/22.
 
+- 2026-11-22: Log filters by setup and mistake. Two new menus on the Log: Setup (each setup used, or none tagged) keeps both the buy and the sell that closed it; Mistake (any, or one of the seven) keeps the closing trades where it was ticked. Totals follow the filters. Checked by Claude with test trades. Not yet tried by Advait.
+- 2026-11-22: Today's plan history and streak. Under the plan, the last two weeks of planned days show as ✓ (traded, every rule kept), ✗ (a rule broken), or · (no trades), with the streak of planned days in a row on plan; days without trades neither add to it nor end it. Checked by Claude in the browser. Not yet tried by Advait.
+- 2026-11-22: Choose where to roll. Roll out on a strategy card opens a form: any later expiration, the same strikes or 1–2 steps up or down, and a priced preview of the new legs and net cost before Roll. A roll that would put two legs on one strike (a chain with wider strike gaps) is refused with the reason. Checked by Claude with a live SPY spread: Dec 2 refused, rolled to Nov 30 up one strike for the previewed $36, then closed. Not yet tried by Advait.
+- 2026-11-22: Trailing stops in bar replay. The Replay panel's stop can be a price, a $ trail, or a % trail; it follows each new high candle by candle and fills at its own price. Checked by Claude replaying AAPL on Nov 20 (a $1 trail sold at $350.19); 545 tests pass. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait tries the 11/22 features: Log → Setup and Mistake menus; Home → Today's plan history; Options → a strategy's Roll out…; Trade → Replay with Stop set to Trail $.
 0. Advait tries past earnings moves (Trade → About on a stock) and the What if… sliders (hold a stock or option, then Home under Your positions).
 0. Advait tries expected move (Options above the chain; Home earnings card) and portfolio Greeks (hold an option, look under Your options).
 0. Advait tries the About tab (Trade → About) and Unusual activity (Options, click a contract in the strip).
