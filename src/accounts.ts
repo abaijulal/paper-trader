@@ -2,8 +2,8 @@ import type { KeyValueStorage } from "./portfolio";
 
 /**
  * Separate paper accounts, like "Day trading" and "Options practice". Each
- * keeps its own cash, positions, trades, account-value history, and AI coach
- * result; everything else in the app (watchlist, alerts, plans, lessons,
+ * keeps its own cash, positions, trades, account-value history, AI coach
+ * result, and monthly goals; everything else in the app (watchlist, alerts, plans, lessons,
  * badges, replays) is shared.
  */
 
@@ -32,6 +32,7 @@ const PER_ACCOUNT_KEYS = [
   "paper-account-v1",
   "paper-equity-v1",
   "paper-analysis-v1",
+  "paper-goals-v1",
 ] as const;
 
 export type PerAccountKey = (typeof PER_ACCOUNT_KEYS)[number];

@@ -22,6 +22,7 @@ describe("Home layout", () => {
       order: [
         "plan",
         "recap",
+        "goals",
         "review",
         "account",
         "markets",
@@ -36,9 +37,10 @@ describe("Home layout", () => {
 
   it("moves a card up or down one place", () => {
     const moved = moveCard(defaultLayout(), "markets", -1);
-    expect(moved.order.slice(0, 5)).toEqual([
+    expect(moved.order.slice(0, 6)).toEqual([
       "plan",
       "recap",
+      "goals",
       "review",
       "markets",
       "account",
@@ -71,6 +73,7 @@ describe("Home layout", () => {
         "account",
         "plan",
         "recap",
+        "goals",
         "review",
         "markets",
         "positions",

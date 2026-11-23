@@ -40,6 +40,7 @@ import { createDailyPlanCard } from "../dailyPlanCard";
 import { createEconomicCard } from "../economicCard";
 import { createHomeLayoutControls } from "../homeLayoutControls";
 import { createDailyRecapCard } from "../dailyRecapCard";
+import { createGoalsCard } from "../goalsCard";
 import { createWeeklyReviewCard } from "../weeklyReviewCard";
 import { createEarningsCard } from "../earningsCard";
 
@@ -70,6 +71,7 @@ export function createHomePage(
 ): Page {
   const weeklyReview = createWeeklyReviewCard(openReport);
   const dailyRecap = createDailyRecapCard();
+  const goals = createGoalsCard();
   const dailyPlan = createDailyPlanCard();
   const scenarioPanel = createScenarioPanel(element("home-scenario"));
   const economic = createEconomicCard();
@@ -300,6 +302,7 @@ export function createHomePage(
     if (!visible) return;
     weeklyReview.render();
     dailyRecap.render();
+    goals.render();
     dailyPlan.render();
     economic.render();
     renderSummary();

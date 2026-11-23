@@ -6,6 +6,7 @@ const STORAGE_KEY = "paper-home-layout-v1";
 export const HOME_CARDS = [
   { id: "plan", name: "Today's plan", selector: "#daily-plan" },
   { id: "recap", name: "Today's recap", selector: "#daily-recap" },
+  { id: "goals", name: "Monthly goals", selector: "#goals-card" },
   { id: "review", name: "Last week's review", selector: "#weekly-review" },
   { id: "account", name: "Account value", selector: ".hero" },
   {

@@ -879,6 +879,50 @@
             </button>
           </section>
           <section
+            class="card goals-card"
+            id="goals-card"
+            aria-labelledby="goals-heading"
+          >
+            <div class="card-header">
+              <h2 id="goals-heading">
+                <span id="goals-title">Goals</span>
+                <span class="muted" id="goals-days"></span>
+              </h2>
+              <button type="button" class="ghost-button" id="goal-add">
+                + Add goal
+              </button>
+            </div>
+            <form class="goal-form" id="goal-form" autocomplete="off" hidden>
+              <label>
+                Goal
+                <select id="goal-kind" class="quantity-input"></select>
+              </label>
+              <label id="goal-target-field">
+                <span id="goal-target-label">Amount</span>
+                <input
+                  id="goal-target"
+                  class="quantity-input"
+                  inputmode="decimal"
+                />
+              </label>
+              <button type="submit" class="primary-button">Save goal</button>
+              <button type="button" class="text-link" id="goal-cancel">
+                Cancel
+              </button>
+              <p class="order-status" id="goal-status" role="status"></p>
+            </form>
+            <ul class="goal-list" id="goal-list"></ul>
+            <div class="goal-empty" id="goal-empty">
+              <p class="muted" id="goal-empty-text"></p>
+              <button
+                type="button"
+                class="ghost-button"
+                id="goal-copy"
+                hidden
+              ></button>
+            </div>
+          </section>
+          <section
             class="card weekly-review"
             id="weekly-review"
             aria-labelledby="weekly-review-heading"

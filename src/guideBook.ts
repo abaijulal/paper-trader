@@ -87,6 +87,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: 'On days you trade: the day\'s P&L, trades and wins, whether your plan held, how it compares with your average day, best and worst trade, mistakes ticked, and one thing to work on tomorrow. It reads "Today so far" during market hours. Hide puts it away until the next day.',
       },
       {
+        name: "Monthly goals",
+        text: "Set up to 3 goals for the month in the account you're in: realized P&L, win rate (counted after 10 closed trades), a stop on every stock trade, days every plan rule kept, or the biggest loss on one trade. Bars fill from your trades: green on track, yellow close, red behind; the gray mark is an even pace. Analysis → Month shows how they ended, and next month you can copy them in one click.",
+      },
+      {
         name: "Today's plan",
         text: "Write your rules before trading: which stocks, which setup, how many trades, the most to lose on one, and a stop on every trade. Each rule is checked off or marked broken from your real trades that day. Below it, the last two weeks of plans show as ✓, ✗, or · with your streak of days on plan.",
       },

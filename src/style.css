@@ -5023,6 +5023,135 @@ td.trade-why {
   font-size: 14px;
 }
 
+/* ---------- Monthly goals (Home) ---------- */
+
+.goals-card {
+  grid-column: 1 / -1;
+}
+
+.goals-card h2 .muted {
+  font-size: 13px;
+  font-weight: normal;
+}
+
+.goal-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.goal-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.goal-form input {
+  width: 110px;
+}
+
+.goal-form .order-status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.goal-form .order-status:empty {
+  display: none;
+}
+
+.goal-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal {
+  margin-top: 12px;
+}
+
+.goal-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 14px;
+}
+
+.goal-top > span:first-child {
+  flex: 1;
+  min-width: 180px;
+}
+
+.goal-top .warn {
+  color: var(--warn);
+}
+
+.goal-top .muted {
+  color: var(--muted);
+}
+
+.goal-remove {
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.goal-remove:hover {
+  color: var(--text);
+}
+
+.goal-bar {
+  position: relative;
+  height: 8px;
+  margin: 6px 0 3px;
+  border-radius: 4px;
+  background: var(--background);
+}
+
+.goal-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--muted);
+}
+
+.goal-fill.up {
+  background: var(--up);
+}
+
+.goal-fill.down {
+  background: var(--down);
+}
+
+.goal-fill.warn {
+  background: var(--warn);
+}
+
+.goal-pace {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--muted);
+}
+
+.goal-detail {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.goal-empty p {
+  margin: 8px 0;
+  font-size: 13px;
+}
+
 .daily-recap-trades {
   margin: 4px 0;
   font-size: 13px;

@@ -1,8 +1,12 @@
+import { accountStorageKey } from "./accounts";
 import { allPlans, marketDay } from "./dailyPlan";
 import { element } from "./dom";
 import { direction, formatMoney, formatSignedMoney } from "./format";
+import { goalLine, goalProgress, loadGoals } from "./goals";
 import { monthlyReport, monthName, reportMonths } from "./monthlyReport";
-import { store } from "./store";
+import { accounts, store } from "./store";
+
+const GOALS_KEY = accountStorageKey("paper-goals-v1", accounts.active);
 
 const percent = (fraction: number | null) =>
   fraction === null ? "—" : `${Math.round(fraction * 100)}%`;
@@ -143,12 +147,23 @@ export function createMonthlyReportPanel() {
           ],
       "No plans written this month.",
     );
+    const goalResults = (loadGoals(localStorage, GOALS_KEY)[chosen] ?? []).map(
+      (goal) =>
+        goalProgress(goal, store.account.trades, plans, chosen, Date.now()),
+    );
+    const goalsSection = section(
+      goalResults.length
+        ? `Goals: ${goalResults.filter((g) => g.status === "hit").length} of ${goalResults.length} hit`
+        : "Goals",
+      goalResults.map(goalLine),
+      "No goals set this month. Add some on Home.",
+    );
     const footer = document.createElement("p");
     footer.className = "muted month-footer";
     footer.textContent = `Paper Trader practice account · ${formatMoney(store.account.cash)} cash today · a trade counts in the month it closed.`;
     const grid = document.createElement("div");
     grid.className = "month-sections";
-    grid.append(trades, setups, mistakes, planSection);
+    grid.append(goalsSection, trades, setups, mistakes, planSection);
     body.replaceChildren(title, figures, grid, footer);
   }
 
