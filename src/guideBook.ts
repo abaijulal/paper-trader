@@ -223,7 +223,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Practice trades",
-        text: "Buy, sell, short, and cover with a stop and target on a separate $100,000 practice balance, with a summary at the end of the day.",
+        text: "Buy, sell, short, and cover with a stop and target on a separate $100,000 practice balance, with a summary at the end of the day. The stop can be a price or a trail in dollars or percent that follows each new high candle by candle.",
       },
       {
         name: "Replay history",

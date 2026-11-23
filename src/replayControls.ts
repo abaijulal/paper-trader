@@ -17,6 +17,8 @@ import {
   realizedPnl,
   sideLabel,
   type Side,
+  type Trail,
+  trailingStop,
   unrealizedPnl,
 } from "./portfolio";
 import {
@@ -227,15 +229,57 @@ export function createReplayControls(chart: CandleChart, hooks: ReplayHooks) {
 
   // ---------- Trading ----------
 
+  const stopKind = element<HTMLSelectElement>("replay-stop-kind");
+
+  /** A trailing stop from the Stop box, when Trail $ or Trail % is chosen. */
+  function replayTrail(): Trail | undefined {
+    if (stopKind.value === "price") return undefined;
+    const text = input("replay-stop").value.trim();
+    if (text === "") return undefined;
+    const amount = Number(text);
+    if (!(amount > 0)) {
+      throw new Error(
+        stopKind.value === "%"
+          ? "Enter how far the stop trails as a percent, like 2."
+          : "Enter how far the stop trails in dollars, like 0.50.",
+      );
+    }
+    return { amount, unit: stopKind.value as Trail["unit"] };
+  }
+
+  stopKind.addEventListener("change", () => {
+    const kind = stopKind.value;
+    element("replay-stop-label").textContent =
+      kind === "price"
+        ? "Stop price"
+        : kind === "$"
+          ? "Trail by $"
+          : "Trail by %";
+    input("replay-stop").placeholder =
+      kind === "price" ? "Optional" : kind === "$" ? "Like 0.50" : "Like 2";
+  });
+
   function trade(side: Side) {
     if (!session) return;
     try {
       const opening = isOpening(session.account, session.symbol, side);
+      const trail = opening ? replayTrail() : undefined;
       const plan: ExitPlan = opening
-        ? {
-            stopLoss: optionalPrice("replay-stop", "stop"),
-            takeProfit: optionalPrice("replay-target", "target"),
-          }
+        ? trail
+          ? {
+              trail,
+              // Where it starts, for the check below; the fill sets it for real.
+              stopLoss: trailingStop(
+                currentCandle(session).close,
+                trail,
+                side === "buy",
+              ),
+              takeProfit: optionalPrice("replay-target", "target"),
+            }
+          : {
+              stopLoss: optionalPrice("replay-stop", "stop"),
+              takeProfit: optionalPrice("replay-target", "target"),
+            }
         : {};
       const price = currentCandle(session).close;
       if (opening)

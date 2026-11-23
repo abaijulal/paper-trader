@@ -89,3 +89,54 @@ describe("bar replay", () => {
     ]);
   });
 });
+
+describe("trailing stops in replay", () => {
+  // A climb to 106, then a slide: the trail should follow up and sell on the way down.
+  const climb = [
+    candle(THU, 100, 100, 100, 100),
+    candle(FRI, 100, 100, 100, 100),
+    candle(FRI + 60, 100, 103, 100, 103),
+    candle(FRI + 120, 103, 106, 103, 106),
+    candle(FRI + 180, 106, 106, 101, 101),
+  ];
+
+  it("moves a $2 trail up with each new high and sells when it's hit", () => {
+    let session = startReplay("AAPL", "2026-10-23", climb);
+    session = replayTrade(session, {
+      symbol: "AAPL",
+      side: "buy",
+      quantity: 10,
+      trail: { amount: 2, unit: "$" },
+    });
+    // It starts $2 under the $100 fill.
+    expect(session.account.positions.AAPL.stopLoss).toBe(98);
+    session = stepReplay(session).session;
+    expect(session.account.positions.AAPL.stopLoss).toBe(101);
+    session = stepReplay(session).session;
+    expect(session.account.positions.AAPL.stopLoss).toBe(104);
+    const { session: last, events } = stepReplay(session);
+    // The slide from 106 to 101 passes the $104 stop, which fills at its own price.
+    expect(last.account.positions.AAPL).toBeUndefined();
+    expect(last.account.trades[0]).toMatchObject({
+      side: "sell",
+      price: 104,
+      trigger: "stop",
+      realizedPnl: 40,
+    });
+    expect(events[0].message).toMatch(/^Trailing stop hit/);
+  });
+
+  it("works as a percent too", () => {
+    let session = startReplay("AAPL", "2026-10-23", climb);
+    session = replayTrade(session, {
+      symbol: "AAPL",
+      side: "buy",
+      quantity: 10,
+      trail: { amount: 5, unit: "%" },
+    });
+    expect(session.account.positions.AAPL.stopLoss).toBe(95);
+    session = stepReplay(stepReplay(session).session).session;
+    // 5% under the 106 high.
+    expect(session.account.positions.AAPL.stopLoss).toBe(100.7);
+  });
+});

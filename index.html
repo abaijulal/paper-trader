@@ -1375,6 +1375,14 @@
               </label>
               <label class="field-label">
                 Stop
+                <select id="replay-stop-kind" class="quantity-input">
+                  <option value="price">At a price</option>
+                  <option value="$">Trail $</option>
+                  <option value="%">Trail %</option>
+                </select>
+              </label>
+              <label class="field-label">
+                <span id="replay-stop-label">Stop price</span>
                 <input
                   id="replay-stop"
                   class="quantity-input"
