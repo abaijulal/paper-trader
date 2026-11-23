@@ -5845,7 +5845,40 @@ td.trade-why {
   list-style: none;
 }
 
+/* A mover row: the stock (opens its chart) and its watchlist star. */
+.movers-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.mover-star {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.mover-star:hover,
+.mover-star:focus-visible {
+  background: var(--background);
+  color: var(--text);
+}
+
+.mover-star[aria-pressed="true"] {
+  color: var(--warn);
+}
+
 .mover {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 2px 12px;

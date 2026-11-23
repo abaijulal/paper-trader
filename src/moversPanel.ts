@@ -2,6 +2,7 @@ import { element } from "./dom";
 import { direction, formatMoney } from "./format";
 import { fetchMovers, type Mover, type MoverLists } from "./marketApi";
 import { moverNote, shortCount } from "./movers";
+import { watchlist } from "./watchlist";
 
 /** The lists change all day; reload when the view opens after this long. */
 const STALE_MS = 60_000;
@@ -23,6 +24,50 @@ export function createMoversPanel(openSymbol: (symbol: string) => void) {
   const columns = element("movers-lists");
   let loadedAt = 0;
   let loading = false;
+
+  /** Fills or empties each star to match the watchlist, which other pages also change. */
+  function renderStars() {
+    columns
+      .querySelectorAll<HTMLButtonElement>(".mover-star")
+      .forEach((star) => {
+        const symbol = star.dataset.symbol ?? "";
+        const watched = watchlist.symbols.includes(symbol);
+        star.textContent = watched ? "★" : "☆";
+        star.setAttribute("aria-pressed", String(watched));
+        star.setAttribute(
+          "aria-label",
+          watched
+            ? `Remove ${symbol} from your watchlist`
+            : `Add ${symbol} to your watchlist`,
+        );
+        star.title = watched ? "On your watchlist" : "Add to your watchlist";
+      });
+  }
+
+  /** The ☆ beside a mover: adds it to the watchlist, or takes it off. */
+  function star(symbol: string): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mover-star";
+    button.dataset.symbol = symbol;
+    button.addEventListener("click", () => {
+      status.className = "muted";
+      if (watchlist.symbols.includes(symbol)) {
+        watchlist.remove(symbol);
+        status.textContent = `Removed ${symbol} from your watchlist.`;
+        return;
+      }
+      const problem = watchlist.add(symbol);
+      if (problem) {
+        status.className = "error";
+        status.textContent = problem;
+        return;
+      }
+      status.className = "up";
+      status.textContent = `Added ${symbol} to your watchlist. It's on Trade and Ideas now.`;
+    });
+    return button;
+  }
 
   function row(mover: Mover): HTMLLIElement {
     const item = document.createElement("li");
@@ -53,7 +98,7 @@ export function createMoversPanel(openSymbol: (symbol: string) => void) {
       tip.textContent = note;
       link.append(tip);
     }
-    item.append(link);
+    item.append(link, star(mover.symbol));
     return item;
   }
 
@@ -78,7 +123,10 @@ export function createMoversPanel(openSymbol: (symbol: string) => void) {
         return section;
       }),
     );
+    renderStars();
   }
+
+  watchlist.onChange(renderStars);
 
   async function load() {
     if (loading) return;

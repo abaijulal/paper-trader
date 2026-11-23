@@ -389,7 +389,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Movers",
-        text: "Today's top gainers, top losers, and most active US stocks from Yahoo Finance, with price, move, and volume. A note flags heavy volume and very cheap stocks. Click one to open its chart.",
+        text: "Today's top gainers, top losers, and most active US stocks from Yahoo Finance, with price, move, and volume. A note flags heavy volume and very cheap stocks. Click one to open its chart, or its ☆ to add it to your watchlist (★ means it's already there; click again to remove it).",
       },
     ],
   },
