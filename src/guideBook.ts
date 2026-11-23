@@ -80,7 +80,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Today's plan",
-        text: "Write your rules before trading: which stocks, which setup, how many trades, the most to lose on one, and a stop on every trade. Each rule is checked off or marked broken from your real trades that day.",
+        text: "Write your rules before trading: which stocks, which setup, how many trades, the most to lose on one, and a stop on every trade. Each rule is checked off or marked broken from your real trades that day. Below it, the last two weeks of plans show as ✓, ✗, or · with your streak of days on plan.",
       },
       {
         name: "Customize Home",

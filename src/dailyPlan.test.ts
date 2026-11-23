@@ -5,6 +5,8 @@ import {
   loadPlan,
   marketDay,
   parseSymbols,
+  planHistory,
+  planStreak,
   previousPlan,
   savePlan,
   scorePlan,
@@ -187,5 +189,64 @@ describe("daily plan", () => {
     const storage = memoryStorage();
     storage.setItem("paper-daily-plan-v1", "[broken");
     expect(loadPlan(storage, DAY)).toBeNull();
+  });
+});
+
+describe("plan history and streak", () => {
+  const day = (date: string, rules: Partial<DailyPlan>) =>
+    plan({ date, ...rules });
+  // Trades at 10 AM New York on each day: AAPL with a stop, except Nov 13.
+  const at = (date: string) => Date.parse(`${date}T15:00:00Z`);
+  function week() {
+    let account = newAccount();
+    const buy = (date: string, symbol: string, stop?: number) => {
+      account = placeMarketOrder(
+        account,
+        { symbol, side: "buy", quantity: 1, stopLoss: stop },
+        100,
+        at(date),
+      );
+    };
+    buy("2026-11-10", "AAPL", 95);
+    buy("2026-11-11", "AAPL", 95);
+    buy("2026-11-13", "TSLA");
+    buy("2026-11-16", "AAPL", 95);
+    buy("2026-11-17", "AAPL", 95);
+    return account.trades;
+  }
+  const rules = { symbols: ["AAPL"], requireStop: true };
+  const plans = [
+    day("2026-11-10", rules),
+    day("2026-11-11", rules),
+    day("2026-11-12", rules), // no trades that day
+    day("2026-11-13", rules), // TSLA without a stop: broken
+    day("2026-11-16", rules),
+    day("2026-11-17", rules),
+  ];
+
+  it("marks each planned day kept, broken, or idle", () => {
+    expect(
+      planHistory(plans, week(), "2026-11-17").map((d) => [d.date, d.mark]),
+    ).toEqual([
+      ["2026-11-10", "kept"],
+      ["2026-11-11", "kept"],
+      ["2026-11-12", "idle"],
+      ["2026-11-13", "broken"],
+      ["2026-11-16", "kept"],
+      ["2026-11-17", "kept"],
+    ]);
+  });
+
+  it("counts kept days back to the last broken one, skipping idle days", () => {
+    expect(planStreak(planHistory(plans, week(), "2026-11-17"))).toBe(2);
+    // Before the broken day, the idle Nov 12 doesn't end the streak.
+    expect(planStreak(planHistory(plans, week(), "2026-11-12"))).toBe(2);
+  });
+
+  it("only looks back two weeks", () => {
+    // 14 days back from Nov 29 reaches Nov 16; from Nov 30 only Nov 17.
+    expect(planHistory(plans, week(), "2026-11-29")).toHaveLength(2);
+    expect(planHistory(plans, week(), "2026-11-30")).toHaveLength(1);
+    expect(planHistory(plans, week(), "2026-12-15")).toEqual([]);
   });
 });

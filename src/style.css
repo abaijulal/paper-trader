@@ -6361,3 +6361,57 @@ td.trade-why {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* The last two weeks of plans, and the streak. */
+.plan-history {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.plan-history[hidden] {
+  display: none;
+}
+
+.plan-streak {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.plan-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-day {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--background);
+  font-weight: 700;
+}
+
+.plan-day.kept {
+  color: var(--up);
+  box-shadow: inset 0 0 0 1px var(--up);
+}
+
+.plan-day.broken {
+  color: var(--down);
+  box-shadow: inset 0 0 0 1px var(--down);
+}
+
+.plan-day.idle {
+  color: var(--muted);
+}
+
+.plan-days-key {
+  margin: 6px 0 0;
+  font-size: 12px;
+}

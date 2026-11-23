@@ -1,9 +1,12 @@
 import {
+  allPlans,
   clearPlan,
   type DailyPlan,
   loadPlan,
   marketDay,
   parseSymbols,
+  planHistory,
+  planStreak,
   previousPlan,
   savePlan,
   scorePlan,
@@ -125,8 +128,44 @@ export function createDailyPlanCard() {
             : ".");
   }
 
+  const MARKS_FOR_DAY = { kept: "✓", broken: "✗", idle: "·" };
+  const WORDS_FOR_DAY = {
+    kept: "every rule kept",
+    broken: "a rule broken",
+    idle: "no trades to judge",
+  };
+
+  /** The last two weeks of planned days as ✓ ✗ ·, and the streak of days on plan. */
+  function renderHistory(today: string) {
+    const history = planHistory(
+      allPlans(localStorage),
+      store.account.trades,
+      today,
+    );
+    const box = element("plan-history");
+    box.hidden = history.length === 0;
+    if (history.length === 0) return;
+    const streak = planStreak(history);
+    element("plan-streak").textContent =
+      streak === 0
+        ? "No streak yet: keep every rule on a day you trade to start one."
+        : `🔥 ${streak} planned day${streak === 1 ? "" : "s"} in a row on plan`;
+    element("plan-days").replaceChildren(
+      ...history.map((day) => {
+        const item = document.createElement("li");
+        item.className = `plan-day ${day.mark}`;
+        item.textContent = MARKS_FOR_DAY[day.mark];
+        const label = `${labelOf(day.date)}: ${WORDS_FOR_DAY[day.mark]}${day.mark === "idle" ? "" : ` (${day.kept} of ${day.rules} kept)`}`;
+        item.title = label;
+        item.setAttribute("aria-label", label);
+        return item;
+      }),
+    );
+  }
+
   function render() {
     const today = marketDay(Date.now());
+    renderHistory(today);
     element("daily-plan-date").textContent = labelOf(today);
     const plan = loadPlan(localStorage, today);
     const showForm = editing || !plan;

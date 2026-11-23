@@ -217,6 +217,76 @@ export function savePlan(storage: KeyValueStorage, plan: DailyPlan): void {
   );
 }
 
+/** Every saved plan, oldest first. */
+export function allPlans(storage: KeyValueStorage): DailyPlan[] {
+  return Object.values(loadPlans(storage)).sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+}
+
+/** How one planned day went: every rule kept, one broken, or no trades to judge. */
+export type DayMark = "kept" | "broken" | "idle";
+
+export interface PlanDay {
+  date: string;
+  mark: DayMark;
+  kept: number;
+  rules: number;
+}
+
+/** Days between two YYYY-MM-DD dates. */
+const dayGap = (from: string, to: string) =>
+  Math.round(
+    (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) /
+      86_400_000,
+  );
+
+/**
+ * The planned days in the `days` before and including `today`, oldest first.
+ * A day is kept when trades were made and no rule broke, broken when any rule
+ * broke, and idle with no trades (or no rules) to judge.
+ */
+export function planHistory(
+  plans: DailyPlan[],
+  trades: Trade[],
+  today: string,
+  days = 14,
+): PlanDay[] {
+  return plans
+    .filter((plan) => {
+      const gap = dayGap(plan.date, today);
+      return gap >= 0 && gap < days;
+    })
+    .map((plan) => {
+      const score = scorePlan(plan, trades);
+      const mark: DayMark =
+        score.broken > 0
+          ? "broken"
+          : score.opened > 0 && score.rules.length > 0
+            ? "kept"
+            : "idle";
+      return {
+        date: plan.date,
+        mark,
+        kept: score.kept,
+        rules: score.rules.length,
+      };
+    });
+}
+
+/**
+ * Planned days in a row, counting back from the newest, where every rule was
+ * kept. Idle days (no trades) neither add to it nor end it; a broken day ends it.
+ */
+export function planStreak(history: PlanDay[]): number {
+  let streak = 0;
+  for (const day of [...history].reverse()) {
+    if (day.mark === "broken") break;
+    if (day.mark === "kept") streak++;
+  }
+  return streak;
+}
+
 /** Forgets the plan for one day. */
 export function clearPlan(storage: KeyValueStorage, date: string): void {
   const plans = loadPlans(storage);

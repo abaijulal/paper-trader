@@ -843,6 +843,18 @@
             </div>
             <p class="order-status" id="daily-plan-status" role="status"></p>
             <p class="muted plan-previous" id="plan-previous" hidden></p>
+            <div class="plan-history" id="plan-history" hidden>
+              <p class="plan-streak" id="plan-streak"></p>
+              <ol
+                class="plan-days"
+                id="plan-days"
+                aria-label="Your planned days, oldest first"
+              ></ol>
+              <p class="muted plan-days-key">
+                Last 2 weeks of plans: ✓ every rule kept, ✗ a rule broken, · no
+                trades. Days without trades don't break a streak.
+              </p>
+            </div>
           </section>
           <section
             class="card weekly-review"
