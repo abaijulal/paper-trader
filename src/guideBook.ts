@@ -247,6 +247,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Calls on the left, puts on the right, for every expiration: bid, ask, volume, open interest, implied volatility, and delta, with in-the-money rows shaded.",
       },
       {
+        name: "Chain filters",
+        text: "Above the chain, Strikes shows only strikes within 5%, 10%, or 20% of the price, and Delta 0.15 to 0.85 leaves out contracts so far from the price they barely move. The count says how many strikes are showing, and your choice is remembered.",
+      },
+      {
         name: "Unusual activity",
         text: "Above the chain, contracts that traded at least twice as many today as were open before (and at least 500; for funds like SPY, also 2% of everything traded at that expiration, so only standouts show), skipping contracts that expire today or tomorrow, biggest first, with the volume against open interest. Their volume is outlined in the chain, and clicking one opens it in the ticket.",
       },

@@ -37,6 +37,12 @@ import { expectedMove } from "../expectedMove";
 import { greeksLine, portfolioGreeks } from "../portfolioGreeks";
 import { createScenarioPanel } from "../scenarioPanel";
 import { moveSentence } from "../expectedMoveLoader";
+import {
+  type ChainFilter,
+  loadChainFilter,
+  rowVisible,
+  saveChainFilter,
+} from "../chainFilter";
 import { createStrategyBuilder } from "../strategyBuilder";
 import { createStrategyCards } from "../strategyCards";
 import { groupedQuantities } from "../strategyGroups";
@@ -169,6 +175,7 @@ export function createOptionsPage(
     }
     chainWrap.hidden = view !== "chain";
     element("options-help").hidden = view !== "chain";
+    element("chain-filters").hidden = view !== "chain";
     element("unusual-strip").hidden =
       view !== "chain" ||
       (unusual.size === 0 && element("unusual-today").hidden);
@@ -316,6 +323,28 @@ export function createOptionsPage(
         : "";
   }
 
+  let chainFilter: ChainFilter = loadChainFilter(localStorage);
+  const withinSelect = element<HTMLSelectElement>("chain-within");
+  const deltaSelect = element<HTMLSelectElement>("chain-delta");
+  withinSelect.value =
+    chainFilter.within === null ? "" : String(chainFilter.within);
+  deltaSelect.value = chainFilter.activeDelta ? "active" : "any";
+  const onFilterChange = () => {
+    chainFilter = {
+      within: withinSelect.value === "" ? null : Number(withinSelect.value),
+      activeDelta: deltaSelect.value === "active",
+    };
+    try {
+      saveChainFilter(localStorage, chainFilter);
+    } catch {
+      // The choice lasts until the page closes.
+    }
+    scrollToMoney = true;
+    renderChain();
+  };
+  withinSelect.addEventListener("change", onFilterChange);
+  deltaSelect.addEventListener("change", onFilterChange);
+
   function renderChain() {
     if (!chain) return;
     renderUnusual();
@@ -327,7 +356,24 @@ export function createOptionsPage(
     for (const put of chain.puts) {
       byStrike.set(put.strike, { ...byStrike.get(put.strike), put });
     }
-    const strikes = [...byStrike.keys()].sort((a, b) => a - b);
+    const allStrikes = [...byStrike.keys()].sort((a, b) => a - b);
+    const spot = chain.underlyingPrice;
+    const strikes = allStrikes.filter((strike) => {
+      const { call, put } = byStrike.get(strike) ?? {};
+      return rowVisible(
+        {
+          strike,
+          callDelta: call?.greeks?.delta ?? null,
+          putDelta: put?.greeks?.delta ?? null,
+        },
+        spot,
+        chainFilter,
+      );
+    });
+    const filtered = chainFilter.within !== null || chainFilter.activeDelta;
+    element("chain-count").textContent = filtered
+      ? `Showing ${strikes.length} of ${allStrikes.length} strikes`
+      : `${allStrikes.length} strikes`;
     const rows: HTMLTableRowElement[] = [];
     let spotShown = false;
     let spotRow: HTMLTableRowElement | null = null;
@@ -355,7 +401,10 @@ export function createOptionsPage(
     }
     element("chain-rows").replaceChildren(...rows);
     message.hidden = strikes.length > 0;
-    message.textContent = "No contracts for this expiration.";
+    message.textContent =
+      allStrikes.length === 0
+        ? "No contracts for this expiration."
+        : "No strikes match these filters. Set Strikes to All or Delta to Any.";
     if (scrollToMoney && spotRow) {
       scrollToMoney = false;
       chainWrap.scrollTop =

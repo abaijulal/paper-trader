@@ -1976,6 +1976,27 @@
             contract covers 100 shares. Buy one, or sell one you don't own to
             collect its premium (cash is set aside as collateral).
           </p>
+          <div class="chain-filters" id="chain-filters">
+            <label>
+              Strikes
+              <select id="chain-within" class="quantity-input">
+                <option value="">All</option>
+                <option value="0.05">Within 5% of the price</option>
+                <option value="0.1">Within 10%</option>
+                <option value="0.2">Within 20%</option>
+              </select>
+            </label>
+            <label
+              title="Delta is how much an option moves per $1 in the stock. 0.15 to 0.85 leaves out contracts so far from the price they barely move."
+            >
+              Delta
+              <select id="chain-delta" class="quantity-input">
+                <option value="any">Any</option>
+                <option value="active">0.15 to 0.85</option>
+              </select>
+            </label>
+            <span class="muted" id="chain-count" role="status"></span>
+          </div>
           <section
             class="unusual-strip"
             id="unusual-strip"

@@ -6436,3 +6436,28 @@ td.trade-why {
   margin: 0;
   font-size: 12px;
 }
+
+/* Filters above the option chain. */
+.chain-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.chain-filters label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.chain-filters[hidden] {
+  display: none;
+}
+
+.chain-filters #chain-count {
+  font-size: 12px;
+}
