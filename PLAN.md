@@ -154,10 +154,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-22: Repeating alerts with a sound. A Repeat box on the Alerts form makes a price, RSI, or moving-average alert go off every time the level is crossed, re-arming once it crosses back; the list shows "Went off 3 times · last …". Every alert now plays two quick pings when Sound is on. Checked by Claude with a repeating AAPL alert and test prices (fired at each of three crossings and not in between); 566 tests pass. Advait tried it on 11/22.
 - 2026-11-22: Phone layout. Under 600 px the page menu becomes a bar across the top that scrolls sideways, each page scrolls as a whole, Trade stacks chart → ticket → account → watchlist → tabs, wide tables scroll in their own box, and rows of filters and view buttons wrap or scroll. Checked by Claude at 375 px: no page scrolls sideways (Log, Ideas, and Analysis did before the fix), and desktop is unchanged. Advait tried it on 11/22.
+- 2026-11-22: Market map sized by company value. Advait asked for a heatmap; since Sentiment already had the Market map, he chose to upgrade it rather than add a second one. Tiles now take room in proportion to each company's value (a fund's total assets), laid out as a squarified treemap, with a Same size switch; watchlist stocks join the map with a white corner; the tooltip adds the company value; it fits a phone (taller than wide); and Ideas has a Heatmap → button that jumps to it. Values come from Yahoo's quote service through a new /api/market-caps route, kept six hours. Checked by Claude at laptop and phone widths (54 tiles, 10 watchlist marks, NVDA click opened Trade); 575 tests pass. Not yet tried by Advait.
 
 ## Next
 
 Next time:
+
+0. Advait tries the upgraded Market map: Ideas → Heatmap →, hover a tile, and switch to Same size.
 
 
 0. Advait tries the chain filters (Options → Strikes: Within 10%) and glances at the market clock in the top bar.
@@ -333,6 +336,7 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - **2026-11-09: Strategy builder places only buy-only strategies (Advait chose Option 1).** The account can't sell options, so spreads, covered calls, and iron condors are for studying their payoff; straddles and strangles can be placed. Option 2 (selling options with collateral) was set aside for later because it changes the account rules.
 
 - **2026-11-09: Market map tiles are all the same size (Claude's choice).** Finviz sizes tiles by company value, but the price service doesn't give it and Advait wanted no new data services; equal tiles keep every ticker readable.
+- **2026-11-22: Market map tiles sized by company value, with Same size kept as a switch.** Yahoo's quote service (already used for options and earnings) gives company values, so no new data service was needed. Advait chose upgrading the Sentiment map over a separate heatmap on Ideas, so the app has one map; Ideas links to it.
 
 - **2026-11-10: Add an agent that drives the real app to the validation plan.** Suggested by Advait's partner. Claude's choices: scripted Playwright runs as the repeatable check, an exploratory agent that hasn't seen the code to find surprises, and recorded prices plus a fixed clock so number checks give the same answer every run. Not built yet; Advait chose "Not now" for the scripted check on 11/10.
 
