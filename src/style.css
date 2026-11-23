@@ -21,6 +21,14 @@
   box-sizing: border-box;
 }
 
+/*
+ * Hidden always wins. Many sections set their own display (grid, flex), which
+ * would otherwise beat the browser's hiding and leave them on screen.
+ */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   height: 100vh;
@@ -5385,6 +5393,11 @@ td.trade-why {
   gap: 12px;
 }
 
+/* Without this, display: grid above would override the hidden attribute. */
+.replays-view[hidden] {
+  display: none;
+}
+
 .replays-view #replays-body {
   display: grid;
   gap: 12px;
@@ -6460,4 +6473,108 @@ td.trade-why {
 
 .chain-filters #chain-count {
   font-size: 12px;
+}
+
+/* Analysis → Month: a one-page report that prints on its own. */
+.month-view {
+  display: grid;
+  gap: 12px;
+}
+
+.month-view[hidden] {
+  display: none;
+}
+
+.month-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.month-controls label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.month-report h2 {
+  margin: 0 0 12px;
+}
+
+.month-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  margin: 0 0 16px;
+}
+
+.month-figures dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.month-figures dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 24px;
+}
+
+.month-sections h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.month-sections ul {
+  margin: 0;
+  padding-left: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-footer {
+  margin: 16px 0 0;
+  font-size: 12px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .month-report,
+  .month-report * {
+    visibility: visible;
+  }
+
+  .month-report {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+    background: white;
+    color: black;
+  }
+
+  .month-report .muted,
+  .month-report dt {
+    color: #444;
+  }
+
+  .month-report .up {
+    color: #0a7a5a;
+  }
+
+  .month-report .down {
+    color: #b3261e;
+  }
 }
