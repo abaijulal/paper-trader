@@ -157,11 +157,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-22: Market map sized by company value. Advait asked for a heatmap; since Sentiment already had the Market map, he chose to upgrade it rather than add a second one. Tiles now take room in proportion to each company's value (a fund's total assets), laid out as a squarified treemap, with a Same size switch; watchlist stocks join the map with a white corner; the tooltip adds the company value; it fits a phone (taller than wide); and Ideas has a Heatmap → button that jumps to it. Values come from Yahoo's quote service through a new /api/market-caps route, kept six hours. Checked by Claude at laptop and phone widths (54 tiles, 10 watchlist marks, NVDA click opened Trade); 575 tests pass. Not yet tried by Advait.
 - 2026-11-22: Daily recap card on Home (after Today's plan; can be hidden or moved in Customize Home). On days you trade: day P&L, trades and wins, whether the plan held, today vs your average day with closed trades, best and worst trade, mistakes ticked, and one thing to work on tomorrow, chosen in order from a broken plan rule, stock trades closed without a stop, three or more losses in a row, a loss bigger than the average win, a ticked mistake, or a red day. "Today so far" during market hours; Hide until the next day. Checked by Claude with Advait's 11/22 trades (−$69, 12 trades, 2 rules broken, focus on the AAPL-only rule). Advait tried it on 11/22.
 - 2026-11-22: Notes on stocks. "+ Add note" under the stock's name on Trade saves one line (up to 140 characters) that shows whenever that stock is open, and as 📝 in the watchlist with the note on hover; an empty note removes it. Shared by all paper accounts, like the watchlist. Checked by Claude (saved on NVDA, gone on AAPL, back on NVDA, removed); 586 tests pass. Advait tried it on 11/22.
+- 2026-11-22: Monthly goals. A Goals card on Home (after the recap; movable in Customize Home) holds up to 3 goals a month for the paper account in use: realized P&L at least $X, win rate at least X% (counted after 10 closed trades), a stop on every stock trade, days with every plan rule kept, or the biggest loss on one trade under $X. Each has a bar filled from real trades (green on track or hit, yellow close, red behind or missed), a gray even-pace mark for P&L and plan days, and what's needed per trading day for P&L. Analysis → Month (and its printout) lists how each ended; a new month offers to copy last month's goals. Checked by Claude: +$500 goal at −$69 showed behind with +$113.80 a day needed over 5 days, the stop goal showed 0 of 2 missed, −5 was refused; test goals removed. 596 tests pass. Not yet tried by Advait.
 
 ## Next
 
 Next time:
 
+0. Advait tries monthly goals: Home → + Add goal, pick Realized P&L at least 500, and see the bar and the line under it.
 0. Advait tries the upgraded Market map: Ideas → Heatmap →, hover a tile, and switch to Same size.
 
 
@@ -372,6 +374,7 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - 2026-11-18: Past earnings moves use the last four reports, because Yahoo's quote summary lists exact report times for those; its longer history (the visualization endpoint) stopped in mid-2025. What if… measures to tomorrow's close so options include a day of time decay, and keeps each stock's slider separate so you can test one stock or several together. Chosen by Claude after Advait picked the features.
 
 - 2026-11-22: Advait asked for a better unusual-activity rule for funds with daily expirations. Claude measured SPY, QQQ, IWM, NVDA, AAPL, TSLA, AMD, and META on Friday's data: raising the ratio (2× up to 10×) barely helped, because many short-dated contracts had almost no open interest, while a minimum that scales with the chain's total volume (2%) cut busy chains to a handful and left quiet ones alone. Claude first applied it to every symbol, which also tightened busy stocks like NVDA, and said so; Advait chose funds only, so it now uses Yahoo's own fund (ETF) label from the option chain, which marks SPY, QQQ, and IWM as funds and NVDA and AAPL as stocks.
+- **2026-11-22: Monthly goals are per paper account, at most 3 a month (Claude's choices, shown in the mock-up Advait approved).** P&L and win rate differ by account, so goals follow the account like trades do; three keeps the card short. Win rate waits for 10 closed trades so one lucky trade can't hit it.
 
 ## Problems
 
@@ -388,5 +391,3 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - **2026-11-17: Home stopped drawing** (and the earnings card stuck on "Loading") after Claude tested a feature by setting the browser's clock to Dec 3: an account-value point was saved with a future date, and the chart library refuses data out of time order. Fixed by cleaning the history on load and replacing later points when adding one, with tests; a real computer clock set ahead would have done the same.
 
 - **2026-11-22: The Replays view showed under every Analysis view** from 11/16 until Claude noticed it while building the Month view. Its CSS `display: grid` overrode the `hidden` attribute, so hiding it did nothing. Fixed with a global rule that `[hidden]` always hides, so no section's own display style can bring the bug back.
-
-
