@@ -1,4 +1,10 @@
-import { alerts, describeAlert, makeAlert, type PriceAlert } from "./alerts";
+import {
+  alerts,
+  describeAlert,
+  isWaiting,
+  makeAlert,
+  type PriceAlert,
+} from "./alerts";
 import type { CandleChart } from "./chartView";
 import { cell, element, tradeTimeFormat } from "./dom";
 import { formatMoney } from "./format";
@@ -8,12 +14,25 @@ import {
   type IndicatorAlert,
   type IndicatorCondition,
   indicatorAlerts,
+  isIndicatorWaiting,
   makeIndicatorAlert,
   type MovingAverage,
   readIndicator,
 } from "./indicatorAlerts";
 import { fetchChart, fetchQuotes } from "./marketApi";
 import { store } from "./store";
+
+/** Alerts that can still go off first, then by newest activity. */
+function byActivity<T extends { firedAt?: number; createdAt: number }>(
+  list: readonly T[],
+  waiting: (alert: T) => boolean,
+): T[] {
+  return [...list].sort(
+    (a, b) =>
+      Number(!waiting(a)) - Number(!waiting(b)) ||
+      (b.firedAt ?? b.createdAt) - (a.firedAt ?? a.createdAt),
+  );
+}
 
 /**
  * The Alerts tab under the Trade chart: a form to set an alert, the list of
@@ -29,6 +48,7 @@ export function createAlertsPanel(
   const kindSelect = element<HTMLSelectElement>("alert-kind");
   const directionSelect = element<HTMLSelectElement>("alert-direction");
   const levelInput = element<HTMLInputElement>("alert-level");
+  const repeatBox = element<HTMLInputElement>("alert-repeat");
   let typedSymbol = false;
 
   /** Shows the fields for the chosen kind of alert. */
@@ -84,6 +104,7 @@ export function createAlertsPanel(
       reading,
       indicatorAlerts.waiting,
       Date.now(),
+      repeatBox.checked,
     );
     if (typeof result === "string") {
       say(result, "error");
@@ -111,10 +132,19 @@ export function createAlertsPanel(
     }
   }
 
+  /** "Went off 3 times · last 2:14 PM" for a repeating alert, or "Went off 2:14 PM". */
+  function wentOff(alert: PriceAlert | IndicatorAlert, detail: string) {
+    const when = tradeTimeFormat.format(alert.firedAt!);
+    const count = alert.fires ?? 1;
+    return alert.repeat
+      ? `Went off ${count} time${count === 1 ? "" : "s"} · last ${when} ${detail} · waiting to cross back`
+      : `Went off ${when} ${detail}`;
+  }
+
   function statusCell(alert: PriceAlert): HTMLTableCellElement {
     if (alert.firedAt === undefined) return cell("Waiting", "muted");
     return cell(
-      `Went off ${tradeTimeFormat.format(alert.firedAt)} at ${formatMoney(alert.firedPrice ?? alert.price)}`,
+      wentOff(alert, `at ${formatMoney(alert.firedPrice ?? alert.price)}`),
       "up",
     );
   }
@@ -122,7 +152,7 @@ export function createAlertsPanel(
   /** A row for an indicator alert, in the same columns as price alerts. */
   function indicatorRow(alert: IndicatorAlert): HTMLTableRowElement {
     const row = document.createElement("tr");
-    const waiting = alert.firedAt === undefined;
+    const waiting = isIndicatorWaiting(alert);
     if (!waiting) row.className = "alert-done";
     const now = store.prices[alert.symbol];
     const action = document.createElement("td");
@@ -139,12 +169,9 @@ export function createAlertsPanel(
     row.append(
       cell(`📈 ${describeIndicatorAlert(alert)}`),
       cell(now === undefined ? "—" : formatMoney(now)),
-      waiting
+      alert.firedAt === undefined
         ? cell("Waiting · checked each minute", "muted")
-        : cell(
-            `Went off ${tradeTimeFormat.format(alert.firedAt!)} · ${alert.firedText ?? ""}`,
-            "up",
-          ),
+        : cell(wentOff(alert, `· ${alert.firedText ?? ""}`), "up"),
       action,
     );
     return row;
@@ -153,26 +180,18 @@ export function createAlertsPanel(
   function render() {
     // Follow the chart's stock until the trader types a different one.
     if (!typedSymbol) symbolInput.value = currentSymbol();
-    const indicatorList = [...indicatorAlerts.all].sort(
-      (a, b) =>
-        Number(a.firedAt !== undefined) - Number(b.firedAt !== undefined) ||
-        (b.firedAt ?? b.createdAt) - (a.firedAt ?? a.createdAt),
-    );
-    const list = [...alerts.all].sort(
-      (a, b) =>
-        Number(a.firedAt !== undefined) - Number(b.firedAt !== undefined) ||
-        (b.firedAt ?? b.createdAt) - (a.firedAt ?? a.createdAt),
-    );
+    const indicatorList = byActivity(indicatorAlerts.all, isIndicatorWaiting);
+    const list = byActivity(alerts.all, isWaiting);
     element("alert-rows").replaceChildren(
       ...list.map((alert) => {
         const row = document.createElement("tr");
-        if (alert.firedAt !== undefined) row.className = "alert-done";
+        const waiting = isWaiting(alert);
+        if (!waiting) row.className = "alert-done";
         const now = store.prices[alert.symbol];
         const action = document.createElement("td");
         const button = document.createElement("button");
         button.type = "button";
         button.className = "text-link";
-        const waiting = alert.firedAt === undefined;
         button.textContent = waiting ? "Cancel" : "Remove";
         button.setAttribute(
           "aria-label",
@@ -224,6 +243,7 @@ export function createAlertsPanel(
         symbol ? await priceOf(symbol) : undefined,
         alerts.waiting,
         Date.now(),
+        repeatBox.checked,
       );
       if (typeof result === "string") {
         say(result, "error");

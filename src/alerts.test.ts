@@ -3,6 +3,7 @@ import {
   checkAlerts,
   describeAlert,
   firedMessage,
+  isWaiting,
   loadAlerts,
   makeAlert,
   type PriceAlert,
@@ -78,5 +79,45 @@ describe("checking alerts", () => {
     ]);
     expect(loadAlerts({ getItem: () => saved })).toHaveLength(1);
     expect(loadAlerts({ getItem: () => "{bad" })).toEqual([]);
+  });
+});
+
+describe("repeating alerts", () => {
+  /** Runs prices through the alert one by one; returns the times it went off. */
+  function run(prices: number[]) {
+    const made = makeAlert("tsla", "400", 390, [], 1000, true);
+    if (typeof made === "string") throw new Error(made);
+    let list = [made];
+    const fires: number[] = [];
+    prices.forEach((price, index) => {
+      const result = checkAlerts(list, { TSLA: price }, 2000 + index);
+      list = result.alerts;
+      if (result.fired.length > 0) fires.push(price);
+    });
+    return { fires, alert: list[0] };
+  }
+
+  it("goes off each time the price comes back up through the level", () => {
+    const { fires, alert } = run([401, 402, 399, 398, 400.5, 401, 397, 403]);
+    // Not again at 402 (still above); re-armed at 399; again at 400.50 and 403.
+    expect(fires).toEqual([401, 400.5, 403]);
+    expect(alert.fires).toBe(3);
+    expect(describeAlert(alert)).toBe("TSLA rises to $400.00, every time");
+    expect(firedMessage(alert)).toBe(
+      "🔔 TSLA reached $400.00 (now $403.00, time 3)",
+    );
+  });
+
+  it("stays in the waiting list after going off", () => {
+    const { alert } = run([401]);
+    expect(isWaiting(alert)).toBe(true);
+    expect(alert.rearmed).toBe(false);
+  });
+
+  it("saves the re-arming even when nothing goes off", () => {
+    const { alert } = run([401]);
+    const result = checkAlerts([alert], { TSLA: 399 }, 9000);
+    expect(result.fired).toEqual([]);
+    expect(result.alerts[0].rearmed).toBe(true);
   });
 });

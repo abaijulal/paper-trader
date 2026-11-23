@@ -6,6 +6,7 @@ import {
   type IndicatorAlert,
   type IndicatorCondition,
   indicatorFiredMessage,
+  isIndicatorWaiting,
   makeIndicatorAlert,
   readIndicator,
   seriesKey,
@@ -127,6 +128,41 @@ describe("indicator alerts", () => {
     expect(
       checkIndicatorAlerts(result.alerts, { [key]: rallied }, 4).fired,
     ).toEqual([]);
+  });
+
+  it("goes off again after the condition turns false, when set to repeat", () => {
+    const made = makeIndicatorAlert(
+      "aapl",
+      "5m",
+      crossAboveEma9,
+      readIndicator(falling, crossAboveEma9),
+      [],
+      1,
+      true,
+    );
+    if (typeof made === "string") throw new Error(made);
+    expect(describeIndicatorAlert(made)).toBe(
+      "AAPL crosses above its 5-minute 9 EMA, every time",
+    );
+    const key = seriesKey(made);
+    const first = checkIndicatorAlerts([made], { [key]: rallied }, 2);
+    expect(first.fired).toHaveLength(1);
+    expect(isIndicatorWaiting(first.alerts[0])).toBe(true);
+    // Still above: no second alarm until it drops back under.
+    const still = checkIndicatorAlerts(first.alerts, { [key]: rallied }, 3);
+    expect(still.fired).toEqual([]);
+    expect(still.alerts).toBe(first.alerts);
+    const dropped = [...rallied, 100];
+    const rearmed = checkIndicatorAlerts(first.alerts, { [key]: dropped }, 4);
+    expect(rearmed.fired).toEqual([]);
+    expect(rearmed.alerts[0].rearmed).toBe(true);
+    const again = checkIndicatorAlerts(
+      rearmed.alerts,
+      { [key]: [...dropped, 140] },
+      5,
+    );
+    expect(again.fired[0].fires).toBe(2);
+    expect(indicatorFiredMessage(again.fired[0])).toMatch(/, time 2\)$/);
   });
 
   it("waits when its candles haven't loaded", () => {

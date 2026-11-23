@@ -1,7 +1,8 @@
 /**
  * Indicator alerts: "tell me when AAPL's RSI rises above 70" or "when TSLA
  * crosses above its 50-day average". Like price alerts, each is set while the
- * condition is false and goes off once, the first time it becomes true.
+ * condition is false and goes off the first time it becomes true; a repeating
+ * one re-arms when the condition turns false and goes off again.
  */
 import { ema, rsi, sma } from "./indicators";
 
@@ -29,10 +30,20 @@ export interface IndicatorAlert {
   condition: IndicatorCondition;
   /** Milliseconds since 1970. */
   createdAt: number;
-  /** When it went off, and what it read then; absent while waiting. */
+  /** When it (last) went off, and what it read then; absent until it has. */
   firedAt?: number;
   firedText?: string;
+  /** Goes off again each time the condition turns false and then true. */
+  repeat?: boolean;
+  /** How many times it has gone off. */
+  fires?: number;
+  /** A repeating alert that went off is re-armed once the condition is false again. */
+  rearmed?: boolean;
 }
+
+/** Whether an indicator alert can still go off: not yet fired, or set to repeat. */
+export const isIndicatorWaiting = (alert: IndicatorAlert) =>
+  alert.firedAt === undefined || alert.repeat === true;
 
 export const MAX_INDICATOR_ALERTS = 20;
 const KEEP_FIRED = 10;
@@ -84,10 +95,11 @@ export function conditionMet(
 export function describeIndicatorAlert(alert: IndicatorAlert): string {
   const { condition, symbol } = alert;
   const candles = CANDLE_NAMES[alert.candles];
+  const every = alert.repeat ? ", every time" : "";
   if (condition.kind === "rsi") {
-    return `${symbol}'s ${candles} RSI ${condition.direction === "above" ? "rises above" : "falls below"} ${condition.level}`;
+    return `${symbol}'s ${candles} RSI ${condition.direction === "above" ? "rises above" : "falls below"} ${condition.level}${every}`;
   }
-  return `${symbol} crosses ${condition.direction} its ${candles} ${MOVING_AVERAGES[condition.line].name}`;
+  return `${symbol} crosses ${condition.direction} its ${candles} ${MOVING_AVERAGES[condition.line].name}${every}`;
 }
 
 /** What the indicator reads now, in words, e.g. "RSI 64.2" or "50 SMA $231.40". */
@@ -111,6 +123,7 @@ export function makeIndicatorAlert(
   reading: Reading | null,
   waiting: IndicatorAlert[],
   now: number,
+  repeat = false,
 ): IndicatorAlert | string {
   const symbol = rawSymbol.trim().toUpperCase();
   if (!TICKER.test(symbol)) return "Type a ticker symbol, like TSLA.";
@@ -133,6 +146,7 @@ export function makeIndicatorAlert(
     candles,
     condition,
     createdAt: now,
+    ...(repeat ? { repeat: true } : {}),
   };
   if (conditionMet(condition, reading)) {
     const other = condition.direction === "above" ? "below" : "above";
@@ -160,30 +174,42 @@ export function checkIndicatorAlerts(
   now: number,
 ): { alerts: IndicatorAlert[]; fired: IndicatorAlert[] } {
   const fired: IndicatorAlert[] = [];
+  let changed = false;
   const next = alerts.map((alert) => {
     const closes = closesBySeries[seriesKey(alert)];
-    if (alert.firedAt !== undefined || !closes) return alert;
+    if (!closes || !isIndicatorWaiting(alert)) return alert;
     const reading = readIndicator(closes, alert.condition);
-    if (!reading || !conditionMet(alert.condition, reading)) return alert;
+    if (!reading) return alert;
+    const met = conditionMet(alert.condition, reading);
+    const ready = alert.firedAt === undefined || alert.rearmed === true;
+    if (!ready) {
+      // A repeating alert that went off waits for the condition to turn false.
+      if (met) return alert;
+      changed = true;
+      return { ...alert, rearmed: true };
+    }
+    if (!met) return alert;
     const done = {
       ...alert,
       firedAt: now,
       firedText: `${readingText(alert.condition, reading)}, price $${reading.close.toFixed(2)}`,
+      fires: (alert.fires ?? 0) + 1,
+      ...(alert.repeat ? { rearmed: false } : {}),
     };
     fired.push(done);
     return done;
   });
-  if (fired.length === 0) return { alerts, fired };
+  if (fired.length === 0 && !changed) return { alerts, fired };
   const keep = new Set(
     next
-      .filter((alert) => alert.firedAt !== undefined)
+      .filter((alert) => !isIndicatorWaiting(alert))
       .sort((a, b) => (b.firedAt ?? 0) - (a.firedAt ?? 0))
       .slice(0, KEEP_FIRED)
       .map((alert) => alert.id),
   );
   return {
     alerts: next.filter(
-      (alert) => alert.firedAt === undefined || keep.has(alert.id),
+      (alert) => isIndicatorWaiting(alert) || keep.has(alert.id),
     ),
     fired,
   };
@@ -197,7 +223,9 @@ export function indicatorFiredMessage(alert: IndicatorAlert): string {
     condition.kind === "rsi"
       ? `${symbol}'s ${candles} RSI ${condition.direction === "above" ? "rose above" : "fell below"} ${condition.level}`
       : `${symbol} crossed ${condition.direction} its ${candles} ${MOVING_AVERAGES[condition.line].name}`;
-  return `📈 ${what} (${alert.firedText ?? "now"})`;
+  const times =
+    alert.repeat && (alert.fires ?? 0) > 1 ? `, time ${alert.fires}` : "";
+  return `📈 ${what} (${alert.firedText ?? "now"}${times})`;
 }
 
 const STORAGE_KEY = "paper-indicator-alerts-v1";
@@ -250,7 +278,7 @@ export const indicatorAlerts = {
     return shared();
   },
   get waiting(): IndicatorAlert[] {
-    return shared().filter((alert) => alert.firedAt === undefined);
+    return shared().filter(isIndicatorWaiting);
   },
   add(alert: IndicatorAlert): void {
     update([...shared(), alert]);
@@ -259,7 +287,7 @@ export const indicatorAlerts = {
     update(shared().filter((alert) => alert.id !== id));
   },
   clearFinished(): void {
-    update(shared().filter((alert) => alert.firedAt === undefined));
+    update(shared().filter(isIndicatorWaiting));
   },
   /** Sets off alerts whose condition now holds; returns the ones that went off. */
   check(
@@ -267,7 +295,7 @@ export const indicatorAlerts = {
     now: number,
   ): IndicatorAlert[] {
     const result = checkIndicatorAlerts(shared(), closesBySeries, now);
-    if (result.fired.length > 0) update(result.alerts);
+    if (result.alerts !== shared()) update(result.alerts);
     return result.fired;
   },
   onChange(listener: () => void): void {

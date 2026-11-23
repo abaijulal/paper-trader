@@ -2862,6 +2862,21 @@ td.trade-why {
   width: 140px;
 }
 
+.alert-form .alert-repeat {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.alert-form .alert-repeat input {
+  width: auto;
+  margin: 0;
+}
+
 .alert-form .order-status {
   flex-basis: 100%;
   margin: 0;

@@ -164,9 +164,9 @@ repeat(renderMarketStatus, 30_000);
 
 /** Sets off price alerts as prices arrive, wherever you are in the app. */
 onStoreChange(() => {
-  for (const alert of alerts.check(store.prices, Date.now())) {
-    showToast(firedMessage(alert), "neutral");
-  }
+  const fired = alerts.check(store.prices, Date.now());
+  for (const alert of fired) showToast(firedMessage(alert), "neutral");
+  if (fired.length > 0) playSound("alert");
 });
 
 /** Announces automatic fills (limit orders, stops, targets) wherever you are in the app. */
@@ -212,9 +212,11 @@ repeat(() => {
         result.status === "fulfilled" ? [result.value] : [],
       ),
     );
-    for (const alert of indicatorAlerts.check(closes, Date.now())) {
+    const fired = indicatorAlerts.check(closes, Date.now());
+    for (const alert of fired) {
       showToast(indicatorFiredMessage(alert), "neutral");
     }
+    if (fired.length > 0) playSound("alert");
   });
 }, INDICATOR_CHECK_MS);
 

@@ -145,11 +145,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Price alerts",
-        text: "Set one from the Alerts tab or a watchlist 🔔. A dotted yellow line marks it, and a notice pops up on any page when the price gets there.",
+        text: "Set one from the Alerts tab or a watchlist 🔔. A dotted yellow line marks it, and a notice pops up on any page, with two quick pings if Sound is on, when the price gets there. Tick Repeat to have it go off every time the price crosses the level, after crossing back; the list counts how many times.",
       },
       {
         name: "Indicator alerts",
-        text: "In the Alerts tab, set When to RSI crosses a level or Price crosses an average, pick 5-minute or daily candles, and get a notice when RSI rises above or falls below your level, or the price crosses the 9 or 21 EMA or the 20, 50, or 200 SMA. Checked about once a minute.",
+        text: "In the Alerts tab, set When to RSI crosses a level or Price crosses an average, pick 5-minute or daily candles, and get a notice when RSI rises above or falls below your level, or the price crosses the 9 or 21 EMA or the 20, 50, or 200 SMA. Checked about once a minute. Repeat works here too.",
       },
       {
         name: "News",

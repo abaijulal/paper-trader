@@ -2,7 +2,7 @@ import type { KeyValueStorage, Trade } from "./portfolio";
 
 const STORAGE_KEY = "paper-sound-v1";
 
-export type SoundName = "fill" | "win" | "loss" | "badge";
+export type SoundName = "fill" | "win" | "loss" | "badge" | "alert";
 
 /** One beep: its pitch in hertz, when it starts and how long it lasts (seconds), and how loud. */
 interface Note {
@@ -12,7 +12,7 @@ interface Note {
   volume: number;
 }
 
-/** Short, quiet sounds: a click for a fill, rising notes for good news, one low note for a loss. */
+/** Short, quiet sounds: a click for a fill, rising notes for good news, one low note for a loss, two pings for an alert. */
 export const SOUNDS: Record<SoundName, Note[]> = {
   fill: [{ frequency: 660, start: 0, length: 0.07, volume: 0.05 }],
   win: [
@@ -24,6 +24,11 @@ export const SOUNDS: Record<SoundName, Note[]> = {
     { frequency: 523, start: 0, length: 0.1, volume: 0.06 },
     { frequency: 659, start: 0.1, length: 0.1, volume: 0.06 },
     { frequency: 784, start: 0.2, length: 0.22, volume: 0.06 },
+  ],
+  // Two quick high pings, like a bell, for an alert going off.
+  alert: [
+    { frequency: 988, start: 0, length: 0.09, volume: 0.06 },
+    { frequency: 988, start: 0.15, length: 0.12, volume: 0.06 },
   ],
 };
 

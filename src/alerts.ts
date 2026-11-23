@@ -1,4 +1,7 @@
-/** Price alerts: "tell me when TSLA reaches $400". Each goes off once. */
+/**
+ * Price alerts: "tell me when TSLA reaches $400". Each goes off once, or, set
+ * to repeat, every time the price crosses the level after crossing back.
+ */
 
 export interface PriceAlert {
   id: string;
@@ -8,10 +11,20 @@ export interface PriceAlert {
   direction: "above" | "below";
   /** Milliseconds since 1970. */
   createdAt: number;
-  /** When it went off, and the price then; absent while waiting. */
+  /** When it (last) went off, and the price then; absent until it has. */
   firedAt?: number;
   firedPrice?: number;
+  /** Goes off again each time the price crosses back and returns. */
+  repeat?: boolean;
+  /** How many times it has gone off. */
+  fires?: number;
+  /** A repeating alert that went off is re-armed once the price crosses back. */
+  rearmed?: boolean;
 }
+
+/** Whether an alert can still go off: not yet fired, or set to repeat. */
+export const isWaiting = (alert: PriceAlert) =>
+  alert.firedAt === undefined || alert.repeat === true;
 
 const ALERTS_KEY = "paper-alerts-v1";
 export const MAX_ALERTS = 50;
@@ -22,7 +35,7 @@ const TICKER = /^\^?[A-Z0-9][A-Z0-9.=-]{0,11}$/;
 const money = (amount: number) => `$${amount.toFixed(2)}`;
 
 export function describeAlert(alert: PriceAlert): string {
-  return `${alert.symbol} ${alert.direction === "above" ? "rises to" : "falls to"} ${money(alert.price)}`;
+  return `${alert.symbol} ${alert.direction === "above" ? "rises to" : "falls to"} ${money(alert.price)}${alert.repeat ? ", every time" : ""}`;
 }
 
 /**
@@ -35,6 +48,7 @@ export function makeAlert(
   currentPrice: number | undefined,
   waiting: PriceAlert[],
   now: number,
+  repeat = false,
 ): PriceAlert | string {
   const symbol = rawSymbol.trim().toUpperCase();
   if (!TICKER.test(symbol)) return "Type a ticker symbol, like TSLA.";
@@ -58,12 +72,14 @@ export function makeAlert(
     price: rounded,
     direction: rounded > currentPrice ? "above" : "below",
     createdAt: now,
+    ...(repeat ? { repeat: true } : {}),
   };
 }
 
 /**
- * Sets off every waiting alert whose price was reached. Returns the new list
- * (unchanged object if nothing fired) and the alerts that just went off.
+ * Sets off every waiting alert whose price was reached, and re-arms repeating
+ * ones once the price is back on the other side. Returns the new list (the
+ * same object if nothing changed) and the alerts that just went off.
  */
 export function checkAlerts(
   alerts: PriceAlert[],
@@ -71,17 +87,31 @@ export function checkAlerts(
   now: number,
 ): { alerts: PriceAlert[]; fired: PriceAlert[] } {
   const fired: PriceAlert[] = [];
+  let changed = false;
   const next = alerts.map((alert) => {
     const price = prices[alert.symbol];
-    if (alert.firedAt !== undefined || price === undefined) return alert;
+    if (price === undefined || !isWaiting(alert)) return alert;
     const reached =
       alert.direction === "above" ? price >= alert.price : price <= alert.price;
+    const ready = alert.firedAt === undefined || alert.rearmed === true;
+    if (!ready) {
+      // A repeating alert that went off waits for the price to cross back.
+      if (reached) return alert;
+      changed = true;
+      return { ...alert, rearmed: true };
+    }
     if (!reached) return alert;
-    const done = { ...alert, firedAt: now, firedPrice: price };
+    const done = {
+      ...alert,
+      firedAt: now,
+      firedPrice: price,
+      fires: (alert.fires ?? 0) + 1,
+      ...(alert.repeat ? { rearmed: false } : {}),
+    };
     fired.push(done);
     return done;
   });
-  if (fired.length === 0) return { alerts, fired };
+  if (fired.length === 0 && !changed) return { alerts, fired };
   return { alerts: trimFired(next), fired };
 }
 
@@ -89,18 +119,18 @@ export function checkAlerts(
 function trimFired(alerts: PriceAlert[]): PriceAlert[] {
   const keep = new Set(
     alerts
-      .filter((alert) => alert.firedAt !== undefined)
+      .filter((alert) => !isWaiting(alert))
       .sort((a, b) => (b.firedAt ?? 0) - (a.firedAt ?? 0))
       .slice(0, KEEP_FIRED)
       .map((alert) => alert.id),
   );
-  return alerts.filter(
-    (alert) => alert.firedAt === undefined || keep.has(alert.id),
-  );
+  return alerts.filter((alert) => isWaiting(alert) || keep.has(alert.id));
 }
 
 export function firedMessage(alert: PriceAlert): string {
-  return `🔔 ${alert.symbol} reached ${money(alert.price)} (now ${money(alert.firedPrice ?? alert.price)})`;
+  const times =
+    alert.repeat && (alert.fires ?? 0) > 1 ? `, time ${alert.fires}` : "";
+  return `🔔 ${alert.symbol} reached ${money(alert.price)} (now ${money(alert.firedPrice ?? alert.price)}${times})`;
 }
 
 export function loadAlerts(storage: Pick<Storage, "getItem">): PriceAlert[] {
@@ -145,7 +175,7 @@ export const alerts = {
     return shared();
   },
   get waiting(): PriceAlert[] {
-    return shared().filter((alert) => alert.firedAt === undefined);
+    return shared().filter(isWaiting);
   },
   add(alert: PriceAlert): void {
     update([...shared(), alert]);
@@ -154,12 +184,12 @@ export const alerts = {
     update(shared().filter((alert) => alert.id !== id));
   },
   clearFinished(): void {
-    update(shared().filter((alert) => alert.firedAt === undefined));
+    update(shared().filter(isWaiting));
   },
   /** Sets off alerts the prices reached; returns the ones that went off. */
   check(prices: Record<string, number>, now: number): PriceAlert[] {
     const result = checkAlerts(shared(), prices, now);
-    if (result.fired.length > 0) update(result.alerts);
+    if (result.alerts !== shared()) update(result.alerts);
     return result.fired;
   },
   onChange(listener: () => void): void {
