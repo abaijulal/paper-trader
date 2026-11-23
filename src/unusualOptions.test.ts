@@ -88,4 +88,17 @@ describe("unusual options activity", () => {
     // Two days out counts again.
     expect(unusualActivity(expiring(19), NOW)).toHaveLength(1);
   });
+
+  it("needs a bigger share in a busy chain, like SPY's", () => {
+    // 200,000 traded at this expiration, so 2% is 4,000: a 1,500-contract
+    // trade at 10× its open interest is ordinary here.
+    const busy = chain([
+      quote(500, 1_500, 150),
+      quote(505, 6_000, 1_000),
+      quote(510, 192_500, 500_000),
+    ]);
+    expect(unusualActivity(busy, NOW).map((item) => item.quote.strike)).toEqual(
+      [505],
+    );
+  });
 });
