@@ -5023,7 +5023,17 @@ td.trade-why {
   font-size: 14px;
 }
 
-#weekly-review-report {
+.daily-recap-trades {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.daily-recap-trades:empty {
+  display: none;
+}
+
+#weekly-review-report,
+#daily-recap-log {
   padding: 0;
   border: none;
   background: none;

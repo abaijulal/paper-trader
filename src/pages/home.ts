@@ -39,6 +39,7 @@ import { onStoreChange, setQuotes, store } from "../store";
 import { createDailyPlanCard } from "../dailyPlanCard";
 import { createEconomicCard } from "../economicCard";
 import { createHomeLayoutControls } from "../homeLayoutControls";
+import { createDailyRecapCard } from "../dailyRecapCard";
 import { createWeeklyReviewCard } from "../weeklyReviewCard";
 import { createEarningsCard } from "../earningsCard";
 
@@ -68,6 +69,7 @@ export function createHomePage(
   openReport: (weekStart: string) => void,
 ): Page {
   const weeklyReview = createWeeklyReviewCard(openReport);
+  const dailyRecap = createDailyRecapCard();
   const dailyPlan = createDailyPlanCard();
   const scenarioPanel = createScenarioPanel(element("home-scenario"));
   const economic = createEconomicCard();
@@ -297,6 +299,7 @@ export function createHomePage(
   function render() {
     if (!visible) return;
     weeklyReview.render();
+    dailyRecap.render();
     dailyPlan.render();
     economic.render();
     renderSummary();

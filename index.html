@@ -857,6 +857,28 @@
             </div>
           </section>
           <section
+            class="card weekly-review daily-recap"
+            id="daily-recap"
+            aria-labelledby="daily-recap-heading"
+            hidden
+          >
+            <div class="card-header">
+              <h2 id="daily-recap-heading">
+                <span id="daily-recap-title">Today's recap</span>
+                <span class="muted" id="daily-recap-date"></span>
+              </h2>
+              <button type="button" class="ghost-button" id="daily-recap-hide">
+                Hide
+              </button>
+            </div>
+            <dl class="weekly-numbers" id="daily-recap-numbers"></dl>
+            <p class="muted daily-recap-trades" id="daily-recap-trades"></p>
+            <p class="weekly-focus" id="daily-recap-focus"></p>
+            <button type="button" class="text-link" id="daily-recap-log">
+              Open the Log for today's trades →
+            </button>
+          </section>
+          <section
             class="card weekly-review"
             id="weekly-review"
             aria-labelledby="weekly-review-heading"

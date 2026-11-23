@@ -5,6 +5,7 @@ const STORAGE_KEY = "paper-home-layout-v1";
 /** The Home cards that can be hidden or moved, in their default order. */
 export const HOME_CARDS = [
   { id: "plan", name: "Today's plan", selector: "#daily-plan" },
+  { id: "recap", name: "Today's recap", selector: "#daily-recap" },
   { id: "review", name: "Last week's review", selector: "#weekly-review" },
   { id: "account", name: "Account value", selector: ".hero" },
   {
