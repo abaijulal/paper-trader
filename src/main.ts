@@ -1,3 +1,4 @@
+import { marketClock } from "./marketClock";
 import { createAccountMenu } from "./accountMenu";
 import {
   indicatorAlerts,
@@ -142,15 +143,24 @@ element("symbol-form").addEventListener("submit", (event) => {
   }
 });
 
-/** The market is open if any quote we have says so. */
+/**
+ * The top bar's status: the dot is green while live quotes say the market is
+ * open, and the text counts down to the next open, close, or session change.
+ * A page's "Reconnecting…" stays until prices come back.
+ */
+function renderMarketStatus() {
+  const status = element("market-status");
+  if (status.dataset.state === "warn") return;
+  status.textContent = marketClock(Date.now()).text;
+}
 onStoreChange(() => {
   const quotes = Object.values(store.quotes);
   if (quotes.length === 0) return;
   const open = quotes.some((quote) => quote.marketOpen);
-  const status = element("market-status");
-  status.textContent = open ? "Market open · live" : "Market closed";
-  status.dataset.state = open ? "live" : "closed";
+  element("market-status").dataset.state = open ? "live" : "closed";
+  renderMarketStatus();
 });
+repeat(renderMarketStatus, 30_000);
 
 /** Sets off price alerts as prices arrive, wherever you are in the app. */
 onStoreChange(() => {

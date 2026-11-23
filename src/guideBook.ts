@@ -47,6 +47,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Beginner starts simple (5 pages, a plain chart and ticket) and unlocks more in 4 levels as you trade: Chart tools after your first buy and sell, Trader after 3 trades with a stop, Explorer after 5 closed trades. Home shows your next unlock, and each page gets a short guide card. Advanced shows everything.",
       },
       {
+        name: "Market clock",
+        text: "The top bar counts down to the next market event in New York time: the open, the close, or the end of pre-market or after hours. It knows weekends, market holidays, and the 1 PM early closes. The dot turns green while live prices are streaming.",
+      },
+      {
         name: "Paper accounts",
         text: "The 👤 button in the top bar keeps separate paper accounts, like one for day trading and one for options. Each has its own $100,000, trades, account-value chart, and stats; create, rename, switch, or delete them there. Your watchlist, alerts, plans, lessons, and badges are shared.",
       },
