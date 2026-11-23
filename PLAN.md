@@ -148,10 +148,15 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-22: Choose where to roll. Roll out on a strategy card opens a form: any later expiration, the same strikes or 1–2 steps up or down, and a priced preview of the new legs and net cost before Roll. A roll that would put two legs on one strike (a chain with wider strike gaps) is refused with the reason. Checked by Claude with a live SPY spread: Dec 2 refused, rolled to Nov 30 up one strike for the previewed $36, then closed. Not yet tried by Advait.
 - 2026-11-22: Trailing stops in bar replay. The Replay panel's stop can be a price, a $ trail, or a % trail; it follows each new high candle by candle and fills at its own price. Checked by Claude replaying AAPL on Nov 20 (a $1 trail sold at $350.19); 545 tests pass. Not yet tried by Advait.
 
+- 2026-11-22: Option chain filters. Above the chain, Strikes keeps those within 5%, 10%, or 20% of the price and Delta 0.15 to 0.85 leaves out contracts too far out to move; a count shows how many strikes are left, and the choice is remembered. Checked by Claude on SPY (177 strikes down to 41). Not yet tried by Advait.
+- 2026-11-22: Market clock. The top bar counts down, in New York time, to the open, the close, or the end of pre-market or after hours, skipping weekends and NYSE holidays and knowing the 1 PM early closes (from nyse.com, through 2028). The dot still shows live data. Checked by Claude on a Sunday night. Not yet tried by Advait.
+- 2026-11-22: Monthly report, a Month view on Analysis: pick a month for one page of realized P&L, trades closed, win rate, average win and loss, profit factor, best and worst trades, setups, costliest mistakes, and plan days kept; Print prints only the report. Checked by Claude in the browser; printing itself not checked. Also fixed the Replays view showing under every Analysis view. 562 tests pass. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait tries the chain filters (Options → Strikes: Within 10%), the market clock (top bar), and the monthly report (Analysis → Month → Print).
 0. Advait tries the rest of the 11/22 features: Home → Today's plan history; Options → a strategy's Roll out…; Trade → Replay with Stop set to Trail $.
 0. Advait tries past earnings moves (Trade → About on a stock) and the What if… sliders (hold a stock or option, then Home under Your positions).
 0. Advait tries expected move (Options above the chain; Home earnings card) and portfolio Greeks (hold an option, look under Your options).
@@ -370,4 +375,7 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - **2026-11-12: Guide page wouldn't show, and Strategies status messages went missing.** The new page reused the id `page-guide`, which the Beginner card already had, so opening Guide hid every page. A new test that every id in index.html is unique also found `strategy-status` on both the Options strategy builder and the Strategies page; the Strategies page's messages were going to the hidden Options element. Renamed both (`page-booklet`, `strategies-status`).
 
 - **2026-11-17: Home stopped drawing** (and the earnings card stuck on "Loading") after Claude tested a feature by setting the browser's clock to Dec 3: an account-value point was saved with a future date, and the chart library refuses data out of time order. Fixed by cleaning the history on load and replacing later points when adding one, with tests; a real computer clock set ahead would have done the same.
+
+- **2026-11-22: The Replays view showed under every Analysis view** from 11/16 until Claude noticed it while building the Month view. Its CSS `display: grid` overrode the `hidden` attribute, so hiding it did nothing. Fixed with a global rule that `[hidden]` always hides, so no section's own display style can bring the bug back.
+
 
