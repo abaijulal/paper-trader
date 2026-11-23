@@ -6415,3 +6415,24 @@ td.trade-why {
   margin: 6px 0 0;
   font-size: 12px;
 }
+
+/* The roll form inside a strategy card. */
+.roll-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.roll-form label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.roll-form .order-status {
+  margin: 0;
+  font-size: 12px;
+}

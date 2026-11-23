@@ -162,6 +162,51 @@ export function closeGroup(
   return without(next, group);
 }
 
+/**
+ * The strike `steps` places above (positive) or below (negative) `strike`
+ * among `available`, starting from the nearest one when `strike` itself
+ * isn't listed. Null when that runs off the end of the chain.
+ */
+export function shiftStrike(
+  available: number[],
+  strike: number,
+  steps: number,
+): number | null {
+  const sorted = [...new Set(available)].sort((a, b) => a - b);
+  if (sorted.length === 0) return null;
+  let index = sorted.indexOf(strike);
+  if (index < 0) {
+    index = sorted.reduce(
+      (best, value, at) =>
+        Math.abs(value - strike) < Math.abs(sorted[best] - strike) ? at : best,
+      0,
+    );
+  }
+  return sorted[index + steps] ?? null;
+}
+
+/**
+ * Why a roll's new strikes don't make the same strategy, or null if they do:
+ * two legs of one type at different strikes must stay at different strikes
+ * (a chain with wider gaps between strikes can land them on the same one).
+ */
+export function rollProblem(
+  before: GroupLeg[],
+  after: GroupLeg[],
+): string | null {
+  for (let i = 0; i < before.length; i++) {
+    for (let j = i + 1; j < before.length; j++) {
+      const [a, b] = [before[i], before[j]];
+      if (a.kind === "stock" || a.kind !== b.kind) continue;
+      const moved = [after[i].contract?.strike, after[j].contract?.strike];
+      if (a.contract!.strike !== b.contract!.strike && moved[0] === moved[1]) {
+        return `That expiration's strikes are spaced wider, so your ${a.contract!.strike} and ${b.contract!.strike} ${a.kind}s would both become the ${moved[0]} ${a.kind}. Pick another expiration or strike step.`;
+      }
+    }
+  }
+  return null;
+}
+
 /** For a roll: the same leg at the new expiration, with the price to open it at. */
 export type NextLeg = (leg: GroupLeg) => {
   contract: OptionContract;
@@ -209,6 +254,8 @@ export function rollGroup(
     rolled.set(leg, { ...leg, contract, price });
   }
   const legs = group.legs.map((leg) => rolled.get(leg) ?? leg);
+  const problem = rollProblem(group.legs, legs);
+  if (problem) throw new Error(problem);
   const rolledGroup: StrategyGroup = {
     ...group,
     id: `${group.id}-r${time}`,

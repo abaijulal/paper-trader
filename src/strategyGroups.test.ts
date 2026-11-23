@@ -14,6 +14,7 @@ import {
   groupedQuantities,
   groupPnl,
   rollGroup,
+  shiftStrike,
   type StrategyGroup,
 } from "./strategyGroups";
 
@@ -164,5 +165,48 @@ describe("strategy groups", () => {
     expect(() => closeGroup(closed, group, pricer, 3)).toThrow(
       "Some of this strategy's legs are already closed.",
     );
+  });
+});
+
+describe("shifting strikes for a roll", () => {
+  const strikes = [140, 145, 150, 155, 160];
+
+  it("keeps the strike, or moves it up or down the chain", () => {
+    expect(shiftStrike(strikes, 150, 0)).toBe(150);
+    expect(shiftStrike(strikes, 150, 1)).toBe(155);
+    expect(shiftStrike(strikes, 150, -2)).toBe(140);
+  });
+
+  it("starts from the nearest strike when the exact one isn't listed", () => {
+    expect(shiftStrike(strikes, 152, 0)).toBe(150);
+    expect(shiftStrike(strikes, 153, 1)).toBe(160);
+  });
+
+  it("is null past the end of the chain", () => {
+    expect(shiftStrike(strikes, 160, 1)).toBeNull();
+    expect(shiftStrike([], 150, 0)).toBeNull();
+  });
+});
+
+describe("rolling to a chain with wider strikes", () => {
+  it("refuses to put two legs on the same strike", () => {
+    const { account, group } = placedSpread();
+    // The new expiration only lists $10 strikes, so 350 and 360 both shift to 360.
+    expect(() =>
+      rollGroup(
+        account,
+        group,
+        pricer,
+        (leg) => ({
+          contract: contract(leg.contract!.type, 360, NOV_27),
+          price: 2,
+        }),
+        3,
+      ),
+    ).toThrow(
+      "That expiration's strikes are spaced wider, so your 350 and 360 calls would both become the 360 call.",
+    );
+    // Nothing changed.
+    expect(activeGroups(account)).toEqual([group]);
   });
 });
