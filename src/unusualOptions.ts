@@ -6,9 +6,9 @@ export const MIN_UNUSUAL_VOLUME = 500;
 /** Today's volume must be at least this many times the open interest. */
 export const MIN_UNUSUAL_RATIO = 2;
 /**
- * And at least this share of all the contracts traded at that expiration
- * today, so busy chains (SPY, QQQ, NVDA on a big day) only flag their
- * standouts: a fixed 500 is tiny next to SPY's hundreds of thousands.
+ * For funds, also at least this share of all the contracts traded at that
+ * expiration today, so SPY and QQQ only flag their standouts: a fixed 500 is
+ * tiny next to SPY's hundreds of thousands. Stocks keep the plain rule.
  */
 export const MIN_UNUSUAL_SHARE = 0.02;
 
@@ -20,9 +20,8 @@ export interface UnusualContract {
 
 /**
  * Contracts trading at least twice as much today as all the open positions in
- * them, which means mostly new bets, and big enough to stand out in their
- * chain: at least 500, and at least 2% of everything traded at that
- * expiration today. Open interest is counted once a day, before the open,
+ * them, which means mostly new bets, and at least 500. For a fund, it must
+ * also be at least 2% of everything traded at that expiration today. Open interest is counted once a day, before the open,
  * so this compares today's trading with yesterday's positions. Estimated
  * chains have no volume, so they never show any. Contracts expiring today or
  * tomorrow are left out: most of their trading opens and closes within a day,
@@ -37,7 +36,9 @@ export function unusualActivity(
   if (expiresTooSoon(chain, nowSeconds)) return [];
   const quotes = [...chain.calls, ...chain.puts];
   const traded = quotes.reduce((sum, quote) => sum + (quote.volume ?? 0), 0);
-  const needed = Math.max(minVolume, MIN_UNUSUAL_SHARE * traded);
+  const needed = chain.isFund
+    ? Math.max(minVolume, MIN_UNUSUAL_SHARE * traded)
+    : minVolume;
   return quotes
     .flatMap((quote) => {
       const volume = quote.volume ?? 0;

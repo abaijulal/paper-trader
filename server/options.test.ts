@@ -85,6 +85,13 @@ describe("option chains", () => {
     expect(chain.puts[0].bid).toBe(0);
   });
 
+  it("marks a fund (Yahoo's ETF type) so unusual activity can treat it differently", () => {
+    expect(parseYahooChain(yahooOptions, OCT_30 - 86400).isFund).toBe(false);
+    const fund = JSON.parse(JSON.stringify(yahooOptions));
+    fund.optionChain.result[0].quote.quoteType = "ETF";
+    expect(parseYahooChain(fund, OCT_30 - 86400).isFund).toBe(true);
+  });
+
   it("names contracts the standard way", () => {
     expect(contractSymbol("AAPL", OCT_30, "call", 345)).toBe(
       "AAPL261030C00345000",

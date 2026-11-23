@@ -45,6 +45,8 @@ export interface OptionChain {
   puts: OptionQuote[];
   /** "live" is Yahoo's real quotes; "estimated" is Black-Scholes from the stock's own volatility. */
   source: "live" | "estimated";
+  /** True for a fund (Yahoo's ETF type), like SPY or QQQ; absent or false for a stock. */
+  isFund?: boolean;
 }
 
 /** The standard (OCC) contract name: symbol, YYMMDD, C or P, strike × 1000 in 8 digits. */
@@ -82,7 +84,11 @@ interface YahooOptions {
     result?: Array<{
       underlyingSymbol: string;
       expirationDates?: number[];
-      quote: { regularMarketPrice: number; marketState?: string };
+      quote: {
+        regularMarketPrice: number;
+        marketState?: string;
+        quoteType?: string;
+      };
       options?: Array<{
         expirationDate: number;
         calls: YahooContract[];
@@ -150,6 +156,7 @@ export function parseYahooChain(
     calls: block.calls.map(toQuote("call")),
     puts: block.puts.map(toQuote("put")),
     source: "live",
+    isFund: result.quote.quoteType === "ETF",
   };
 }
 
