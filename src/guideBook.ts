@@ -323,6 +323,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     intro: "How your closed trades went, and what to work on.",
     features: [
       {
+        name: "Monthly report",
+        text: "Analysis → Month: pick a month for a one-page report of realized P&L, trades closed, win rate, average win and loss, profit factor, best and worst trades, setups, costliest mistakes, and plan days kept. Print prints just the report.",
+      },
+      {
         name: "Stats",
         text: "Win rate, P&L, profit factor, average win and loss, hold times, best and worst trade, and breakdowns by type, stock, time of day, setup, mood, and checklist.",
       },

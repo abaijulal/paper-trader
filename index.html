@@ -2361,8 +2361,24 @@
             >
               Replays
             </button>
+            <button type="button" id="analysis-tab-month" aria-pressed="false">
+              Month
+            </button>
           </div>
         </div>
+
+        <section class="month-view" id="month-view" hidden>
+          <div class="month-controls">
+            <label>
+              Month
+              <select id="month-select" class="quantity-input"></select>
+            </label>
+            <button type="button" class="ghost-button" id="month-print">
+              Print
+            </button>
+          </div>
+          <article class="card month-report" id="month-body"></article>
+        </section>
 
         <section class="replays-view" id="replays-view" hidden>
           <p class="empty card" id="replays-empty">

@@ -49,6 +49,7 @@ const FEATURE_TIERS: Array<{ selector: string; closest?: string; tier: Tier }> =
     { selector: "#replay-button", closest: ".tool-group", tier: 4 },
     { selector: "#shortcuts-button", closest: ".tool-group", tier: 4 },
     { selector: "#analysis-tab-replays", tier: 4 },
+    { selector: "#analysis-tab-month", tier: 3 },
     { selector: ".layout-switch", tier: 4 },
   ];
 
