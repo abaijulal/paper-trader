@@ -17,9 +17,9 @@ import {
   safeHavenPart,
   volatilityPart,
 } from "../sentiment";
-import { heatColor, mapSummary, marketMap } from "../marketMap";
+import { heatColor } from "../marketMap";
+import { createMarketMapPanel } from "../marketMapPanel";
 import { headlineParts } from "../newsPanel";
-import { MAP_STOCKS } from "../sectors";
 import { setQuotes, store } from "../store";
 
 const INDEXES = [
@@ -46,7 +46,6 @@ const NEWS_SYMBOLS = ["SPY", "QQQ", "DIA"];
 const QUOTES_POLL_MS = 10_000;
 /** The map has ~50 stocks (three batches of quotes), so it refreshes less often. */
 const MAP_POLL_MS = 30_000;
-const QUOTE_BATCH = 20;
 /** Daily history and news change slowly; refresh them when the page opens after this long. */
 const STALE_MS = 10 * 60_000;
 const SCORES_KEY = "paper-news-scores-v1";
@@ -239,64 +238,7 @@ export function createSentimentPage(
     );
   }
 
-  // ---------- Market map ----------
-
-  async function pollMap() {
-    const batches: string[][] = [];
-    for (let i = 0; i < MAP_STOCKS.length; i += QUOTE_BATCH) {
-      batches.push(MAP_STOCKS.slice(i, i + QUOTE_BATCH));
-    }
-    const results = await Promise.allSettled(
-      batches.map((batch) => fetchQuotes(batch)),
-    );
-    const quotes = results.flatMap((result) =>
-      result.status === "fulfilled" ? result.value : [],
-    );
-    if (quotes.length > 0) setQuotes(quotes);
-    renderMap(quotes.length === 0);
-  }
-
-  function renderMap(failed = false) {
-    const sectors = marketMap(MAP_STOCKS, dayMove);
-    const summary = mapSummary(sectors);
-    element("map-summary").textContent =
-      summary ??
-      (failed ? "Couldn't load prices. Trying again soon." : "Loading prices…");
-    element("market-map").replaceChildren(
-      ...sectors.map(({ sector, average, stocks }) => {
-        const block = document.createElement("div");
-        block.className = "map-sector";
-        // Bigger sectors get more room.
-        block.style.flexGrow = String(stocks.length);
-        const title = document.createElement("h3");
-        title.textContent =
-          average === null ? sector : `${sector} ${formatPercent(average)}`;
-        const tiles = document.createElement("div");
-        tiles.className = "map-tiles";
-        tiles.append(
-          ...stocks.map(({ symbol, move }) => {
-            const quote = store.quotes[symbol];
-            const tile = document.createElement("button");
-            tile.type = "button";
-            tile.className = "map-tile";
-            tile.style.background = heatColor(move);
-            tile.title = quote
-              ? `${quote.name}: $${quote.price.toFixed(2)}`
-              : symbol;
-            const name = document.createElement("strong");
-            name.textContent = symbol;
-            const change = document.createElement("span");
-            change.textContent = move === null ? "—" : formatPercent(move);
-            tile.append(name, change);
-            tile.addEventListener("click", () => openSymbol(symbol));
-            return tile;
-          }),
-        );
-        block.append(title, tiles);
-        return block;
-      }),
-    );
-  }
+  const map = createMarketMapPanel(openSymbol);
 
   // ---------- News ----------
 
@@ -390,9 +332,9 @@ export function createSentimentPage(
       renderNews();
       if (Date.now() - gaugeLoadedAt > STALE_MS) void loadGauge();
       if (Date.now() - newsLoadedAt > STALE_MS) void loadNews();
-      renderMap();
+      map.render();
       const stopQuotes = repeat(() => void pollQuotes(), QUOTES_POLL_MS);
-      const stopMap = repeat(() => void pollMap(), MAP_POLL_MS);
+      const stopMap = repeat(() => void map.poll(), MAP_POLL_MS);
       stopPolling = () => {
         stopQuotes();
         stopMap();

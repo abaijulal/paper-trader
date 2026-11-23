@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import { handleAnalyzeRequest } from "./server/analysis";
 import { handleEarningsRequest } from "./server/earnings";
 import { handleEarningsMovesRequest } from "./server/earningsMoves";
+import { handleMarketCapsRequest } from "./server/marketCaps";
 import { handleMoversRequest } from "./server/movers";
 import { handleStockInfoRequest } from "./server/stockInfo";
 import {
@@ -25,6 +26,7 @@ const GET_ROUTES: Record<
   "/api/news": handleNewsRequest,
   "/api/earnings": (params) => handleEarningsRequest(params),
   "/api/earnings-moves": (params) => handleEarningsMovesRequest(params),
+  "/api/market-caps": (params) => handleMarketCapsRequest(params),
   "/api/movers": () => handleMoversRequest(),
   "/api/stock-info": (params) => handleStockInfoRequest(params),
 };

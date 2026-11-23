@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { heatColor, mapSummary, marketMap } from "./marketMap";
+import {
+  heatColor,
+  mapSummary,
+  marketMap,
+  smallestCap,
+  tileWeight,
+} from "./marketMap";
 import { MAP_STOCKS } from "./sectors";
 
 const moves: Record<string, number> = {
@@ -50,6 +56,34 @@ describe("market map", () => {
     expect(heatColor(0.03)).toBe("rgba(38, 166, 154, 0.75)");
     expect(heatColor(0.1)).toBe("rgba(38, 166, 154, 0.75)");
     expect(heatColor(-0.015)).toBe("rgba(239, 83, 80, 0.45)");
+  });
+
+  it("sizes tiles by company value, filling in ones still loading", () => {
+    const caps: Record<string, number> = { AAPL: 4e12, NVDA: 3e12 };
+    const map = marketMap(
+      ["AAPL", "NVDA", "XOM", "AAPL"],
+      moveOf,
+      (symbol) => caps[symbol] ?? null,
+    );
+    const stocks = map.flatMap((sector) => sector.stocks);
+    expect(stocks.map((stock) => stock.symbol).sort()).toEqual([
+      "AAPL",
+      "NVDA",
+      "XOM",
+    ]);
+    const smallest = smallestCap(map);
+    expect(smallest).toBe(3e12);
+    const weightOf = (symbol: string, size: "value" | "equal") =>
+      tileWeight(
+        stocks.find((s) => s.symbol === symbol)!,
+        size,
+        smallest,
+      );
+    expect(weightOf("AAPL", "value")).toBe(4e12);
+    expect(weightOf("XOM", "value")).toBe(3e12);
+    expect(weightOf("AAPL", "equal")).toBe(1);
+    // Before any values load, every tile is the same size.
+    expect(tileWeight(stocks[0], "value", null)).toBe(1);
   });
 
   it("maps only real stocks, not index funds", () => {

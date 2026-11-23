@@ -82,6 +82,16 @@ export function fetchEarningsMoves(symbol: string): Promise<EarningsMoves> {
   return getJson(`/api/earnings-moves?${new URLSearchParams({ symbol })}`);
 }
 
+/** Each company's value in dollars (total assets for a fund), for up to 100 symbols. */
+export async function fetchMarketCaps(
+  symbols: string[],
+): Promise<Record<string, number>> {
+  const { caps } = await getJson<{ caps: Record<string, number> }>(
+    `/api/market-caps?${new URLSearchParams({ symbols: symbols.join(",") })}`,
+  );
+  return caps;
+}
+
 /** What a company or fund is, and its key numbers. */
 export function fetchStockInfo(symbol: string): Promise<StockInfo> {
   return getJson(`/api/stock-info?${new URLSearchParams({ symbol })}`);

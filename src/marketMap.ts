@@ -4,6 +4,8 @@ export interface MapStock {
   symbol: string;
   /** Today's change as a fraction (0.01 = +1%), or null before a price arrives. */
   move: number | null;
+  /** The company's value in dollars (a fund's total assets), or null if unknown. */
+  cap: number | null;
 }
 
 export interface MapSector {
@@ -11,6 +13,31 @@ export interface MapSector {
   /** The average move of its stocks that have prices, or null if none do. */
   average: number | null;
   stocks: MapStock[];
+}
+
+/** How tiles are sized: by company value, or all the same. */
+export type TileSize = "value" | "equal";
+
+/**
+ * Each stock's share of the map. By value, a stock whose value hasn't loaded
+ * gets the smallest known value, so it still shows; with no values at all,
+ * or for "equal", every tile is the same size.
+ */
+export function tileWeight(
+  stock: MapStock,
+  size: TileSize,
+  smallestCap: number | null,
+): number {
+  if (size === "equal" || smallestCap === null) return 1;
+  return stock.cap ?? smallestCap;
+}
+
+/** The smallest company value on the map, or null if none have loaded. */
+export function smallestCap(sectors: MapSector[]): number | null {
+  const caps = sectors
+    .flatMap((sector) => sector.stocks.map((stock) => stock.cap))
+    .filter((cap): cap is number => cap !== null);
+  return caps.length ? Math.min(...caps) : null;
 }
 
 /** Moves of this size or bigger get the strongest color. */
@@ -33,13 +60,14 @@ const byMove = (a: number | null, b: number | null) =>
 export function marketMap(
   symbols: string[],
   moveOf: (symbol: string) => number | null,
+  capOf: (symbol: string) => number | null = () => null,
 ): MapSector[] {
   const groups = new Map<string, MapStock[]>();
-  for (const symbol of symbols) {
+  for (const symbol of new Set(symbols)) {
     const sector = sectorOf(symbol);
     groups.set(sector, [
       ...(groups.get(sector) ?? []),
-      { symbol, move: moveOf(symbol) },
+      { symbol, move: moveOf(symbol), cap: capOf(symbol) },
     ]);
   }
   return [...groups]

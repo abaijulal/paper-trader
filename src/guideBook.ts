@@ -461,7 +461,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       },
       {
         name: "Market map",
-        text: "About 50 stocks grouped by sector, green or red by today's move. Click one to open its chart.",
+        text: "About 50 big US stocks plus your watchlist (white corner), grouped by sector. Bigger tiles are bigger companies, and color is today's move. Switch to Same size to read every ticker; hover for the price and company value, click to open the chart. Ideas → Heatmap jumps here.",
       },
       {
         name: "Sector heatmap and headlines",

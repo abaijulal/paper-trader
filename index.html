@@ -2876,6 +2876,14 @@
                 Movers
               </button>
             </div>
+            <button
+              type="button"
+              class="ghost-button"
+              id="ideas-heatmap"
+              title="Open the market map on the Sentiment page"
+            >
+              Heatmap →
+            </button>
             <button type="button" class="ghost-button" id="rescan-button">
               Rescan
             </button>
@@ -3153,11 +3161,31 @@
           <div class="card-header">
             <h2 id="map-heading">Market map</h2>
             <p class="muted map-summary" id="map-summary">Loading prices…</p>
+            <div class="game-mode" role="group" aria-label="Tile size">
+              <button
+                type="button"
+                id="map-size-value"
+                aria-pressed="true"
+                title="Bigger companies get bigger tiles"
+              >
+                Company value
+              </button>
+              <button
+                type="button"
+                id="map-size-equal"
+                aria-pressed="false"
+                title="Every tile the same size, so every ticker is readable"
+              >
+                Same size
+              </button>
+            </div>
           </div>
           <div class="market-map" id="market-map"></div>
           <p class="muted map-note">
-            Popular stocks grouped by sector, colored by today's move (full
-            color at ±3%). Click a stock to open its chart.
+            Popular stocks plus your watchlist (marked with a white corner),
+            grouped by sector. Bigger tiles are bigger companies; color is
+            today's move (full color at ±3%). Hover for details; click a stock
+            to open its chart.
           </p>
         </section>
 

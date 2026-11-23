@@ -277,6 +277,18 @@ export function createIdeasPage(
   element("ideas-view-movers").addEventListener("click", () =>
     showView("movers"),
   );
+  // The heatmap lives on Sentiment; jump there and bring it into view.
+  element("ideas-heatmap").addEventListener("click", () => {
+    window.addEventListener(
+      "hashchange",
+      () =>
+        requestAnimationFrame(() =>
+          element("map-heading").scrollIntoView({ block: "start" }),
+        ),
+      { once: true },
+    );
+    location.hash = "#sentiment";
+  });
   element("rescan-button").addEventListener("click", () => {
     if (view === "movers") movers.refresh();
     else if (view === "screener") screener.rescan();

@@ -4901,47 +4901,68 @@ td.trade-why {
 }
 
 .market-map {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  position: relative;
+  min-height: 200px;
 }
 
 .map-sector {
-  flex-basis: 220px;
-  min-width: 0;
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--background);
 }
 
 .map-sector h3 {
-  margin: 0 0 4px;
-  font-size: 12px;
+  margin: 0;
+  padding: 2px 4px 0;
+  overflow: hidden;
+  font-size: 11px;
   font-weight: 600;
+  line-height: 16px;
   color: var(--muted);
-}
-
-.map-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-  gap: 3px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .map-tile {
-  display: grid;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 1px;
-  padding: 8px 4px;
+  padding: 0;
+  overflow: hidden;
   border: none;
-  border-radius: 3px;
-  background: var(--background);
+  border-radius: 2px;
+  background: var(--panel);
   color: var(--text);
   font-size: 11px;
+  line-height: 1.15;
   text-align: center;
 }
 
 .map-tile strong {
-  font-size: 13px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.map-tile:hover {
-  outline: 1px solid var(--text);
+.map-tile:hover,
+.map-tile:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--text);
+}
+
+/* Watchlist stocks get a small white corner. */
+.map-tile.map-watch::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-style: solid;
+  border-width: 0 9px 9px 0;
+  border-color: transparent #fff transparent transparent;
 }
 
 .map-note {
@@ -6713,5 +6734,10 @@ td.trade-why {
   .game-mode button {
     flex-shrink: 0;
     white-space: nowrap;
+  }
+
+  /* Jumps to a section stop below the sticky page menu. */
+  h2 {
+    scroll-margin-top: 72px;
   }
 }
