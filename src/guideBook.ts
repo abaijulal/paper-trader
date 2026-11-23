@@ -83,6 +83,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Each Monday: last week's P&L, trades, win rate, grade, best and worst trade, habits that slipped, and one thing to work on. Got it hides it until next week.",
       },
       {
+        name: "Today's recap",
+        text: 'On days you trade: the day\'s P&L, trades and wins, whether your plan held, how it compares with your average day, best and worst trade, mistakes ticked, and one thing to work on tomorrow. It reads "Today so far" during market hours. Hide puts it away until the next day.',
+      },
+      {
         name: "Today's plan",
         text: "Write your rules before trading: which stocks, which setup, how many trades, the most to lose on one, and a stop on every trade. Each rule is checked off or marked broken from your real trades that day. Below it, the last two weeks of plans show as ✓, ✗, or · with your streak of days on plan.",
       },
@@ -150,6 +154,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
       {
         name: "Indicator alerts",
         text: "In the Alerts tab, set When to RSI crosses a level or Price crosses an average, pick 5-minute or daily candles, and get a notice when RSI rises above or falls below your level, or the price crosses the 9 or 21 EMA or the 20, 50, or 200 SMA. Checked about once a minute. Repeat works here too.",
+      },
+      {
+        name: "Notes on stocks",
+        text: "Under the stock's name on Trade, + Add note saves one line about why you're watching it (up to 140 characters). It shows each time you open the stock, and as 📝 in the watchlist (hover to read it). Save an empty note to remove it. Notes are shared by all your paper accounts.",
       },
       {
         name: "News",

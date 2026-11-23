@@ -1037,6 +1037,31 @@
               </button>
             </div>
           </div>
+          <div class="stock-note" id="stock-note">
+            <span class="stock-note-text" id="stock-note-text" hidden></span>
+            <button type="button" class="text-link" id="stock-note-edit">
+              + Add note
+            </button>
+            <form
+              class="stock-note-form"
+              id="stock-note-form"
+              autocomplete="off"
+              hidden
+            >
+              <label class="visually-hidden" for="stock-note-input"
+                >Note on this stock</label
+              >
+              <input
+                id="stock-note-input"
+                maxlength="140"
+                placeholder="Why you're watching it, like: buy a close over $350"
+              />
+              <button type="submit" class="ghost-button">Save</button>
+              <button type="button" class="text-link" id="stock-note-cancel">
+                Cancel
+              </button>
+            </form>
+          </div>
           <div class="toolbar">
             <div class="tool-group" role="group" aria-label="Candle size">
               <button type="button" data-timeframe="1m">1m</button>

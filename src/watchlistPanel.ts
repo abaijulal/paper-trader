@@ -9,6 +9,7 @@ import {
   UPCOMING_DAYS,
   whenText,
 } from "./earnings";
+import { stockNotes } from "./stockNotes";
 import { setQuotes } from "./store";
 import { watchlist } from "./watchlist";
 
@@ -86,6 +87,15 @@ export function createWatchlistPanel(options: {
     const watching = alerts.waiting.some((alert) => alert.symbol === symbol);
     name.textContent = watching ? `${symbol} 🔔` : symbol;
     name.title = quote?.name ?? symbol;
+    const note = stockNotes.get(symbol);
+    if (note) {
+      const mark = document.createElement("span");
+      mark.className = "watch-note";
+      mark.textContent = "📝";
+      mark.title = note;
+      name.append(mark);
+      name.title = `${name.title}. Note: ${note}`;
+    }
     const earnings = cachedEarnings(symbol);
     if (earnings && daysUntil(earnings, Date.now()) <= UPCOMING_DAYS) {
       const tag = document.createElement("span");
@@ -180,6 +190,7 @@ export function createWatchlistPanel(options: {
 
   watchlist.onChange(render);
   alerts.onChange(render);
+  stockNotes.onChange(render);
 
   return {
     start() {

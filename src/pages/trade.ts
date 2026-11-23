@@ -34,6 +34,7 @@ import { createAlertsPanel } from "../alertsPanel";
 import { createNewsPanel } from "../newsPanel";
 import { createShortcutControls } from "../shortcutControls";
 import { createStockInfoPanel } from "../stockInfoPanel";
+import { createStockNoteControls } from "../stockNoteControls";
 
 const LIVE_POLL_MS = 2000;
 const HOLDINGS_POLL_MS = 10000;
@@ -94,6 +95,8 @@ export function createTradePage(
   const alertsPanel = createAlertsPanel(chart, () => symbol);
   const news = createNewsPanel(() => symbol);
   const about = createStockInfoPanel(() => symbol);
+  const note = createStockNoteControls(() => symbol);
+  note.render();
   const watch = createWatchlistPanel({
     open: (next) => void loadView(next, timeframe),
     currentSymbol: () => symbol,
@@ -128,6 +131,7 @@ export function createTradePage(
       message.textContent = "No trades in this period yet.";
       applyQuote(data);
       if (newSymbol) {
+        note.render();
         ticket.symbolChanged();
         watch.render();
         alertsPanel.render();
