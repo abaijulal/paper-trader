@@ -150,13 +150,13 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 
 - 2026-11-22: Option chain filters. Above the chain, Strikes keeps those within 5%, 10%, or 20% of the price and Delta 0.15 to 0.85 leaves out contracts too far out to move; a count shows how many strikes are left, and the choice is remembered. Checked by Claude on SPY (177 strikes down to 41). Not yet tried by Advait.
 - 2026-11-22: Market clock. The top bar counts down, in New York time, to the open, the close, or the end of pre-market or after hours, skipping weekends and NYSE holidays and knowing the 1 PM early closes (from nyse.com, through 2028). The dot still shows live data. Checked by Claude on a Sunday night. Not yet tried by Advait.
-- 2026-11-22: Monthly report, a Month view on Analysis: pick a month for one page of realized P&L, trades closed, win rate, average win and loss, profit factor, best and worst trades, setups, costliest mistakes, and plan days kept; Print prints only the report. Checked by Claude in the browser; printing itself not checked. Also fixed the Replays view showing under every Analysis view. 562 tests pass. Not yet tried by Advait.
+- 2026-11-22: Monthly report, a Month view on Analysis: pick a month for one page of realized P&L, trades closed, win rate, average win and loss, profit factor, best and worst trades, setups, costliest mistakes, and plan days kept; Print prints only the report. Checked by Claude in the browser; printing itself not checked by Claude. Also fixed the Replays view showing under every Analysis view. 562 tests pass. Advait opened it and pressed Print on 11/22.
 
 ## Next
 
 Next time:
 
-0. Advait tries the chain filters (Options → Strikes: Within 10%), the market clock (top bar), and the monthly report (Analysis → Month → Print).
+0. Advait tries the chain filters (Options → Strikes: Within 10%) and glances at the market clock in the top bar.
 0. Advait tries the rest of the 11/22 features: Home → Today's plan history; Options → a strategy's Roll out…; Trade → Replay with Stop set to Trail $.
 0. Advait tries past earnings moves (Trade → About on a stock) and the What if… sliders (hold a stock or option, then Home under Your positions).
 0. Advait tries expected move (Options above the chain; Home earnings card) and portfolio Greeks (hold an option, look under Your options).
