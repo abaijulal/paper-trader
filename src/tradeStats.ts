@@ -2,6 +2,8 @@ import { CONTRACT_SIZE, type Trade, tradeLabel } from "./portfolio";
 
 /** One closing trade matched with the trades it closed (oldest first): a sell closing buys, or a buy covering a short. */
 export interface ClosedTrade {
+  /** The id of the trade that closed it (a sell, a cover, or an expiry). */
+  tradeId: string;
   label: string;
   symbol: string;
   /** "short call" and "short put" are options sold to open and bought back. */
@@ -144,6 +146,7 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
         multiplier *
         (coveringShort ? -1 : 1);
     closed.push({
+      tradeId: trade.id,
       label: tradeLabel(trade),
       symbol: trade.symbol,
       kind: trade.contract

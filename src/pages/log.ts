@@ -18,6 +18,7 @@ import {
   tradeTotal,
 } from "../portfolio";
 import { closedTradesCsv, exportFileName, tradesCsv } from "../csvExport";
+import { closingSetups, matchesReview, setupsUsed } from "../logFilters";
 import { MISTAKES, mistakeName } from "../mistakes";
 import { onStoreChange, resetAccount, setAccount, store } from "../store";
 import { createTradeReview } from "../tradeReview";
@@ -45,6 +46,13 @@ const TRIGGER_LABELS: Record<string, string> = {
 export function createLogPage(): Page {
   const symbolSelect = element<HTMLSelectElement>("log-symbol");
   const sideSelect = element<HTMLSelectElement>("log-side");
+  const setupSelect = element<HTMLSelectElement>("log-setup");
+  const mistakeSelect = element<HTMLSelectElement>("log-mistake");
+  mistakeSelect.append(
+    new Option("All trades", "all"),
+    new Option("Any mistake", "any"),
+    ...MISTAKES.map((mistake) => new Option(mistake.name, mistake.id)),
+  );
   let visible = false;
   const review = createTradeReview();
   /** The trade whose note is being written; the table holds still meanwhile. */
@@ -152,14 +160,35 @@ export function createLogPage(): Page {
     symbolSelect.value = chosen;
   }
 
+  /** The setups actually used, so the menu never offers one with no trades. */
+  function renderSetupOptions() {
+    const used = setupsUsed(store.account.trades);
+    const kept =
+      setupSelect.value === "none" || used.includes(setupSelect.value)
+        ? setupSelect.value
+        : "all";
+    setupSelect.replaceChildren(
+      new Option("All setups", "all"),
+      ...used.map((setup) => new Option(setup, setup)),
+      new Option("No setup tagged", "none"),
+    );
+    setupSelect.value = kept;
+  }
+
   /** Redraws the table, except while a note is being typed (`force` redraws anyway). */
   function render(force = false) {
     if (!visible || (editingId !== null && !force)) return;
     renderSymbolOptions();
+    renderSetupOptions();
+    const setups = closingSetups(store.account.trades);
+    const reviewFilter = {
+      setup: setupSelect.value,
+      mistake: mistakeSelect.value,
+    };
     const trades = filterTrades(store.account.trades, {
       symbol: symbolSelect.value,
       side: sideSelect.value as TradeFilter["side"],
-    });
+    }).filter((trade) => matchesReview(trade, reviewFilter, setups));
     const total = (side: Trade["side"]) =>
       trades
         .filter((trade) => trade.side === side)
@@ -298,6 +327,8 @@ export function createLogPage(): Page {
   );
   symbolSelect.addEventListener("change", () => render(true));
   sideSelect.addEventListener("change", () => render(true));
+  setupSelect.addEventListener("change", () => render(true));
+  mistakeSelect.addEventListener("change", () => render(true));
 
   // Reset needs a second click, so one stray click can't wipe the account.
   let resetArmed = false;

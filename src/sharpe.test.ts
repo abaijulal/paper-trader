@@ -5,6 +5,7 @@ import type { ClosedTrade } from "./tradeStats";
 function closed(returnFraction: number, hadStop = true): ClosedTrade {
   const entryPrice = 100;
   return {
+    tradeId: "t1",
     label: "AAPL",
     symbol: "AAPL",
     kind: "stock",

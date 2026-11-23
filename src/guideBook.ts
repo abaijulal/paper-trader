@@ -288,7 +288,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     features: [
       {
         name: "Trade history",
-        text: "All trades with setup, reason, and automatic fills marked (stop, target, limit). Filter by stock and by side.",
+        text: "All trades with setup, reason, and automatic fills marked (stop, target, limit). Filter by stock, by side, by setup (both the buy and the sell that closed it), and by mistake ticked in a review.",
       },
       {
         name: "Trade reviews",
