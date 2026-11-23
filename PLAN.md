@@ -139,10 +139,15 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-18: Past earnings moves. A new /api/earnings-moves route takes the last four report times from Yahoo and measures each on daily closes (next day for after-the-close reports, same day for before-the-open). The About tab and Home's earnings card show them next to the expected move ("±8.2% expected · ±4.8% usual"; NVDA moved +8.7%, −1.8%, −5.5%, −3.2%) and say whether options expect more, less, or about the usual move. Checked by Claude with NVDA and AAPL. Not yet tried by Advait.
 - 2026-11-18: What if… sliders. Under Your positions on Home and Your options on Options, one slider per stock held from −20% to +20% shows the gain or loss if it closed there tomorrow: shares by the move, options re-priced (Black-Scholes at their own implied volatility, a day closer to expiring, or at what they're in the money if they expire first), and the total if all happen together. At 0% it shows a day of time decay. Checked by Claude with 10 AAPL shares (±$176 at ±5%) and an NVDA call (+$911 at +10%, −$702 at −10%), then closed both; 528 tests pass. Not yet tried by Advait.
 
+- 2026-11-18: CS 124 "Find the Right Level" lesson. Advait handed over "the Practice page, working well and easy to use, stopped before it's added"; Claude added keyboard play (↑/↓, number keys, N), focus on Next, and a read-aloud result, uncommitted. Advait decided the keys didn't fit his vision for the page. On 11/22 the changes were set aside in a git stash ("Practice page keyboard keys from the 11/18 lesson"), not deleted.
+- 2026-11-22: Movers watchlist star. Each row on Ideas → Movers has a ☆ that adds the stock to the shared watchlist (★ when it's already there; click again to remove), following changes made on other pages; a full watchlist says so. Checked by Claude in the browser. Not yet tried by Advait.
+- 2026-11-22: Unusual activity only flags standouts in busy chains. A contract now also needs at least 2% of everything traded at its expiration that day (never under 500). On Friday's data SPY two to seven days out went from 38–97 flags to 6–10, QQQ to 7–8, NVDA to 7–11; quiet chains like AAPL and META barely changed. Checked by Claude on the Options page (SPY Nov 25: 6; NVDA Nov 25: 10); 529 tests pass. Not yet tried by Advait.
+
 ## Next
 
 Next time:
 
+0. Advait tries the Movers ☆ (Ideas → Movers, star a stock, see it on Trade's watchlist) and unusual activity on SPY (Options, pick an expiration 2+ days out). Decide whether the Practice keys in the git stash should be deleted for good.
 0. Advait tries past earnings moves (Trade → About on a stock) and the What if… sliders (hold a stock or option, then Home under Your positions).
 0. Advait tries expected move (Options above the chain; Home earnings card) and portfolio Greeks (hold an option, look under Your options).
 0. Advait tries the About tab (Trade → About) and Unusual activity (Options, click a contract in the strip).
@@ -344,6 +349,8 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - 2026-11-17: Expected move uses the at-the-money straddle price as is, the common trader's reading, rather than a volatility formula, because it's the number that already includes the earnings jump. Accounts keep only the money side separate (trades, history, AI result); the watchlist, alerts, plans, lessons, badges, and replays stay shared so switching doesn't lose setup. Switching reloads the page rather than swapping data live, because every page reads the account when it starts. Chosen by Claude after Advait picked the features.
 
 - 2026-11-18: Past earnings moves use the last four reports, because Yahoo's quote summary lists exact report times for those; its longer history (the visualization endpoint) stopped in mid-2025. What if… measures to tomorrow's close so options include a day of time decay, and keeps each stock's slider separate so you can test one stock or several together. Chosen by Claude after Advait picked the features.
+
+- 2026-11-22: Advait asked for a better unusual-activity rule for funds with daily expirations. Claude measured SPY, QQQ, IWM, NVDA, AAPL, TSLA, AMD, and META on Friday's data: raising the ratio (2× up to 10×) barely helped, because many short-dated contracts had almost no open interest, while a minimum that scales with the chain's total volume (2%) cut busy chains to a handful and left quiet ones alone. So the rule applies to every symbol rather than detecting funds, which also tightens busy stocks like NVDA; Claude said so for Advait to overrule.
 
 ## Problems
 
