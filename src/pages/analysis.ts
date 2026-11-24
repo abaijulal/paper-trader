@@ -17,6 +17,7 @@ import { createCalendarPanel } from "../calendarPanel";
 import { createMonthlyReportPanel } from "../monthlyReportPanel";
 import { createReplayHistoryPanel } from "../replayHistoryPanel";
 import { createRiskPanel } from "../riskPanel";
+import { renderTimeGrid } from "../timeGridCard";
 import { reportCard, shiftWeek, weekStartOf } from "../reportCard";
 import { accounts, onStoreChange, store } from "../store";
 import {
@@ -293,6 +294,7 @@ export function createAnalysisPage(): AnalysisPage {
     renderGroups("by-setup", stats.bySetup);
     renderGroups("by-mood", stats.byMood);
     renderGroups("by-checklist", stats.byChecklist);
+    renderTimeGrid(closed);
     element("mood-tip").hidden = closed.some((trade) => trade.mood);
     element("checklist-tip").hidden = !closed.some(
       (trade) => trade.checklistScore !== undefined,

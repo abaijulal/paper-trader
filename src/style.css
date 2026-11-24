@@ -7477,3 +7477,82 @@ td.trade-why {
   left: 50%;
   border-left: 1px dashed var(--muted);
 }
+
+/* ---------- Best and worst times to trade (Analysis) ---------- */
+.time-grid-callouts {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.time-grid {
+  width: auto;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-grid th {
+  padding: 4px 6px;
+  border: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.time-grid td {
+  min-width: 58px;
+  padding: 5px 6px;
+  border: none;
+  border-radius: 4px;
+  text-align: center;
+  line-height: 1.2;
+  cursor: default;
+}
+
+.time-grid td strong {
+  display: block;
+  font-size: 12px;
+}
+
+.time-grid td small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.time-grid td.empty-square {
+  color: var(--muted);
+  background: rgba(120, 123, 134, 0.06);
+}
+
+.time-grid td.gain {
+  background: rgba(38, 166, 154, var(--strength, 0.15));
+}
+
+.time-grid td.loss {
+  background: rgba(239, 83, 80, var(--strength, 0.15));
+}
+
+.time-grid td.even {
+  background: rgba(120, 123, 134, 0.15);
+}
+
+.time-grid td.total {
+  background: transparent;
+  outline: 1px solid var(--border);
+}
+
+.time-grid td.total.gain strong {
+  color: var(--up);
+}
+
+.time-grid td.total.loss strong {
+  color: var(--down);
+}
+
+.time-grid-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
