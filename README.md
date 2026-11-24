@@ -33,7 +33,20 @@ Restart `npm run dev`. `.env` is ignored by git, and only the server routes `/ap
 
 ## Deploy (Vercel)
 
-The site is static (built by Vite into `dist/`), and the market data route is a Vercel function in `api/` that reuses `server/`. With Node 22 or newer, run `npx vercel` from this folder, accept the detected Vite settings, then `npx vercel --prod`.
+Live at **https://paper-trader-zeta.vercel.app** (Vercel project `paper-trader`).
+
+The site is static (built by Vite into `dist/`), and the market data routes are Vercel functions in `api/` that reuse `server/`. The Vercel tool needs Node 18 or newer; this Mac has Node 16, so run it through npx with a temporary Node 22:
+
+```bash
+npx -y -p node@22 -p vercel@latest -- vercel deploy --prod --yes
+```
+
+The first time, run `npx -y -p node@22 -p vercel@latest -- vercel login` and sign in. The AI coach and headline scoring need `GEMINI_API_KEY` set in Vercel → paper-trader → Settings → Environment Variables (then deploy again).
+
+Two things Vercel is strict about:
+
+- **Imports in `api/` and `server/` end in `.js`** (`from "./marketData.js"`). Vercel runs those files as Node ES modules, which need the extension; without it every route fails with `ERR_MODULE_NOT_FOUND`.
+- **Commits need your real email** (`git config user.email`). Vercel refuses to deploy when the newest commit's author isn't on your Vercel account.
 
 ## Notes
 
