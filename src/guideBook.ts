@@ -457,6 +457,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     intro: "Quick games to train your eye on charts.",
     features: [
       {
+        name: "Trade the open",
+        text: "A random busy stock on a random day from the last month: the first 30 minutes play as 1-minute candles, one a second (Pause, Faster). Buy, Sell / Short, or Close all with $100,000; anything still held closes at 10:00. Your P&L is the score, then the rest of the day appears. Your best five rounds are kept.",
+      },
+      {
         name: "Guess the next candle",
         text: "A mystery chart with the name and dates hidden: guess Higher or Lower 5 days later, then see what the chart showed. Endless keeps a score and streak.",
       },

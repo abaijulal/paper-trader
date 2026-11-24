@@ -1,5 +1,6 @@
 import type { UTCTimestamp } from "lightweight-charts";
 import { createCandleHelp } from "../candleHelp";
+import { createOpenGamePanel } from "../openGamePanel";
 import { createPredictPanel } from "../predictPanel";
 import { renderCheatSheet } from "../candleCheatSheet";
 import {
@@ -33,7 +34,7 @@ import {
   marketBackground,
 } from "../guessReview";
 import { element, type Page } from "../dom";
-import { formatPercent } from "../format";
+import { formatPercent, formatSignedMoney } from "../format";
 import {
   AHEAD,
   GAME_STOCKS,
@@ -67,7 +68,7 @@ function rebase(candles: Candle[], base: number): Candle[] {
   }));
 }
 
-type Mode = "daily" | "endless" | "patterns" | "predict";
+type Mode = "daily" | "endless" | "patterns" | "predict" | "open";
 const MODE_KEY = "paper-practice-mode-v1";
 
 /** The Practice page: guess whether a mystery chart goes up or down next. */
@@ -77,7 +78,12 @@ export function createPracticePage(): Page {
   let mode: Mode = "daily";
   try {
     const saved = localStorage.getItem(MODE_KEY);
-    if (saved === "endless" || saved === "patterns" || saved === "predict") {
+    if (
+      saved === "endless" ||
+      saved === "patterns" ||
+      saved === "predict" ||
+      saved === "open"
+    ) {
       mode = saved;
     }
   } catch {
@@ -113,6 +119,7 @@ export function createPracticePage(): Page {
   } | null = null;
   const choiceButtons = element("game-choices");
   const predict = createPredictPanel(() => renderScore());
+  const openGame = createOpenGamePanel(() => renderScore());
   let loading = false;
   const status = element("game-status");
   const breakdown = element("game-breakdown");
@@ -203,13 +210,35 @@ export function createPracticePage(): Page {
       "aria-pressed",
       String(mode === "predict"),
     );
+    element("game-mode-open").setAttribute(
+      "aria-pressed",
+      String(mode === "open"),
+    );
     element("pattern-difficulty").hidden = mode !== "patterns";
-    element("game-reset").hidden = mode === "daily" || mode === "predict";
-    // Predict is about the real future, so it swaps out the chart game.
+    const ownView = mode === "predict" || mode === "open";
+    element("game-reset").hidden = mode === "daily" || ownView;
+    // Predict and Trade the open have their own screens instead of the guessing game.
     element("predict-view").hidden = mode !== "predict";
-    element("game-layout").hidden = mode === "predict";
-    element("cheat-toggle").hidden = mode === "predict";
-    element("candle-help-open").hidden = mode === "predict";
+    element("open-view").hidden = mode !== "open";
+    element("game-layout").hidden = ownView;
+    element("cheat-toggle").hidden = ownView;
+    element("candle-help-open").hidden = ownView;
+    if (mode === "open") {
+      const rounds = openGame.stats();
+      element("game-title").textContent = "Trade the open";
+      element("game-intro").textContent =
+        "The first 30 minutes are the wildest of the day. Day-trade them on a real past day, one candle a second; anything you still hold closes at 10:00.";
+      element("game-score-label").textContent = "Rounds";
+      element("game-score").textContent = String(rounds.played);
+      element("game-streak-label").textContent = "Average";
+      element("game-streak").textContent =
+        rounds.average === null ? "—" : formatSignedMoney(rounds.average);
+      element("game-best-label").textContent = "Best";
+      element("game-best").textContent = rounds.best[0]
+        ? formatSignedMoney(rounds.best[0].pnl)
+        : "—";
+      return;
+    }
     if (mode === "predict") {
       element("game-title").textContent = "Friday predictions";
       element("game-intro").textContent =
@@ -265,6 +294,7 @@ export function createPracticePage(): Page {
   }
 
   function setMode(next: Mode) {
+    if (mode === "open" && next !== "open") openGame.pause();
     mode = next;
     try {
       localStorage.setItem(MODE_KEY, mode);
@@ -292,6 +322,11 @@ export function createPracticePage(): Page {
     chart?.cancelPick();
     if (mode === "predict") {
       predict.show();
+      loading = false;
+      return;
+    }
+    if (mode === "open") {
+      openGame.show();
       loading = false;
       return;
     }
@@ -643,6 +678,7 @@ export function createPracticePage(): Page {
   element("game-mode-predict").addEventListener("click", () =>
     setMode("predict"),
   );
+  element("game-mode-open").addEventListener("click", () => setMode("open"));
   element("game-mode-patterns").addEventListener("click", () =>
     setMode("patterns"),
   );
@@ -670,10 +706,12 @@ export function createPracticePage(): Page {
       candleHelp.openFirstTime();
       renderScore();
       if (mode === "predict") predict.show();
+      else if (mode === "open") openGame.show();
       else if (!round && !quiz && result.hidden) void newRound();
     },
     hide() {
-      // Nothing to stop: the game has no live prices.
+      // A Trade the open round waits for you to come back.
+      openGame.pause();
     },
   };
 }

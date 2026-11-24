@@ -7166,3 +7166,90 @@ td.trade-why {
   margin: 10px 0 0;
   font-size: 12px;
 }
+
+/* ---------- Practice → Trade the open ---------- */
+#open-view[hidden] {
+  display: none;
+}
+
+#open-view > * + * {
+  margin-top: 16px;
+}
+
+.open-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.open-numbers {
+  display: flex;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.open-chart {
+  position: relative;
+  height: 360px;
+}
+
+.open-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  z-index: 2;
+}
+
+.open-message[hidden] {
+  display: none;
+}
+
+.open-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.open-qty .quantity-input {
+  width: 90px;
+}
+
+.open-trade-buttons {
+  min-width: 220px;
+}
+
+.open-trade-buttons button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.open-result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: rgba(120, 123, 134, 0.1);
+}
+
+.open-result[hidden] {
+  display: none;
+}
+
+.open-result p {
+  margin: 0;
+}
+
+.open-score {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px !important;
+}

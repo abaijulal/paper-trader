@@ -539,6 +539,13 @@
             >
               Predict
             </button>
+            <button
+              type="button"
+              id="game-mode-open"
+              title="Day-trade the first 30 minutes of a real past day"
+            >
+              Trade the open
+            </button>
           </div>
           <div
             class="game-mode game-difficulty"
@@ -633,6 +640,82 @@
             <div id="cheat-body"></div>
           </aside>
         </div>
+        <section id="open-view" hidden>
+          <div class="card open-game">
+            <div class="open-head">
+              <div>
+                <strong id="open-title">Ready when you are</strong>
+                <span class="muted" id="open-clock"></span>
+              </div>
+              <div class="open-numbers">
+                <span>Price <strong id="open-price">—</strong></span>
+                <span>Holding <strong id="open-shares">0</strong></span>
+                <span>P&amp;L <strong id="open-pnl">$0.00</strong></span>
+              </div>
+            </div>
+            <div class="open-chart" id="open-chart">
+              <p class="open-message" id="open-message">
+                Press Start for a random stock on a random day from the last
+                month. The first 30 minutes play one candle a second.
+              </p>
+            </div>
+            <div class="open-controls">
+              <button type="button" class="primary-button" id="open-start">
+                Start
+              </button>
+              <button type="button" class="ghost-button" id="open-pause" hidden>
+                Pause
+              </button>
+              <button
+                type="button"
+                class="ghost-button"
+                id="open-faster"
+                hidden
+              >
+                Faster (1×)
+              </button>
+              <label class="field-label open-qty" for="open-quantity"
+                >Shares
+                <input
+                  id="open-quantity"
+                  class="quantity-input"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="100"
+                />
+              </label>
+              <div class="order-buttons open-trade-buttons">
+                <button type="button" class="buy" id="open-buy" disabled>
+                  Buy
+                </button>
+                <button type="button" class="sell" id="open-sell" disabled>
+                  Sell / Short
+                </button>
+              </div>
+              <button
+                type="button"
+                class="ghost-button"
+                id="open-close"
+                disabled
+              >
+                Close all
+              </button>
+            </div>
+            <p class="order-status" id="open-status" role="status"></p>
+            <div class="open-result" id="open-result" hidden></div>
+          </div>
+          <section class="card" aria-labelledby="open-best-heading">
+            <h2 id="open-best-heading">Your best opens</h2>
+            <table>
+              <tbody id="open-best"></tbody>
+            </table>
+            <p class="empty" id="open-best-empty">
+              No rounds yet. Anything you still hold closes at 10:00, and your
+              P&amp;L is the score.
+            </p>
+          </section>
+        </section>
         <section id="predict-view" hidden>
           <form class="card predict-form" id="predict-form" autocomplete="off">
             <label class="field-label" for="predict-symbol">Stock</label>
