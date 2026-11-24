@@ -1,3 +1,5 @@
+import { yearsUntil } from "../server/optionDates";
+import { chanceDetail, chanceOfProfit, chanceText } from "./chanceOfProfit";
 import { cell, element } from "./dom";
 import { formatMoney, formatSignedMoney } from "./format";
 import type { OptionChain, OptionQuote } from "./marketApi";
@@ -18,6 +20,7 @@ import {
   strikeProblem,
   summarize,
 } from "./optionStrategies";
+import { atmImpliedVolatility } from "./ivRank";
 import { drawProfitCurve } from "./payoffChart";
 import {
   type Account,
@@ -349,8 +352,27 @@ export function createStrategyBuilder() {
         summary.breakevens.length === 1 ? "Breakeven" : "Breakevens",
         summary.breakevens.map(formatMoney).join(" and ") || "None",
       ),
+      ...chanceStat(legs),
     );
     drawChart(legs, quantity, summary.breakevens);
+  }
+
+  /** The chance of ending with a profit, from the at-the-money IV; nothing without one. */
+  function chanceStat(legs: Leg[]): HTMLElement[] {
+    const volatility = chain ? atmImpliedVolatility(chain) : null;
+    const chance =
+      chain && volatility
+        ? chanceOfProfit(
+            legs,
+            chain.underlyingPrice,
+            volatility,
+            yearsUntil(chain.expiration, Date.now() / 1000),
+          )
+        : null;
+    if (chance === null || !volatility) return [];
+    const [label, value] = stat("Chance of profit", chanceText(chance));
+    label.title = value.title = chanceDetail(volatility);
+    return [label, value];
   }
 
   /** Redraws only when the picture would change, so hovering isn't interrupted. */

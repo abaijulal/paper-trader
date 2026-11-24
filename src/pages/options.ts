@@ -34,7 +34,8 @@ import {
   type Side,
 } from "../portfolio";
 import { expectedMove } from "../expectedMove";
-import { ivRankDetail, ivRankText } from "../ivRank";
+import { atmImpliedVolatility, ivRankDetail, ivRankText } from "../ivRank";
+import { chanceDetail, chanceOfProfit, chanceText } from "../chanceOfProfit";
 import { loadIvRank } from "../ivRankLoader";
 import { greeksLine, portfolioGreeks } from "../portfolioGreeks";
 import { createScenarioPanel } from "../scenarioPanel";
@@ -506,6 +507,9 @@ export function createOptionsPage(
       }
     }
     element("option-estimate").textContent = estimate;
+    // Only for opening a trade: closing one locks in what it made already.
+    const opening = ticketSide === "buy" ? position >= 0 : position <= 0;
+    renderChance(quote, premium, opening && quantity > 0 && premium > 0);
     drawPayoffFor(quote, premium, quantity);
     element("option-buy").textContent = position < 0 ? "Buy to close" : "Buy";
     element("option-sell").textContent =
@@ -519,6 +523,33 @@ export function createOptionsPage(
   }
 
   /** What selling `quantity` of `quote` to open would set aside, in plain words. */
+  /** "🎯 38% chance of a profit at expiration", from the contract's own IV. */
+  function renderChance(quote: OptionQuote, premium: number, show: boolean) {
+    const line = element("option-chance");
+    const volatility =
+      quote.impliedVolatility ?? (chain ? atmImpliedVolatility(chain) : null);
+    const chance =
+      show && volatility && chain
+        ? chanceOfProfit(
+            [
+              {
+                kind: quote.type,
+                side: ticketSide,
+                strike: quote.strike,
+                price: premium,
+              },
+            ],
+            chain.underlyingPrice,
+            volatility,
+            yearsUntil(quote.expiration, Date.now() / 1000),
+          )
+        : null;
+    line.hidden = chance === null;
+    if (chance === null || !volatility) return;
+    line.textContent = `🎯 ${chanceText(chance)} chance of a profit at expiration`;
+    line.title = chanceDetail(volatility);
+  }
+
   function collateralText(
     underlying: string,
     quote: OptionContract,
