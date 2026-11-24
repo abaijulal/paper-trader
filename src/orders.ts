@@ -230,6 +230,8 @@ export function moveOrder(
 }
 
 export interface OrderEvent {
+  /** The stock it's about, so a notification can open it. */
+  symbol: string;
   message: string;
   tone: "up" | "down" | "neutral";
 }
@@ -274,11 +276,13 @@ export function processOrders(
       );
       const exits = bracketText(current.positions[order.symbol] ?? {});
       events.push({
+        symbol: order.symbol,
         message: `Limit ${order.side} filled: ${order.quantity} ${order.symbol} at ${formatMoney(price)}.${exits && opening ? ` Bracket set: ${exits.toLowerCase()}.` : ""}`,
         tone: order.side === "buy" ? "up" : "down",
       });
     } catch (error) {
       events.push({
+        symbol: order.symbol,
         message: `Limit ${order.side} for ${order.symbol} cancelled: ${(error as Error).message}`,
         tone: "neutral",
       });
@@ -319,6 +323,7 @@ export function processOrders(
         ? position.takeProfit !== undefined && " Your target is cancelled."
         : position.stopLoss !== undefined && " Your stop is cancelled.";
     events.push({
+      symbol: position.symbol,
       message: `${trigger === "stop" ? (position.trail ? "Trailing stop" : "Stop loss") : "Take profit"} hit: ${long ? "sold" : "bought back"} ${shares} ${position.symbol} at ${formatMoney(price)} (${pnl >= 0 ? "+" : "−"}${formatMoney(Math.abs(pnl))}).${other || ""}`,
       tone: pnl >= 0 ? "up" : "down",
     });
@@ -332,6 +337,7 @@ export function processOrders(
         orders: current.orders.filter((order) => !stale.includes(order)),
       };
       events.push({
+        symbol: position.symbol,
         message: `Cancelled your ${closingSide} limit on ${position.symbol}: the position is closed.`,
         tone: "neutral",
       });

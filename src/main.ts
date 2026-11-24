@@ -12,6 +12,13 @@ import {
   soundForTrades,
 } from "./sounds";
 import "./style.css";
+import {
+  desktopState,
+  desktopWanted,
+  notifyDesktop,
+  permissionNow,
+  setDesktopWanted,
+} from "./desktopAlerts";
 import { element, type Page, repeat, showToast } from "./dom";
 import { createAnalysisPage } from "./pages/analysis";
 import { createFuturePage } from "./pages/future";
@@ -167,12 +174,28 @@ repeat(renderMarketStatus, 30_000);
 /** Sets off price alerts as prices arrive, wherever you are in the app. */
 onStoreChange(() => {
   const fired = alerts.check(store.prices, Date.now());
-  for (const alert of fired) showToast(firedMessage(alert), "neutral");
+  for (const alert of fired) {
+    showToast(firedMessage(alert), "neutral");
+    notifyDesktop(
+      `${alert.symbol} price alert`,
+      firedMessage(alert),
+      `price-${alert.id}-${alert.fires ?? 1}`,
+      () => openSymbol(alert.symbol),
+    );
+  }
   if (fired.length > 0) playSound("alert");
 });
 
 /** Announces automatic fills (limit orders, stops, targets) wherever you are in the app. */
-onOrderEvent((event) => showToast(event.message, event.tone));
+onOrderEvent((event) => {
+  showToast(event.message, event.tone);
+  notifyDesktop(
+    `${event.symbol} order`,
+    event.message,
+    `order-${event.symbol}-${Date.now()}`,
+    () => openSymbol(event.symbol),
+  );
+});
 
 const ORDER_WATCH_MS = 4000;
 
@@ -217,6 +240,12 @@ repeat(() => {
     const fired = indicatorAlerts.check(closes, Date.now());
     for (const alert of fired) {
       showToast(indicatorFiredMessage(alert), "neutral");
+      notifyDesktop(
+        `${alert.symbol} indicator alert`,
+        indicatorFiredMessage(alert),
+        `indicator-${alert.id}-${alert.fires ?? 1}`,
+        () => openSymbol(alert.symbol),
+      );
     }
     if (fired.length > 0) playSound("alert");
   });
@@ -246,6 +275,49 @@ soundButton.addEventListener("click", () => {
   playSound("fill");
 });
 showSoundState();
+
+// Desktop alerts: pop-up notifications while the app is out of sight, with a switch next to Sound.
+const desktopButton = element("desktop-alerts-button");
+function showDesktopState() {
+  const state = desktopState(desktopWanted(localStorage), permissionNow());
+  desktopButton.hidden = state === "unsupported";
+  desktopButton.setAttribute("aria-pressed", String(state === "on"));
+  desktopButton.textContent =
+    state === "on"
+      ? "Desktop alerts on"
+      : state === "blocked"
+        ? "Desktop alerts blocked"
+        : "Desktop alerts off";
+}
+desktopButton.addEventListener("click", async () => {
+  const state = desktopState(desktopWanted(localStorage), permissionNow());
+  if (state === "blocked") {
+    showDesktopState();
+    showToast(
+      "Your browser blocks notifications for this site. Allow them in the site settings (the icon left of the address), then click again.",
+      "neutral",
+    );
+    return;
+  }
+  if (state === "on") {
+    setDesktopWanted(localStorage, false);
+    showDesktopState();
+    showToast("Desktop alerts off.", "neutral");
+    return;
+  }
+  // Browsers only ask for permission after a click, so ask here.
+  if (permissionNow() === "default") await Notification.requestPermission();
+  const allowed = permissionNow() === "granted";
+  setDesktopWanted(localStorage, allowed);
+  showDesktopState();
+  showToast(
+    allowed
+      ? "Desktop alerts on: alerts and automatic fills pop up while the app is in another tab or window."
+      : "Notifications weren't allowed, so desktop alerts stay off.",
+    "neutral",
+  );
+});
+showDesktopState();
 let soundTrades = store.account.trades;
 onStoreChange(() => {
   if (store.account.trades === soundTrades) return;
