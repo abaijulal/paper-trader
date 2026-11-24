@@ -1014,6 +1014,52 @@
             </div>
           </section>
           <section
+            class="card challenge-card"
+            id="challenge-card"
+            aria-labelledby="challenge-heading"
+          >
+            <div class="card-header">
+              <h2 id="challenge-heading">
+                Prop firm challenge
+                <span class="muted" id="challenge-subtitle"></span>
+              </h2>
+              <button
+                type="button"
+                class="ghost-button"
+                id="challenge-give-up"
+                hidden
+              >
+                End challenge
+              </button>
+            </div>
+            <div id="challenge-setup">
+              <p class="muted challenge-intro">
+                Firms that fund traders make them pass a test like this first:
+                hit a profit target without breaking the loss limits. It runs on
+                this paper account from its value when you start.
+              </p>
+              <div class="challenge-levels" id="challenge-levels"></div>
+            </div>
+            <div id="challenge-live" hidden>
+              <p class="challenge-banner" id="challenge-banner" hidden></p>
+              <ul class="goal-list" id="challenge-rules"></ul>
+              <button
+                type="button"
+                class="ghost-button"
+                id="challenge-again"
+                hidden
+              >
+                Start another
+              </button>
+            </div>
+            <details class="challenge-past" id="challenge-past" hidden>
+              <summary>Past challenges</summary>
+              <table>
+                <tbody id="challenge-history"></tbody>
+              </table>
+            </details>
+          </section>
+          <section
             class="card weekly-review"
             id="weekly-review"
             aria-labelledby="weekly-review-heading"

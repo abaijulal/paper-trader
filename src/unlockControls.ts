@@ -44,6 +44,7 @@ const FEATURE_TIERS: Array<{ selector: string; closest?: string; tier: Tier }> =
     { selector: "#tab-alerts", tier: 3 },
     { selector: "#lines-button", closest: ".tool-group", tier: 3 },
     { selector: "#weekly-review", tier: 3 },
+    { selector: "#challenge-card", tier: 3 },
     { selector: "#daily-plan", tier: 3 },
     // Level 4: explorer
     { selector: "#compare-button", closest: ".lines-tool", tier: 4 },

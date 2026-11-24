@@ -33,6 +33,7 @@ const PER_ACCOUNT_KEYS = [
   "paper-equity-v1",
   "paper-analysis-v1",
   "paper-goals-v1",
+  "paper-challenge-v1",
 ] as const;
 
 export type PerAccountKey = (typeof PER_ACCOUNT_KEYS)[number];
