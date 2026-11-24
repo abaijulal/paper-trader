@@ -32,7 +32,7 @@ describe("trade analysis route", () => {
     expect(result.status).toBe(503);
     expect(result.body).toEqual({
       error:
-        "AI isn't connected yet: add a GEMINI_API_KEY to the .env file and restart the app.",
+        "AI isn't connected yet: add a GEMINI_API_KEY (in .env on your computer, or in the host's environment variables online), then restart or redeploy.",
     });
   });
 });

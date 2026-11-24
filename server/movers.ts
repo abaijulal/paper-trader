@@ -1,5 +1,9 @@
 import { fetchJson } from "./http.js";
-import { errorResult, type JsonFetcher, type RouteResult } from "./marketData.js";
+import {
+  errorResult,
+  type JsonFetcher,
+  type RouteResult,
+} from "./marketData.js";
 
 /** One stock on a movers list. */
 export interface Mover {

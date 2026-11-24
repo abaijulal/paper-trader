@@ -164,7 +164,7 @@ export function handleScoreNewsRequest(
     const headlines = readHeadlines(rawBody);
     if (!hasApiKey(apiKey)) {
       throw new ApiError(
-        "AI isn't connected yet: add a GEMINI_API_KEY to the .env file and restart the app.",
+        "AI isn't connected yet: add a GEMINI_API_KEY (in .env on your computer, or in the host's environment variables online), then restart or redeploy.",
         503,
       );
     }
