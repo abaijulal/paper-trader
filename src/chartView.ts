@@ -16,6 +16,14 @@ import {
 } from "./chartIndicators";
 import { type FibDrawing, fibonacciLevels } from "./fibonacci";
 import type { Candle } from "./marketApi";
+import {
+  heikinAshi,
+  nextHeikinAshi,
+  type SmoothedCandle,
+} from "./volumeProfile";
+
+/** Plain candles, or Heikin-Ashi's smoothed ones. */
+export type CandleStyle = "candles" | "heikinAshi";
 
 const UP = "#26a69a";
 const DOWN = "#ef5350";
@@ -124,6 +132,11 @@ export function createCandleChart(
   let lastTime = 0;
   /** Every candle shown, oldest first, so indicators can be recalculated. */
   let history: Candle[] = [];
+  let candleStyle: CandleStyle = "candles";
+  /** Heikin-Ashi candles matching `history`, while that style is on. */
+  let smoothed: SmoothedCandle[] = [];
+  /** Heikin-Ashi prices aren't real, so this line marks the real last price. */
+  let realPriceLine: IPriceLine | null = null;
   const indicators = createIndicatorLayer(chart, candles, volume);
   let pendingPick: ((point: PickedPoint | null) => void) | null = null;
   /** Trend lines and flat lines the trader drew. */
@@ -257,7 +270,7 @@ export function createCandleChart(
     resolve?.(point);
   }
 
-  const toBar = (candle: Candle) => ({
+  const toBar = (candle: SmoothedCandle) => ({
     time: candle.time as UTCTimestamp,
     open: candle.open,
     high: candle.high,
@@ -273,12 +286,53 @@ export function createCandleChart(
         : "rgba(239,83,80,0.4)",
   });
 
+  /** In Heikin-Ashi, hides the smoothed last price and shows the real one instead. */
+  function syncRealPrice() {
+    const last = history[history.length - 1];
+    const smoothing = candleStyle === "heikinAshi" && last !== undefined;
+    candles.applyOptions({
+      lastValueVisible: !smoothing,
+      priceLineVisible: !smoothing,
+    });
+    if (!smoothing) {
+      if (realPriceLine) candles.removePriceLine(realPriceLine);
+      realPriceLine = null;
+      return;
+    }
+    const options = {
+      price: last.close,
+      color: last.close >= last.open ? UP : DOWN,
+    };
+    if (realPriceLine) realPriceLine.applyOptions(options);
+    else {
+      realPriceLine = candles.createPriceLine({
+        ...options,
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: "",
+      });
+    }
+  }
+
+  /** Draws every candle in the current style. */
+  function drawCandles() {
+    if (candleStyle === "heikinAshi") {
+      smoothed = heikinAshi(history);
+      candles.setData(smoothed.map(toBar));
+    } else {
+      smoothed = [];
+      candles.setData(history.map(toBar));
+    }
+    syncRealPrice();
+  }
+
   return {
     /** Replaces everything, for a new symbol or timeframe. */
     show(data: Candle[]) {
-      candles.setData(data.map(toBar));
-      volume.setData(data.map(toVolume));
       history = [...data];
+      drawCandles();
+      volume.setData(data.map(toVolume));
       lastTime = data[data.length - 1]?.time ?? 0;
       indicators.setCandles(history);
       chart.timeScale().fitContent();
@@ -288,7 +342,6 @@ export function createCandleChart(
     update(data: Candle[]) {
       for (const candle of data) {
         if (candle.time >= lastTime) {
-          candles.update(toBar(candle));
           volume.update(toVolume(candle));
           if (candle.time === lastTime && history.length > 0) {
             history[history.length - 1] = candle;
@@ -296,9 +349,25 @@ export function createCandleChart(
             history.push(candle);
           }
           lastTime = candle.time;
+          if (candleStyle === "heikinAshi") {
+            const index = history.length - 1;
+            smoothed[index] = nextHeikinAshi(smoothed[index - 1], candle);
+            smoothed.length = index + 1;
+            candles.update(toBar(smoothed[index]));
+          } else {
+            candles.update(toBar(candle));
+          }
         }
       }
+      syncRealPrice();
       indicators.setCandles(history);
+    },
+
+    /** Switches between plain and Heikin-Ashi candles, keeping the zoom. */
+    setCandleStyle(style: CandleStyle) {
+      if (style === candleStyle) return;
+      candleStyle = style;
+      if (history.length > 0) drawCandles();
     },
 
     /** Shows the chosen indicators (moving averages, bands, RSI, MACD…). */

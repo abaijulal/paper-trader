@@ -1,4 +1,5 @@
 import { gateChartTools } from "../chartGate";
+import { createCandleStyleControls } from "../candleStyleControls";
 import { createCandleChart } from "../chartView";
 import { createCompareControls } from "../compareControls";
 import { createMiniCharts } from "../miniCharts";
@@ -74,6 +75,7 @@ export function createTradePage(
   const minis = createMiniCharts((next) => void loadView(next, timeframe));
   const ticket = createOrderTicket(chart, () => current);
   const indicators = createIndicatorControls(chart);
+  createCandleStyleControls(chart);
   const replay = createReplayControls(chart, {
     symbol: () => symbol,
     onEnter() {

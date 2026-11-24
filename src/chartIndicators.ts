@@ -10,6 +10,8 @@ import type {
 import { bollinger, ema, macd, rsi, sma, vwap } from "./indicators";
 import type { Candle } from "./marketApi";
 import { findPatterns } from "./patterns";
+import { volumeProfile } from "./volumeProfile";
+import { VolumeProfileOverlay } from "./volumeProfileOverlay";
 
 export type IndicatorId =
   | "sma20"
@@ -21,7 +23,8 @@ export type IndicatorId =
   | "vwap"
   | "rsi"
   | "macd"
-  | "patterns";
+  | "patterns"
+  | "volumeProfile";
 
 export const INDICATORS: Array<{
   id: IndicatorId;
@@ -46,6 +49,11 @@ export const INDICATORS: Array<{
     name: "Candle patterns",
     about: "Labels 17 patterns: hammers, engulfing, stars, harami, and more",
   },
+  {
+    id: "volumeProfile",
+    name: "Volume profile",
+    about: "Shares traded at each price, for the candles in view",
+  },
 ];
 
 const COLORS: Record<string, string> = {
@@ -60,6 +68,7 @@ const COLORS: Record<string, string> = {
   macd: "#2962ff",
   signal: "#ff9800",
   patterns: "#787b86",
+  volumeProfile: "#f0b90b",
 };
 
 /** How many of the newest patterns get a text label on the chart. */
@@ -103,6 +112,8 @@ export function createIndicatorLayer(
   let enabled: IndicatorId[] = [];
   let candles: Candle[] = [];
   const drawn = new Map<IndicatorId, Series[]>();
+  const profile = new VolumeProfileOverlay(() => candles);
+  let profileShown = false;
 
   const line = (color: string, priceScaleId?: string, width: 1 | 2 = 2) =>
     chart.addLineSeries({
@@ -115,8 +126,9 @@ export function createIndicatorLayer(
     });
 
   function create(id: IndicatorId): Series[] {
-    // Patterns are markers on the candles themselves, not a series of their own.
-    if (id === "patterns") return [];
+    // Patterns are markers on the candles and the volume profile is drawn
+    // behind them, so neither is a series of its own.
+    if (id === "patterns" || id === "volumeProfile") return [];
     if (id === "bollinger") {
       return [
         line(COLORS.bollinger, undefined, 1),
@@ -218,9 +230,20 @@ export function createIndicatorLayer(
     candleSeries.setMarkers(markers);
   }
 
+  function drawProfile() {
+    const wanted = enabled.includes("volumeProfile");
+    if (wanted !== profileShown) {
+      if (wanted) candleSeries.attachPrimitive(profile);
+      else candleSeries.detachPrimitive(profile);
+      profileShown = wanted;
+    }
+    profile.refresh();
+  }
+
   function draw() {
     const closes = candles.map((candle) => candle.close);
     drawPatterns();
+    drawProfile();
     for (const id of enabled) {
       const series = drawn.get(id);
       if (!series) continue;
@@ -329,6 +352,19 @@ export function createIndicatorLayer(
             value: latest
               ? `last: ${latest.name} (${latest.bias})`
               : "none in view",
+          };
+        }
+        if (id === "volumeProfile") {
+          // Before the first redraw, measure all the candles.
+          const shown = profile.profile ?? volumeProfile(candles);
+          return {
+            name,
+            color,
+            value: shown
+              ? `most traded ≈ ${price(shown.peakPrice)}`
+              : candles.length === 0
+                ? "—"
+                : "no volume data",
           };
         }
         if (id === "rsi") {

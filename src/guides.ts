@@ -96,6 +96,13 @@ export const INDICATOR_GUIDES: Record<IndicatorId, Guide> = {
     "Patterns matter most at a level you already care about, like a hammer right on the SMA 50 or a Fib line after a drop.",
     "A pattern alone is a weak signal. Wait for the next candle to confirm it before trading.",
   ),
+  volumeProfile: indicatorGuide(
+    "Volume profile",
+    "Bars on the right edge of the chart showing how many shares traded at each price, counting only the candles you can see. The longest bar, in yellow with a dashed line, is the price where the most trading happened.",
+    "Long bars are prices many traders bought or sold at, so they care about them. Short bars are thin spots: prices the stock passed through quickly. Zoom or scroll and the bars follow what's on screen.",
+    "Traders watch the busiest prices as support and resistance: a falling stock often slows at a long bar, and a stock that breaks through a thin spot often moves fast to the next long bar.",
+    "Each candle's volume is spread evenly over its high-to-low range, since the data doesn't say exactly where each trade happened. With only a few candles in view the bars mean little.",
+  ),
 };
 
 export type OrderTerm =
