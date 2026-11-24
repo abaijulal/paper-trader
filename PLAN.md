@@ -169,6 +169,7 @@ It is for Advait first, to practice trading and learn techniques. A classmate ca
 - 2026-11-24: Trend strip on Trade, under the toolbar: 5m, 1h, and 1D each read ▲ Up (price above its rising 20-candle average, which is above the 50; rising means at least 0.05% over 5 candles), ▼ Down, or ◆ Sideways, with All up / All down / Mixed; hover explains why. Checked by Claude on AAPL: the daily 20 and 50 averages ($348.34, $341.54) and slope matched a separate Python calculation. Advait tried it on 11/24.
 - 2026-11-24: Earnings & events flags (Indicators): E flags above earnings reaction days with the move, and Fed, CPI, and Jobs flags below; a report on a market holiday shows on the next trading day (the Good Friday jobs report). Added the earlier 2026 Fed, CPI, and jobs dates from the official Fed and BLS schedules. Checked by Claude on AAPL 1D: 33 flags, matching the dates in range. Advait tried it on 11/24.
 - 2026-11-24: Anchored VWAP (Lines → Anchored VWAP, click a candle): the volume-weighted average price since that candle, up to 3 per stock, saved; Delete all removes them; on candles that start after the anchor the legend says so instead of drawing a wrong line. Checked by Claude: AAPL from Jun 29 = $327.92, matching Python. 26 new tests across the three; 12 planted bugs all caught after two tests were added; 715 tests pass. Advait tried it on 11/24.
+- 2026-11-24: Green and red streaks in Trade → About (Advait saw a preview with AAPL's real data first): how many days in a row the stock closed up or down; after every past streak of that length over 5 years, how often the next day closed higher and the average move 5 days later, with a verdict; two columns of bars for 1–7-day green and red streaks, today's outlined, rows seen fewer than 20 times greyed. Checked by Claude: AAPL up 2 days, 175 past times, 52% next day higher, +0.37% after 5 days, and all 14 rows matching a separate Python calculation. 7 of 8 planted bugs caught (the eighth changes nothing). 723 tests pass. Advait tried it on 11/24.
 
 ## Next
 
@@ -195,7 +196,7 @@ Next time:
 3. Advait tries Ideas and Sentiment.
 4. Host on Vercel so classmates can open a link (needs Node 22 and a Vercel account).
 
-Later ideas: a softer "partly the same bet" warning for pairs between 0.5 and 0.7 on the Home correlation card (11/24: single big tech stocks only reached 0.15–0.48 over 3 months, so 0.7 mostly flags funds), a real name, a share card for a trade or the weekly review.
+Later ideas: the Trade tabs under the chart (Positions … About) get squeezed to a thin strip with the watchlist overlapping at about 700 px wide (seen 11/24; already there before the streaks), a softer "partly the same bet" warning for pairs between 0.5 and 0.7 on the Home correlation card (11/24: single big tech stocks only reached 0.15–0.48 over 3 months, so 0.7 mostly flags funds), a real name, a share card for a trade or the weekly review.
 
 ## Validation plan
 
@@ -394,6 +395,7 @@ What it can't check: CI is only as good as the tests it runs. Planting bugs (see
 - **2026-11-24: Trade the open reuses bar replay's practice account.** Advait approved auto-play at one candle a second (over step by step). It's a Practice mode, like Predict, with its own screen; it keeps only the last hour before the open so the 30 minutes fill the chart.
 - **2026-11-24: The prop firm challenge runs on the current account and keeps its own record.** Advait chose three levels and the current account (switch accounts first for a clean one) over a new Challenge account. Claude's choice: the challenge saves its highest value and each day's starting value as it goes, since the account's value history keeps only about 5,000 points (a few days); rules are checked in time order so whichever is reached first decides.
 - **2026-11-24: Trend strip, event flags, and anchored VWAP.** Advait chose the strip under the toolbar, looking up this year's earlier Fed, CPI, and jobs dates (from federalreserve.gov and bls.gov), and up to 3 anchored VWAPs in the Lines menu. Claude's choices: a minimum slope so a flat zigzag isn't called a trend, holiday reports moved to the next trading day, and no anchored VWAP drawn when its start is before the loaded candles.
+- **2026-11-24: Streaks are shown as a reality check, not a signal.** Advait put them in the About tab. The real data showed streaks are mostly a coin flip, and the most striking row (89% after 6 green days) came from only 9 cases, so Claude greys out rows seen fewer than 20 times and labels the verdict plainly.
 
 ## Problems
 
