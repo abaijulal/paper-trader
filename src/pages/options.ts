@@ -34,6 +34,8 @@ import {
   type Side,
 } from "../portfolio";
 import { expectedMove } from "../expectedMove";
+import { ivRankDetail, ivRankText } from "../ivRank";
+import { loadIvRank } from "../ivRankLoader";
 import { greeksLine, portfolioGreeks } from "../portfolioGreeks";
 import { createScenarioPanel } from "../scenarioPanel";
 import { moveSentence } from "../expectedMoveLoader";
@@ -98,6 +100,8 @@ export function createOptionsPage(
   let view: "chain" | "builder" = "chain";
   const chainWrap = element("chain-wrap");
   const message = element("chain-message");
+  /** The stock the IV rank strip describes, so it loads once per stock. */
+  let ivSymbol = "";
 
   // ---------- Loading ----------
 
@@ -158,6 +162,7 @@ export function createOptionsPage(
     }
     recordHeldMarks(next);
     renderHeader(previousSpot);
+    if (next.symbol !== ivSymbol) void renderIvRank(next.symbol);
     renderExpirations();
     renderChain();
     renderTicket();
@@ -215,6 +220,21 @@ export function createOptionsPage(
       chain.source === "live"
         ? "Real bids and asks from Yahoo Finance"
         : "Black-Scholes prices from the stock's own volatility over the past year";
+  }
+
+  /** The IV rank strip: are this stock's options cheap or expensive right now? */
+  async function renderIvRank(forSymbol: string) {
+    ivSymbol = forSymbol;
+    const strip = element("options-iv");
+    strip.hidden = true;
+    const rank = await loadIvRank(forSymbol);
+    if (forSymbol !== ivSymbol || !rank) return;
+    element("options-iv-text").textContent = ivRankText(rank);
+    const marker = element("options-iv-marker");
+    marker.style.left = `${rank.rank}%`;
+    strip.dataset.verdict = rank.verdict;
+    strip.title = ivRankDetail(rank);
+    strip.hidden = false;
   }
 
   function renderExpirations() {

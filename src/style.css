@@ -6927,3 +6927,49 @@ td.trade-why {
     scroll-margin-top: 72px;
   }
 }
+
+/* IV rank strip on Options: a 0–100 bar with a marker, cheap to expensive. */
+.iv-rank {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.iv-rank[hidden] {
+  display: none;
+}
+
+.iv-rank-bar {
+  position: relative;
+  flex: 0 0 120px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--up) 0 30%,
+    var(--muted) 30% 70%,
+    var(--down) 70% 100%
+  );
+}
+
+.iv-rank-marker {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 14px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.iv-rank[data-verdict="cheap"] #options-iv-text {
+  color: var(--up);
+}
+
+.iv-rank[data-verdict="expensive"] #options-iv-text {
+  color: var(--down);
+}
