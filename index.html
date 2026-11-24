@@ -1003,6 +1003,36 @@
             </div>
           </section>
 
+          <section
+            class="card correlation-card"
+            id="correlation-card"
+            aria-labelledby="correlation-heading"
+          >
+            <div class="card-header">
+              <h2 id="correlation-heading">How your positions move together</h2>
+              <span
+                class="muted"
+                title="Compares each stock's daily moves over the last 3 months. Shorts and puts count as bets on a fall."
+                >Daily moves, last 3 months</span
+              >
+            </div>
+            <div class="correlation-summary" id="correlation-summary"></div>
+            <div class="table-scroll">
+              <table
+                class="correlation-grid"
+                id="correlation-grid"
+                hidden
+              ></table>
+            </div>
+            <p class="muted correlation-key" id="correlation-key" hidden>
+              1 = always move together, 0 = unrelated, −1 = always opposite.
+              <span class="key-same">Red</span>: win and lose together.
+              <span class="key-hedge">Blue</span>: one tends to gain when the
+              other loses.
+            </p>
+            <p class="empty" id="correlation-empty">Loading…</p>
+          </section>
+
           <section class="card" aria-labelledby="home-trades-heading">
             <div class="card-header">
               <h2 id="home-trades-heading">Recent trades</h2>

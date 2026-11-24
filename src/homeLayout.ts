@@ -16,6 +16,11 @@ export const HOME_CARDS = [
   },
   { id: "positions", name: "Your positions", selector: ".home-positions" },
   {
+    id: "correlation",
+    name: "How your positions move together",
+    selector: "#correlation-card",
+  },
+  {
     id: "trades",
     name: "Recent trades",
     selector: '[aria-labelledby="home-trades-heading"]',

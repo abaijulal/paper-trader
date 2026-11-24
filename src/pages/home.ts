@@ -43,6 +43,7 @@ import { createDailyRecapCard } from "../dailyRecapCard";
 import { createGoalsCard } from "../goalsCard";
 import { createWeeklyReviewCard } from "../weeklyReviewCard";
 import { createEarningsCard } from "../earningsCard";
+import { createCorrelationCard } from "../correlationCard";
 
 const HOME_POLL_MS = 3000;
 const shortTimeFormat = new Intl.DateTimeFormat(undefined, {
@@ -77,6 +78,7 @@ export function createHomePage(
   const economic = createEconomicCard();
   createHomeLayoutControls();
   const earnings = createEarningsCard(openSymbol);
+  const correlation = createCorrelationCard(openSymbol);
   const equityChart = createChart(element("equity-chart"), {
     autoSize: true,
     layout: {
@@ -310,6 +312,7 @@ export function createHomePage(
     renderIndexes();
     renderPositions();
     renderRecentTrades();
+    correlation.refresh();
   }
 
   onStoreChange(render);
@@ -318,6 +321,7 @@ export function createHomePage(
     show() {
       visible = true;
       chartedSnapshots = -1;
+      correlation.reset();
       render();
       earnings.refresh();
       const stopQuotes = repeat(() => void poll(), HOME_POLL_MS);

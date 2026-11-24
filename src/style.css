@@ -6973,3 +6973,67 @@ td.trade-why {
 .iv-rank[data-verdict="expensive"] #options-iv-text {
   color: var(--down);
 }
+
+/* How your positions move together (Home): full width so the grid fits. */
+.correlation-card {
+  grid-column: 1 / -1;
+}
+
+.correlation-summary p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.correlation-grid {
+  width: auto;
+  margin-top: 4px;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.correlation-grid th,
+.correlation-grid td {
+  padding: 6px 10px;
+  border: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.correlation-grid td {
+  border-radius: 4px;
+  background: rgba(120, 123, 134, 0.12);
+}
+
+.correlation-grid td.self {
+  color: var(--muted);
+  background: transparent;
+}
+
+.correlation-grid td.same-bet {
+  background: rgba(239, 83, 80, calc(var(--strength) * 0.45));
+}
+
+.correlation-grid td.hedge {
+  background: rgba(41, 98, 255, calc(var(--strength) * 0.45));
+}
+
+.correlation-key {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.correlation-key[hidden] {
+  display: none;
+}
+
+.correlation-key .key-same {
+  color: var(--down);
+  font-weight: 600;
+}
+
+.correlation-key .key-hedge {
+  color: #5b8cff;
+  font-weight: 600;
+}
