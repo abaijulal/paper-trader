@@ -7367,3 +7367,113 @@ td.trade-why {
 .trend-verdict {
   margin-left: auto;
 }
+
+/* ---------- Green and red streaks (Trade → About) ---------- */
+.about-streaks {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.about-streaks-title {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.about-streaks > p {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.streak-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.streak-tiles div {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(120, 123, 134, 0.1);
+}
+
+.streak-tiles dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.streak-tiles dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.streak-column h4 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.streak-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 86px;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-row.thin {
+  color: var(--muted);
+}
+
+.streak-bar {
+  position: relative;
+  height: 12px;
+  border-radius: 3px;
+  background: rgba(120, 123, 134, 0.14);
+  cursor: help;
+}
+
+.streak-bar.now {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.streak-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+}
+
+.streak-bar span.up {
+  background: var(--up);
+}
+
+.streak-bar span.down {
+  background: var(--down);
+}
+
+.streak-row.thin .streak-bar span {
+  background: var(--muted);
+  opacity: 0.6;
+}
+
+.streak-bar i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  border-left: 1px dashed var(--muted);
+}

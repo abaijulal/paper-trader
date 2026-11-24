@@ -17,6 +17,7 @@ import {
   rangeText,
 } from "./stockInfo";
 import { store } from "./store";
+import { streaksSection } from "./streaksSection";
 
 const percent = (fraction: number) => `${(fraction * 100).toFixed(2)}%`;
 
@@ -139,6 +140,7 @@ export function createStockInfoPanel(currentSymbol: () => string) {
     const range = rangeBar(info, price);
     if (range) parts.push(range);
     parts.push(moveLine(info.symbol));
+    parts.push(streaksSection(info.symbol, () => shown === info.symbol));
     parts.push(stats);
     if (info.summary) {
       const summary = document.createElement("p");
