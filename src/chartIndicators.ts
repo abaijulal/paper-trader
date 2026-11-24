@@ -9,6 +9,9 @@ import type {
 } from "lightweight-charts";
 import { bollinger, ema, macd, rsi, sma, vwap } from "./indicators";
 import type { Candle } from "./marketApi";
+import { eventMarkers } from "./chartEvents";
+import { ECONOMIC_EVENTS } from "./economicCalendar";
+import type { EarningsMove } from "./marketApi";
 import { findPatterns } from "./patterns";
 import { volumeProfile } from "./volumeProfile";
 import { VolumeProfileOverlay } from "./volumeProfileOverlay";
@@ -24,6 +27,7 @@ export type IndicatorId =
   | "rsi"
   | "macd"
   | "patterns"
+  | "events"
   | "volumeProfile";
 
 export const INDICATORS: Array<{
@@ -50,6 +54,11 @@ export const INDICATORS: Array<{
     about: "Labels 17 patterns: hammers, engulfing, stars, harami, and more",
   },
   {
+    id: "events",
+    name: "Earnings & events",
+    about: "Flags past earnings (E) and Fed, CPI, and jobs days",
+  },
+  {
     id: "volumeProfile",
     name: "Volume profile",
     about: "Shares traded at each price, for the candles in view",
@@ -69,6 +78,7 @@ const COLORS: Record<string, string> = {
   signal: "#ff9800",
   patterns: "#787b86",
   volumeProfile: "#f0b90b",
+  events: "#ff9800",
 };
 
 /** How many of the newest patterns get a text label on the chart. */
@@ -113,6 +123,8 @@ export function createIndicatorLayer(
   let candles: Candle[] = [];
   const drawn = new Map<IndicatorId, Series[]>();
   const profile = new VolumeProfileOverlay(() => candles);
+  /** The shown stock's past earnings reactions, for the event flags. */
+  let earnings: EarningsMove[] = [];
   let profileShown = false;
 
   const line = (color: string, priceScaleId?: string, width: 1 | 2 = 2) =>
@@ -128,7 +140,9 @@ export function createIndicatorLayer(
   function create(id: IndicatorId): Series[] {
     // Patterns are markers on the candles and the volume profile is drawn
     // behind them, so neither is a series of its own.
-    if (id === "patterns" || id === "volumeProfile") return [];
+    if (id === "patterns" || id === "volumeProfile" || id === "events") {
+      return [];
+    }
     if (id === "bollinger") {
       return [
         line(COLORS.bollinger, undefined, 1),
@@ -200,12 +214,9 @@ export function createIndicatorLayer(
     candles[candles.length - 1].time - candles[candles.length - 2].time <
       20 * 3600;
 
-  function drawPatterns() {
-    if (!enabled.includes("patterns")) {
-      candleSeries.setMarkers([]);
-      return;
-    }
-    const found = findPatterns(candles);
+  /** Pattern labels and event flags share the candles' markers, so they're drawn together. */
+  function drawMarkers() {
+    const found = enabled.includes("patterns") ? findPatterns(candles) : [];
     const markers: SeriesMarker<UTCTimestamp>[] = found.map(
       (pattern, position) => ({
         time: candles[pattern.index].time as UTCTimestamp,
@@ -227,7 +238,12 @@ export function createIndicatorLayer(
         size: pattern.bias === "neutral" ? 0.5 : 1,
       }),
     );
-    candleSeries.setMarkers(markers);
+    const events = enabled.includes("events")
+      ? eventMarkers(candles, earnings, ECONOMIC_EVENTS).markers
+      : [];
+    candleSeries.setMarkers(
+      [...markers, ...events].sort((a, b) => a.time - b.time),
+    );
   }
 
   function drawProfile() {
@@ -242,7 +258,7 @@ export function createIndicatorLayer(
 
   function draw() {
     const closes = candles.map((candle) => candle.close);
-    drawPatterns();
+    drawMarkers();
     drawProfile();
     for (const id of enabled) {
       const series = drawn.get(id);
@@ -299,6 +315,12 @@ export function createIndicatorLayer(
       draw();
     },
 
+    /** The shown stock's past earnings reactions (empty for funds or before they load). */
+    setEarnings(next: EarningsMove[]) {
+      earnings = next;
+      drawMarkers();
+    },
+
     setCandles(next: Candle[]) {
       candles = next;
       draw();
@@ -351,6 +373,19 @@ export function createIndicatorLayer(
             color,
             value: latest
               ? `last: ${latest.name} (${latest.bias})`
+              : "none in view",
+          };
+        }
+        if (id === "events") {
+          const { flags } = eventMarkers(candles, earnings, ECONOMIC_EVENTS);
+          const lastEarnings = [...flags]
+            .reverse()
+            .find((flag) => flag.label.startsWith("E "));
+          return {
+            name,
+            color,
+            value: flags.length
+              ? `${flags.length} in view${lastEarnings ? ` · last earnings ${lastEarnings.label.slice(2)} on ${lastEarnings.date.slice(5)}` : ""}`
               : "none in view",
           };
         }

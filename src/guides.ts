@@ -96,6 +96,13 @@ export const INDICATOR_GUIDES: Record<IndicatorId, Guide> = {
     "Patterns matter most at a level you already care about, like a hammer right on the SMA 50 or a Fib line after a drop.",
     "A pattern alone is a weak signal. Wait for the next candle to confirm it before trading.",
   ),
+  events: indicatorGuide(
+    "Earnings & events",
+    "Flags on the chart for the big scheduled news: an E above each day a stock moved on its earnings report (with how much it moved), and Fed, CPI, and Jobs flags below the days those reports came out.",
+    "A big candle with a flag on it was probably caused by that news, not by the chart pattern. Several big E moves in a row mean the stock usually jumps on earnings.",
+    "Traders look back at how a stock reacted to past reports before holding it through the next one, and many avoid opening new trades right before a Fed decision or CPI report.",
+    "The E flag sits on the first day of trading after the report, which for an after-the-close report is the next morning. Funds like SPY have no earnings, only the economic flags. Fed, CPI, and jobs dates go back to January 2026.",
+  ),
   volumeProfile: indicatorGuide(
     "Volume profile",
     "Bars on the right edge of the chart showing how many shares traded at each price, counting only the candles you can see. The longest bar, in yellow with a dashed line, is the price where the most trading happened.",

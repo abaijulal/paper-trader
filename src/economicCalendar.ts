@@ -16,8 +16,17 @@ export interface EconomicEvent {
  * (federalreserve.gov/monetarypolicy/fomccalendars.htm) and the Bureau of Labor
  * Statistics (bls.gov/schedule/news_release/cpi.htm and empsit.htm). They run
  * through December 2027; add the next year's dates when they're published.
+ * The earlier 2026 dates (for the chart's event flags) were added 2026-11-24
+ * from the same Fed page and bls.gov/schedule/2026/home.htm.
  */
 const FED_DECISIONS: [date: string, projections: boolean][] = [
+  ["2026-01-28", false],
+  ["2026-03-18", true],
+  ["2026-04-29", false],
+  ["2026-06-17", true],
+  ["2026-07-29", false],
+  ["2026-09-16", true],
+  ["2026-10-28", false],
   ["2026-12-09", true],
   ["2027-01-27", false],
   ["2027-03-17", false],
@@ -31,6 +40,16 @@ const FED_DECISIONS: [date: string, projections: boolean][] = [
 
 /** Release date and the month the numbers describe. */
 const CPI_RELEASES: [date: string, month: string][] = [
+  ["2026-01-13", "December"],
+  ["2026-02-13", "January"],
+  ["2026-03-11", "February"],
+  ["2026-04-10", "March"],
+  ["2026-05-12", "April"],
+  ["2026-06-10", "May"],
+  ["2026-07-14", "June"],
+  ["2026-08-12", "July"],
+  ["2026-09-11", "August"],
+  ["2026-10-14", "September"],
   ["2026-11-10", "October"],
   ["2026-12-10", "November"],
   ["2027-01-13", "December"],
@@ -48,6 +67,16 @@ const CPI_RELEASES: [date: string, month: string][] = [
 ];
 
 const JOBS_RELEASES: [date: string, month: string][] = [
+  ["2026-01-09", "December"],
+  ["2026-02-11", "January"],
+  ["2026-03-06", "February"],
+  ["2026-04-03", "March"],
+  ["2026-05-08", "April"],
+  ["2026-06-05", "May"],
+  ["2026-07-02", "June"],
+  ["2026-08-07", "July"],
+  ["2026-09-04", "August"],
+  ["2026-10-02", "September"],
   ["2026-11-06", "October"],
   ["2026-12-04", "November"],
   ["2027-01-08", "December"],

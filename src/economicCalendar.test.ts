@@ -22,8 +22,11 @@ describe("economic calendar", () => {
 
   it("puts jobs reports on Fridays and Fed decisions mid-week", () => {
     const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
+    // BLS's 2026 schedule put the January jobs report on Wednesday, Feb 11,
+    // and June's on Thursday, July 2 (Friday, July 3 was the July 4 holiday).
+    const offFriday = ["2026-02-11", "2026-07-02"];
     for (const event of ECONOMIC_EVENTS) {
-      if (event.kind === "jobs")
+      if (event.kind === "jobs" && !offFriday.includes(event.date))
         expect(weekday(event.date), event.date).toBe(5);
       if (event.kind === "fed") expect(weekday(event.date), event.date).toBe(3);
     }

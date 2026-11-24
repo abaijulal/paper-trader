@@ -16,7 +16,7 @@ import {
 } from "./chartIndicators";
 import { type FibDrawing, fibonacciLevels } from "./fibonacci";
 import { fitWhenSized } from "./fitWhenSized";
-import type { Candle } from "./marketApi";
+import type { Candle, EarningsMove } from "./marketApi";
 import {
   heikinAshi,
   nextHeikinAshi,
@@ -371,6 +371,11 @@ export function createCandleChart(
       if (style === candleStyle) return;
       candleStyle = style;
       if (history.length > 0) drawCandles();
+    },
+
+    /** The stock's past earnings reactions, for the Earnings & events flags. */
+    setEarningsMoves(moves: EarningsMove[]) {
+      indicators.setEarnings(moves);
     },
 
     /** Shows the chosen indicators (moving averages, bands, RSI, MACD…). */

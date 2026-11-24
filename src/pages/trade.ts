@@ -37,6 +37,7 @@ import { createShortcutControls } from "../shortcutControls";
 import { createStockInfoPanel } from "../stockInfoPanel";
 import { createStockNoteControls } from "../stockNoteControls";
 import { createTrendStrip } from "../trendStrip";
+import { loadEarningsMoves } from "../expectedMoveLoader";
 
 const LIVE_POLL_MS = 2000;
 const HOLDINGS_POLL_MS = 10000;
@@ -142,6 +143,11 @@ export function createTradePage(
         news.refresh();
         about.refresh();
         trend.refresh();
+        chart.setEarningsMoves([]);
+        const flagged = data.symbol;
+        void loadEarningsMoves(flagged).then((found) => {
+          if (symbol === flagged) chart.setEarningsMoves(found?.moves ?? []);
+        });
       }
     } catch (error) {
       if (version !== viewVersion) return;

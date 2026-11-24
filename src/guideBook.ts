@@ -128,6 +128,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Under the toolbar: the trend on 5m, 1h, and 1D candles (▲ Up, ▼ Down, or ◆ Sideways) and whether they agree. Up means price is above its rising 20-candle average, which is above the 50. Hover a candle size for why.",
       },
       {
+        name: "Earnings & events",
+        text: "Indicators → Earnings & events: an E flag with the move on each past earnings reaction, and Fed, CPI, and Jobs flags on the days those reports came out.",
+      },
+      {
         name: "Indicators",
         text: "SMA 20/50/200, EMA 9/21, Bollinger Bands, and VWAP on the candles; RSI and MACD in panels below; a legend with current values.",
       },
