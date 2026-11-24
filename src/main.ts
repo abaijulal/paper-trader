@@ -14,6 +14,7 @@ import {
 import "./style.css";
 import { element, type Page, repeat, showToast } from "./dom";
 import { createAnalysisPage } from "./pages/analysis";
+import { createFuturePage } from "./pages/future";
 import { createGuidePage } from "./pages/guide";
 import { createHomePage } from "./pages/home";
 import { createIdeasPage } from "./pages/ideas";
@@ -73,6 +74,7 @@ const pages: Record<string, { page: Page; elementId: string }> = {
     page: createIdeasPage(openSymbol, openOptions),
     elementId: "page-suggestions",
   },
+  future: { page: createFuturePage(), elementId: "page-future" },
   strategies: { page: createStrategiesPage(), elementId: "page-strategies" },
   time: { page: createTimeMachinePage(), elementId: "page-time" },
   practice: { page: createPracticePage(), elementId: "page-practice" },

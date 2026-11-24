@@ -60,6 +60,14 @@
         </svg>
         <span>Analysis</span>
       </a>
+      <a href="#future" data-page="future">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 17l5-5 4 3 8-8" />
+          <path d="M15 7h5v5" />
+          <path d="M3 21h18" />
+        </svg>
+        <span>Future</span>
+      </a>
       <a href="#strategies" data-page="strategies">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -3150,6 +3158,58 @@
       </main>
 
       <!-- ============ Sentiment ============ -->
+      <main class="page page-scroll" id="page-future" hidden>
+        <div class="page-header">
+          <div>
+            <h1>Future</h1>
+            <p class="muted page-subtitle">
+              Where your next trades could take your account if you keep trading
+              the way you have: 1,000 runs, each made of your own real results
+              picked at random. A range of what could happen, not a prediction.
+            </p>
+          </div>
+        </div>
+
+        <section class="card future-card" aria-labelledby="future-heading">
+          <div class="card-header">
+            <h2 id="future-heading">Your next trades</h2>
+            <div class="future-controls">
+              <label class="muted" for="future-trades">Next</label>
+              <select id="future-trades" class="quantity-input">
+                <option value="50">50 trades</option>
+                <option value="100" selected>100 trades</option>
+                <option value="250">250 trades</option>
+              </select>
+              <button type="button" class="ghost-button" id="future-run">
+                Run again
+              </button>
+            </div>
+          </div>
+          <div class="empty" id="future-empty" hidden>
+            <p id="future-empty-text"></p>
+            <a class="button-link" href="#trade">Go to Trade</a>
+          </div>
+          <div id="future-body" hidden>
+            <dl class="future-inputs" id="future-inputs"></dl>
+            <svg
+              class="future-chart"
+              id="future-chart"
+              viewBox="0 0 800 320"
+              role="img"
+              aria-label="Account value over your next trades: the middle outcome, the range of the middle 80% of runs, and a few single runs"
+            ></svg>
+            <p class="future-legend muted">
+              <span class="key-band"></span> 8 of 10 runs end up in this band
+              <span class="key-middle"></span> middle run
+              <span class="key-sample"></span> a few single runs
+              <span class="key-start"></span> where you are now
+            </p>
+            <ul class="future-outcomes" id="future-outcomes"></ul>
+            <p class="muted future-note" id="future-note"></p>
+          </div>
+        </section>
+      </main>
+
       <main class="page page-scroll" id="page-strategies" hidden>
         <div class="page-header">
           <div>

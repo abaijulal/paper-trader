@@ -37,6 +37,10 @@ export const PAGE_GUIDES: Record<string, PageGuide> = {
     title: "Analysis: how your trades went",
     text: "After you've sold a few times, this page shows how often you win, how big your wins and losses are, and which setups work for you. The colored bar at the top rates your results against the risk you took.",
   },
+  future: {
+    title: "Future: where your trading could lead",
+    text: "The app replays your next trades 1,000 times, each one picked at random from your real results. The band shows where most runs end up. If the middle line points down, the way you trade now loses money over time.",
+  },
   strategies: {
     title: "Strategies: test a plan on the past",
     text: "Write a rule in plain words, like “buy when RSI drops below 30, stop loss 5%”, and see how it would have done on real past prices. No money is used.",

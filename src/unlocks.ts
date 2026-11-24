@@ -38,7 +38,7 @@ export const LEVELS: Level[] = [
     name: "Trader",
     goal: "Make 3 trades with a stop loss",
     unlocks:
-      "Analysis, trailing stops, Fib, lines, alerts, setups and the checklist, and What if?",
+      "Analysis, Future, trailing stops, Fib, lines, alerts, setups and the checklist, and What if?",
   },
   {
     level: 4,
@@ -53,6 +53,7 @@ export const LEVELS: Level[] = [
 export const PAGE_TIERS: Record<string, Tier> = {
   practice: 2,
   analysis: 3,
+  future: 3,
   strategies: 4,
   suggestions: 4,
   time: 4,

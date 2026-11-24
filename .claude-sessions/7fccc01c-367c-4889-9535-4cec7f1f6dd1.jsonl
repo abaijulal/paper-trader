@@ -8850,3 +8850,4 @@
 {"type":"mode","mode":"normal","sessionId":"7fccc01c-367c-4889-9535-4cec7f1f6dd1"}
 {"type":"atis-latch","atis":"","sessionId":"7fccc01c-367c-4889-9535-4cec7f1f6dd1"}
 {"type":"frame-link","artifactCount":1,"sessionId":"7fccc01c-367c-4889-9535-4cec7f1f6dd1","timestamp":"2026-11-24T15:24:05.761Z"}
+{"type":"artifact-autoreact-ledger","v":1,"sessionId":"7fccc01c-367c-4889-9535-4cec7f1f6dd1","accountUuid":"a50b5c6b-4b4a-449e-a467-7c64888f71fb","artifacts":{"159c189f-7722-4e88-8c33-59729d196df2":{"savedAt":1795539034412,"stampHighWater":"2026-11-23T01:40:51.218Z","everBaselined":true,"everHadThreads":false,"turnTimestamps":[],"threads":[]}}}

@@ -7037,3 +7037,132 @@ td.trade-why {
   color: #5b8cff;
   font-weight: 600;
 }
+
+/* ---------- Future (Monte Carlo) ---------- */
+.future-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.future-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+
+.future-inputs div {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(120, 123, 134, 0.1);
+}
+
+.future-inputs dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.future-inputs dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.future-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.future-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.future-axis {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.future-band {
+  fill: rgba(41, 98, 255, 0.18);
+}
+
+.future-sample {
+  fill: none;
+  stroke: rgba(178, 181, 190, 0.22);
+  stroke-width: 1;
+}
+
+.future-middle {
+  fill: none;
+  stroke: #2962ff;
+  stroke-width: 2.5;
+}
+
+.future-start {
+  stroke: var(--warn);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+
+.future-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 6px 0 12px;
+  font-size: 12px;
+}
+
+.future-legend span {
+  display: inline-block;
+  width: 16px;
+  margin-right: -8px;
+  vertical-align: middle;
+}
+
+.future-legend .key-band {
+  height: 10px;
+  background: rgba(41, 98, 255, 0.3);
+}
+
+.future-legend .key-middle {
+  border-top: 3px solid #2962ff;
+}
+
+.future-legend .key-sample {
+  border-top: 1px solid rgba(178, 181, 190, 0.6);
+}
+
+.future-legend .key-start {
+  border-top: 1px dashed var(--warn);
+}
+
+.future-outcomes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.future-outcomes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.future-outcomes strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.future-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}

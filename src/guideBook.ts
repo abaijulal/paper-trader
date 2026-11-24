@@ -373,6 +373,23 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
     ],
   },
   {
+    id: "future",
+    title: "Future",
+    page: "future",
+    intro:
+      "Where your next trades could take your account if you keep trading the way you have.",
+    features: [
+      {
+        name: "Monte Carlo",
+        text: "Replays your next 50, 100, or 250 trades 1,000 times, each trade picked at random from your real closed stock trades. A band shows where 8 of 10 runs end, with the middle run and a few single runs; Run again reshuffles. Needs 10 closed stock trades.",
+      },
+      {
+        name: "Chances",
+        text: "The chance you end up, the middle, bad (worst 10%), and good (best 10%) outcomes, and the chance of losing half your account along the way.",
+      },
+    ],
+  },
+  {
     id: "strategies",
     title: "Strategies",
     page: "strategies",
