@@ -30,6 +30,7 @@ const FEATURE_TIERS: Array<{ selector: string; closest?: string; tier: Tier }> =
     { selector: "#ticket-target", closest: "label", tier: 2 },
     { selector: "#tab-orders", tier: 2 },
     { selector: ".candle-style", tier: 2 },
+    { selector: "#trend-strip", tier: 2 },
     { selector: "#tab-news", tier: 2 },
     { selector: "#tab-about", tier: 2 },
     { selector: "#earnings-card", tier: 2 },

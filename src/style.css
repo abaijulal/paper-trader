@@ -7323,3 +7323,47 @@ td.trade-why {
   cursor: pointer;
   color: var(--muted);
 }
+
+/* ---------- Trend strip (Trade, under the toolbar) ---------- */
+.trend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-strip[hidden] {
+  display: none;
+}
+
+.trend-label {
+  color: var(--muted);
+}
+
+.trend-cell {
+  cursor: help;
+}
+
+.trend-cell[data-direction="up"],
+.trend-verdict[data-direction="up"] {
+  color: var(--up);
+}
+
+.trend-cell[data-direction="down"],
+.trend-verdict[data-direction="down"] {
+  color: var(--down);
+}
+
+.trend-cell[data-direction="sideways"],
+.trend-verdict[data-direction="mixed"],
+.trend-verdict[data-direction="sideways"] {
+  color: var(--warn);
+}
+
+.trend-verdict {
+  margin-left: auto;
+}
