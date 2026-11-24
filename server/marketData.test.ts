@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  alignNewest,
   handleChartRequest,
   handleQuotesRequest,
   parseChart,
@@ -164,5 +165,78 @@ describe("replay dates", () => {
 
   it("leaves live charts alone when no date is given", () => {
     expect(readReplaySpan(new URLSearchParams(), "1m", now)).toBeNull();
+  });
+});
+
+describe("alignNewest", () => {
+  it("is applied when parsing, so the live candle lands on its minute", () => {
+    const live = JSON.parse(JSON.stringify(yahooReply)) as typeof yahooReply;
+    const result = live.chart.result[0];
+    result.timestamp = [1000, 1060, 1120, 1223];
+    result.indicators.quote[0] = {
+      open: [100, 100.1, 100.5, 100.7],
+      high: [100.5, 100.3, 100.8, 100.7],
+      low: [99.5, 100, 100.2, 100.7],
+      close: [100.2, 100.2, 100.6, 100.7],
+      volume: [500, 400, 300, 0],
+    };
+    const times = parseChart(live, 1500).candles.map((c) => c.time + 14_400);
+    expect(times).toEqual([1000, 1060, 1120, 1180]);
+  });
+
+  const candle = (time: number, close = 100, volume = 10) => ({
+    time,
+    open: close,
+    high: close,
+    low: close,
+    close,
+    volume,
+  });
+
+  it("snaps the live 1-minute candle's seconds back to its minute (the flat-dash bug)", () => {
+    const candles = [candle(60), candle(120), candle(180), candle(283, 101, 0)];
+    alignNewest(candles);
+    expect(candles.map((c) => c.time)).toEqual([60, 120, 180, 240]);
+  });
+
+  it("snaps 5-minute and daily candles the same way", () => {
+    const five = [candle(0), candle(300), candle(600), candle(1010)];
+    alignNewest(five);
+    expect(five[3].time).toBe(900);
+    const day = 86_400;
+    // Friday, then Monday afternoon: three days on, at the daily stamp.
+    const daily = [
+      candle(0),
+      candle(day),
+      candle(2 * day),
+      candle(5 * day + 15_000),
+    ];
+    alignNewest(daily);
+    expect(daily[3].time).toBe(5 * day);
+  });
+
+  it("folds a live point inside the previous candle's span into it", () => {
+    const hourly = [
+      candle(0),
+      candle(3600),
+      candle(7200, 100, 50),
+      candle(9000, 103, 0),
+    ];
+    alignNewest(hourly);
+    expect(hourly).toHaveLength(3);
+    expect(hourly[2]).toEqual({
+      time: 7200,
+      open: 100,
+      high: 103,
+      low: 100,
+      close: 103,
+      volume: 50,
+    });
+  });
+
+  it("leaves candles already on the grid alone", () => {
+    const candles = [candle(60), candle(120), candle(180), candle(240)];
+    alignNewest(candles);
+    expect(candles.map((c) => c.time)).toEqual([60, 120, 180, 240]);
   });
 });

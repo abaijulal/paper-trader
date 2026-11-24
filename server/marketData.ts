@@ -117,6 +117,43 @@ export function previousSessionClose(candles: Candle[]): number | undefined {
   return undefined;
 }
 
+/**
+ * Puts the newest candle on the same time grid as the rest. Yahoo stamps the
+ * candle still in progress with the current second (13:56:43 instead of
+ * 13:56:00), so every refresh looked like a brand-new candle and the chart
+ * filled with flat one-price dashes. The step is the smallest gap between
+ * the earlier candles (60 seconds for 1m, a day for daily); a newest candle
+ * that falls inside the previous one's span is folded into it.
+ */
+export function alignNewest(candles: Candle[]): void {
+  if (candles.length < 3) return;
+  let step = Infinity;
+  for (
+    let index = Math.max(1, candles.length - 30);
+    index < candles.length - 1;
+    index++
+  ) {
+    const gap = candles[index].time - candles[index - 1].time;
+    if (gap > 0) step = Math.min(step, gap);
+  }
+  if (!Number.isFinite(step)) return;
+  const newest = candles[candles.length - 1];
+  const before = candles[candles.length - 2];
+  const offset = newest.time - before.time;
+  if (offset % step === 0) return;
+  const steps = Math.floor(offset / step);
+  if (steps >= 1) {
+    newest.time = before.time + steps * step;
+    return;
+  }
+  // Still inside the previous candle's span: it's that candle, live.
+  before.high = Math.max(before.high, newest.high);
+  before.low = Math.min(before.low, newest.low);
+  before.close = newest.close;
+  before.volume = Math.max(before.volume, newest.volume);
+  candles.pop();
+}
+
 /** `live` stretches the newest candle to the current price; past-day (replay) charts leave candles as traded. */
 export function parseChart(
   json: unknown,
@@ -148,6 +185,8 @@ export function parseChart(
       volume: quote.volume[index] ?? 0,
     });
   });
+
+  alignNewest(candles);
 
   // The newest candle can lag the live price by a few seconds, so stretch it to match.
   const price = meta.regularMarketPrice;

@@ -16,6 +16,7 @@ import {
 } from "./chartIndicators";
 import { type FibDrawing, fibonacciLevels } from "./fibonacci";
 import { fitWhenSized } from "./fitWhenSized";
+import { mergeCandles } from "./mergeCandles";
 import { anchoredVwap } from "./indicators";
 import type { Candle, EarningsMove } from "./marketApi";
 import {
@@ -135,7 +136,6 @@ export function createCandleChart(
   let alertPrices: number[] = [];
   let fibLines: IPriceLine[] = [];
   let markerLine: IPriceLine | null = null;
-  let lastTime = 0;
   /** Every candle shown, oldest first, so indicators can be recalculated. */
   let history: Candle[] = [];
   let candleStyle: CandleStyle = "candles";
@@ -356,25 +356,30 @@ export function createCandleChart(
       history = [...data];
       drawCandles();
       volume.setData(data.map(toVolume));
-      lastTime = data[data.length - 1]?.time ?? 0;
       indicators.setCandles(history);
       drawAnchors();
       fitAll();
     },
 
-    /** Applies a fresh poll: redraws the newest candle and adds any new ones, keeping the user's zoom. */
+    /**
+     * Applies a fresh poll, keeping the user's zoom: grows the live candle,
+     * adds new ones, and fixes earlier candles whose real values arrived
+     * late (see mergeCandles).
+     */
     update(data: Candle[]) {
-      for (const candle of data) {
-        if (candle.time >= lastTime) {
+      const shownBefore = history.length;
+      const { candles: merged, firstChanged } = mergeCandles(history, data);
+      if (firstChanged === null) return;
+      history = merged;
+      if (firstChanged < shownBefore - 1) {
+        // An older candle changed: series can only update their newest bar, so redraw.
+        drawCandles();
+        volume.setData(history.map(toVolume));
+      } else {
+        for (let index = firstChanged; index < history.length; index++) {
+          const candle = history[index];
           volume.update(toVolume(candle));
-          if (candle.time === lastTime && history.length > 0) {
-            history[history.length - 1] = candle;
-          } else {
-            history.push(candle);
-          }
-          lastTime = candle.time;
           if (candleStyle === "heikinAshi") {
-            const index = history.length - 1;
             smoothed[index] = nextHeikinAshi(smoothed[index - 1], candle);
             smoothed.length = index + 1;
             candles.update(toBar(smoothed[index]));
@@ -382,8 +387,8 @@ export function createCandleChart(
             candles.update(toBar(candle));
           }
         }
+        syncRealPrice();
       }
-      syncRealPrice();
       indicators.setCandles(history);
       drawAnchors();
     },
