@@ -132,6 +132,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
         text: "Indicators → Earnings & events: an E flag with the move on each past earnings reaction, and Fed, CPI, and Jobs flags on the days those reports came out.",
       },
       {
+        name: "Anchored VWAP",
+        text: "Lines → Anchored VWAP, then click a candle: a line of the average price paid since then, with its value in the legend. Up to 3 per stock; Lines → Delete all removes them.",
+      },
+      {
         name: "Indicators",
         text: "SMA 20/50/200, EMA 9/21, Bollinger Bands, and VWAP on the candles; RSI and MACD in panels below; a legend with current values.",
       },

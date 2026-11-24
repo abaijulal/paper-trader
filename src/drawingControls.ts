@@ -1,3 +1,10 @@
+import {
+  addAnchor,
+  clearAnchors,
+  loadAnchors,
+  MAX_ANCHORS,
+  saveAnchors,
+} from "./anchoredVwaps";
 import type { CandleChart } from "./chartView";
 import { element } from "./dom";
 import {
@@ -13,8 +20,8 @@ import {
 } from "./drawings";
 
 /**
- * The Lines button on the Trade chart: draw trend lines between two candles
- * and flat support/resistance lines, saved per stock.
+ * The Lines button on the Trade chart: draw trend lines between two candles,
+ * flat support/resistance lines, and anchored VWAPs, saved per stock.
  */
 export function createDrawingControls(
   chart: CandleChart,
@@ -22,6 +29,7 @@ export function createDrawingControls(
   stopOtherTools: () => void,
 ) {
   const all = loadAllDrawings(localStorage);
+  let anchors = loadAnchors(localStorage);
   let symbol = "";
   let timeframe = "";
   let picking = false;
@@ -40,11 +48,15 @@ export function createDrawingControls(
   function render() {
     const shown = visibleDrawings(current(), timeframe);
     chart.setDrawings(shown);
-    // Undo and Delete work on every line of the stock; the label counts what's on screen.
+    const vwaps = anchors[symbol] ?? [];
+    chart.setAnchoredVwaps(vwaps);
+    // Undo works on lines; Delete all also removes the stock's anchored VWAPs.
     const count = lineCount(current());
-    button.textContent = shown.length ? `Lines (${shown.length})` : "Lines";
+    const onScreen = shown.length + vwaps.length;
+    button.textContent = onScreen ? `Lines (${onScreen})` : "Lines";
     element<HTMLButtonElement>("lines-undo").disabled = count === 0;
-    element<HTMLButtonElement>("lines-clear").disabled = count === 0;
+    element<HTMLButtonElement>("lines-clear").disabled =
+      count === 0 && vwaps.length === 0;
     element("lines-clear").textContent =
       `Delete all on ${symbol || "this stock"}`;
   }
@@ -107,7 +119,30 @@ export function createDrawingControls(
     );
   }
 
+  async function drawAnchor() {
+    showMenu(false);
+    stopOtherTools();
+    cancel();
+    picking = true;
+    setHint(
+      "Click the candle to start the anchored VWAP from, like a big news day. Esc cancels.",
+    );
+    const point = await chart.pickPoint();
+    picking = false;
+    if (!point || point.time === null) return setHint("");
+    const before = (anchors[symbol] ?? []).length;
+    anchors = addAnchor(anchors, symbol, point.time);
+    saveAnchors(localStorage, anchors);
+    render();
+    setHint(
+      before >= MAX_ANCHORS
+        ? `Anchored VWAP added; the oldest of ${symbol}'s ${MAX_ANCHORS} was replaced.`
+        : "Anchored VWAP drawn: the average price paid since that candle.",
+    );
+  }
+
   button.addEventListener("click", () => showMenu(menu.hidden));
+  element("lines-avwap").addEventListener("click", () => void drawAnchor());
   element("lines-trend").addEventListener("click", () => void drawTrend());
   element("lines-level").addEventListener("click", () => void drawLevel());
   element("lines-undo").addEventListener("click", () => {
@@ -116,9 +151,11 @@ export function createDrawingControls(
     setHint("Last line removed.");
   });
   element("lines-clear").addEventListener("click", () => {
+    anchors = clearAnchors(anchors, symbol);
+    saveAnchors(localStorage, anchors);
     apply(emptyDrawings());
     showMenu(false);
-    setHint(`All lines on ${symbol} deleted.`);
+    setHint(`All lines and anchored VWAPs on ${symbol} deleted.`);
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {

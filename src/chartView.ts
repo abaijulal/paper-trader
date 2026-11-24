@@ -16,6 +16,7 @@ import {
 } from "./chartIndicators";
 import { type FibDrawing, fibonacciLevels } from "./fibonacci";
 import { fitWhenSized } from "./fitWhenSized";
+import { anchoredVwap } from "./indicators";
 import type { Candle, EarningsMove } from "./marketApi";
 import {
   heikinAshi,
@@ -27,6 +28,8 @@ import {
 export type CandleStyle = "candles" | "heikinAshi";
 
 const UP = "#26a69a";
+/** One color per anchored VWAP (up to 3). */
+const ANCHOR_COLORS = ["#e040fb", "#ab47bc", "#7e57c2"];
 const DOWN = "#ef5350";
 const FIB_COLORS: Record<number, string> = {
   0: "#787b86",
@@ -144,6 +147,9 @@ export function createCandleChart(
   let pendingPick: ((point: PickedPoint | null) => void) | null = null;
   /** Trend lines and flat lines the trader drew. */
   let drawingSeries: ISeriesApi<"Line">[] = [];
+  /** Anchored VWAP start times and their lines, one per anchor. */
+  let anchors: number[] = [];
+  let anchorSeries: ISeriesApi<"Line">[] = [];
   let levelLines: IPriceLine[] = [];
   /** One line per compared stock, by symbol. */
   const compareSeries = new Map<string, ISeriesApi<"Line">>();
@@ -289,6 +295,20 @@ export function createCandleChart(
         : "rgba(239,83,80,0.4)",
   });
 
+  /** Redraws each anchored VWAP from the candles shown. */
+  function drawAnchors() {
+    anchorSeries.forEach((series, index) => {
+      const values = anchoredVwap(history, anchors[index]);
+      series.setData(
+        values.flatMap((value, at) =>
+          value === null
+            ? []
+            : [{ time: history[at].time as UTCTimestamp, value }],
+        ),
+      );
+    });
+  }
+
   /** In Heikin-Ashi, hides the smoothed last price and shows the real one instead. */
   function syncRealPrice() {
     const last = history[history.length - 1];
@@ -338,6 +358,7 @@ export function createCandleChart(
       volume.setData(data.map(toVolume));
       lastTime = data[data.length - 1]?.time ?? 0;
       indicators.setCandles(history);
+      drawAnchors();
       fitAll();
     },
 
@@ -364,6 +385,7 @@ export function createCandleChart(
       }
       syncRealPrice();
       indicators.setCandles(history);
+      drawAnchors();
     },
 
     /** Switches between plain and Heikin-Ashi candles, keeping the zoom. */
@@ -385,7 +407,40 @@ export function createCandleChart(
 
     /** Each shown indicator's latest value, for a legend. */
     indicatorLegend(): LegendEntry[] {
-      return indicators.legend();
+      const dateOf = (time: number) =>
+        new Date(time * 1000).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          timeZone: "UTC",
+        });
+      return [
+        ...indicators.legend(),
+        ...anchors.map((time, index) => {
+          const value = anchoredVwap(history, time).at(-1) ?? null;
+          return {
+            name: `AVWAP from ${dateOf(time)}`,
+            color: ANCHOR_COLORS[index],
+            value:
+              value === null ? "starts before these candles" : value.toFixed(2),
+          };
+        }),
+      ];
+    },
+
+    /** Draws a VWAP line from each anchor time (candle seconds) on. */
+    setAnchoredVwaps(times: number[]) {
+      anchorSeries.forEach((series) => chart.removeSeries(series));
+      anchors = [...times];
+      anchorSeries = anchors.map((_, index) =>
+        chart.addLineSeries({
+          color: ANCHOR_COLORS[index],
+          lineWidth: 2,
+          priceLineVisible: false,
+          lastValueVisible: true,
+          crosshairMarkerVisible: false,
+        }),
+      );
+      drawAnchors();
     },
 
     /** Zooms in (factor below 1) or out (above 1), keeping the newest candle in view. */

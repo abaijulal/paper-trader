@@ -167,3 +167,27 @@ export function vwap(bars: PriceBar[]): Array<number | null> {
     return totalVolume > 0 ? priceVolume / totalVolume : null;
   });
 }
+
+/**
+ * VWAP from a chosen candle on, without the daily restart: the average price
+ * paid, weighted by volume, by everyone who traded since `anchorTime`. Null
+ * before the anchor, and everywhere when the anchor is before the first bar
+ * (the volume before it is missing, so the average would be wrong).
+ */
+export function anchoredVwap(
+  bars: PriceBar[],
+  anchorTime: number,
+): Array<number | null> {
+  if (bars.length === 0 || anchorTime < bars[0].time) {
+    return bars.map(() => null);
+  }
+  let priceVolume = 0;
+  let totalVolume = 0;
+  return bars.map((bar) => {
+    if (bar.time < anchorTime) return null;
+    const typical = (bar.high + bar.low + bar.close) / 3;
+    priceVolume += typical * bar.volume;
+    totalVolume += bar.volume;
+    return totalVolume > 0 ? priceVolume / totalVolume : null;
+  });
+}
