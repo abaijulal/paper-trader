@@ -15,6 +15,7 @@ import {
   type LegendEntry,
 } from "./chartIndicators";
 import { type FibDrawing, fibonacciLevels } from "./fibonacci";
+import { fitWhenSized } from "./fitWhenSized";
 import type { Candle } from "./marketApi";
 import {
   heikinAshi,
@@ -105,6 +106,8 @@ export function createCandleChart(
     },
     ...(options.hideTimes ? { localization: { timeFormatter: () => "" } } : {}),
   });
+
+  const fitAll = fitWhenSized(chart.timeScale());
 
   const candles = chart.addCandlestickSeries({
     upColor: UP,
@@ -335,7 +338,7 @@ export function createCandleChart(
       volume.setData(data.map(toVolume));
       lastTime = data[data.length - 1]?.time ?? 0;
       indicators.setCandles(history);
-      chart.timeScale().fitContent();
+      fitAll();
     },
 
     /** Applies a fresh poll: redraws the newest candle and adds any new ones, keeping the user's zoom. */
