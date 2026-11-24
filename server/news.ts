@@ -5,15 +5,15 @@ import {
   hasApiKey,
   readJsonObject,
   respond,
-} from "./gemini";
-import { fetchJson } from "./http";
+} from "./gemini.js";
+import { fetchJson } from "./http.js";
 import {
   ChartError,
   errorResult,
   type JsonFetcher,
   type RouteResult,
   SYMBOL_PATTERN,
-} from "./marketData";
+} from "./marketData.js";
 
 export interface Headline {
   id: string;

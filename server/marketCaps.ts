@@ -3,8 +3,8 @@ import {
   errorResult,
   type RouteResult,
   SYMBOL_PATTERN,
-} from "./marketData";
-import { fetchYahooWithCrumb } from "./options";
+} from "./marketData.js";
+import { fetchYahooWithCrumb } from "./options.js";
 
 /** Company values in dollars by symbol: market value for stocks, total assets for funds. */
 export type MarketCaps = Record<string, number>;

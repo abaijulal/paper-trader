@@ -1,4 +1,4 @@
-import { fetchJson } from "./http";
+import { fetchJson } from "./http.js";
 import {
   type Candle,
   chartUrl,
@@ -7,8 +7,8 @@ import {
   parseChart,
   readSymbol,
   type RouteResult,
-} from "./marketData";
-import { fetchYahooWithCrumb } from "./options";
+} from "./marketData.js";
+import { fetchYahooWithCrumb } from "./options.js";
 
 /** How the stock moved the day the market first traded on one report. */
 export interface EarningsMove {

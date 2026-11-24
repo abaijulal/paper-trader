@@ -1,4 +1,4 @@
-import type { RouteResult } from "./marketData";
+import type { RouteResult } from "./marketData.js";
 
 /** Big enough for a few hundred trades sent for analysis. */
 export const MAX_BODY_BYTES = 512 * 1024;

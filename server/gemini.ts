@@ -1,5 +1,5 @@
 import { request } from "node:https";
-import type { RouteResult } from "./marketData";
+import type { RouteResult } from "./marketData.js";
 
 const GEMINI_MODEL = "gemini-flash-latest";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;

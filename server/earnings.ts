@@ -3,8 +3,8 @@ import {
   errorResult,
   readQuoteSymbols,
   type RouteResult,
-} from "./marketData";
-import { fetchYahooWithCrumb } from "./options";
+} from "./marketData.js";
+import { fetchYahooWithCrumb } from "./options.js";
 
 /** When in the day a company reports, in New York time. */
 export type EarningsTiming =

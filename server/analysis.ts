@@ -5,8 +5,8 @@ import {
   hasApiKey,
   readJsonObject,
   respond,
-} from "./gemini";
-import type { RouteResult } from "./marketData";
+} from "./gemini.js";
+import type { RouteResult } from "./marketData.js";
 
 /** The most closed trades sent for one analysis, newest kept. */
 export const MAX_TRADES = 150;

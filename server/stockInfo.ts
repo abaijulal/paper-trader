@@ -3,8 +3,8 @@ import {
   errorResult,
   readSymbol,
   type RouteResult,
-} from "./marketData";
-import { fetchYahooWithCrumb } from "./options";
+} from "./marketData.js";
+import { fetchYahooWithCrumb } from "./options.js";
 
 /** What a company (or fund) is, and its key numbers. Missing facts are null. */
 export interface StockInfo {

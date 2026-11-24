@@ -5,9 +5,9 @@ import {
   optionPrice,
   type OptionType,
   RISK_FREE_RATE,
-} from "./blackScholes";
-import { fetchJson, fetchText } from "./http";
-import { hasExpired, yearsUntil } from "./optionDates";
+} from "./blackScholes.js";
+import { fetchJson, fetchText } from "./http.js";
+import { hasExpired, yearsUntil } from "./optionDates.js";
 import {
   ChartError,
   chartUrl,
@@ -16,7 +16,7 @@ import {
   parseChart,
   readSymbol,
   type RouteResult,
-} from "./marketData";
+} from "./marketData.js";
 
 export interface OptionQuote {
   /** The standard contract name, e.g. AAPL261030C00350000. */

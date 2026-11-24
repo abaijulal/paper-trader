@@ -1,4 +1,4 @@
-import { fetchJson } from "./http";
+import { fetchJson } from "./http.js";
 
 /** Chart timeframes, each mapped to the candle size and history length asked of Yahoo. */
 export const TIMEFRAMES = {
