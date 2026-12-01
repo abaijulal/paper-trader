@@ -358,6 +358,29 @@ export function placeMarketOrder(
   return { ...account, cash, positions, trades: [trade, ...account.trades] };
 }
 
+/**
+ * Closes all of a stock position, or half of it (rounded down, at least 1
+ * share), at `price`: sells a long, buys back a short.
+ */
+export function closePosition(
+  account: Account,
+  symbol: string,
+  portion: "all" | "half",
+  price: number,
+  time: number,
+): Account {
+  const held = account.positions[symbol];
+  if (!held) throw new Error(`You have no ${symbol} position.`);
+  const size = Math.abs(held.quantity);
+  const quantity = portion === "all" ? size : Math.max(1, Math.floor(size / 2));
+  return placeMarketOrder(
+    account,
+    { symbol, side: held.quantity > 0 ? "sell" : "buy", quantity },
+    price,
+    time,
+  );
+}
+
 export interface OptionOrder {
   underlying: string;
   contract: OptionContract;

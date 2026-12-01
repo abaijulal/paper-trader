@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buyingPower,
+  closePosition,
   equity,
   loadAccount,
   newAccount,
@@ -134,5 +135,40 @@ describe("paper account", () => {
     const storage = memoryStorage();
     storage.setItem("paper-account-v1", "{not json");
     expect(loadAccount(storage)).toEqual(newAccount());
+  });
+});
+
+describe("closePosition", () => {
+  const bought = placeMarketOrder(newAccount(), buy(10), 100, 1);
+
+  it("sells every share of a long at the given price", () => {
+    const after = closePosition(bought, "AAPL", "all", 110, 2);
+    expect(after.positions.AAPL).toBeUndefined();
+    expect(after.trades[0]).toMatchObject({ side: "sell", quantity: 10 });
+    expect(realizedPnl(after)).toBe(100);
+  });
+
+  it("sells half, rounded down, and keeps the rest", () => {
+    const after = closePosition(
+      placeMarketOrder(newAccount(), buy(7), 100, 1),
+      "AAPL",
+      "half",
+      100,
+      2,
+    );
+    expect(after.positions.AAPL.quantity).toBe(4);
+  });
+
+  it("buys back a short instead of selling more", () => {
+    const shorted = placeMarketOrder(newAccount(), sell(5), 100, 1);
+    const after = closePosition(shorted, "AAPL", "all", 90, 2);
+    expect(after.positions.AAPL).toBeUndefined();
+    expect(after.trades[0]).toMatchObject({ side: "buy", quantity: 5 });
+  });
+
+  it("refuses a stock you don't hold", () => {
+    expect(() => closePosition(newAccount(), "AAPL", "all", 100, 1)).toThrow(
+      "no AAPL position",
+    );
   });
 });

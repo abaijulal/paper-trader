@@ -7556,3 +7556,25 @@ td.trade-why {
   margin: 8px 0 0;
   font-size: 12px;
 }
+
+/* Edit / Close ½ / Close on each row of the Trade positions table. */
+.position-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.position-actions .ghost-button {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.position-actions .armed {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+#positions-status:empty {
+  display: none;
+}

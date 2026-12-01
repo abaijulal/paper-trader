@@ -28,8 +28,15 @@ import {
   fetchQuotes,
   type Timeframe,
 } from "../marketApi";
-import { equity, openPnl, trailText, unrealizedPnl } from "../portfolio";
-import { onStoreChange, setQuotes, store } from "../store";
+import {
+  closePosition,
+  equity,
+  openPnl,
+  type Position,
+  trailText,
+  unrealizedPnl,
+} from "../portfolio";
+import { onStoreChange, setAccount, setQuotes, store } from "../store";
 import { createWatchlistPanel } from "../watchlistPanel";
 import { createAlertsPanel } from "../alertsPanel";
 import { createNewsPanel } from "../newsPanel";
@@ -107,6 +114,122 @@ export function createTradePage(
     currentSymbol: () => symbol,
     alert: (next) => alertsPanel.prepare(next),
   });
+
+  // ---------- Quick actions on a position ----------
+
+  /** The Close button waiting for its second click, so one stray click can't trade. */
+  let armedClose: string | null = null;
+
+  function showPositionStatus(text: string, tone = "") {
+    const status = element("positions-status");
+    status.textContent = text;
+    status.className = `order-status ${tone}`;
+  }
+
+  /** Opens the stock on the chart with its share count filled in on the ticket. */
+  async function openPosition(position: Position, editPlan: boolean) {
+    await loadView(position.symbol, timeframe);
+    const held = store.account.positions[position.symbol];
+    if (!held || current?.symbol !== position.symbol) return;
+    element<HTMLInputElement>("order-quantity").value = String(
+      Math.abs(held.quantity),
+    );
+    ticket.render();
+    if (editPlan) {
+      element("exit-plan-card").scrollIntoView({ block: "nearest" });
+      element<HTMLInputElement>("plan-stop").focus();
+    }
+  }
+
+  function closeAtMarket(position: Position, portion: "all" | "half") {
+    const key = `${portion}:${position.symbol}`;
+    if (armedClose !== key) {
+      armedClose = key;
+      showPositionStatus("");
+      render();
+      setTimeout(() => {
+        if (armedClose === key) {
+          armedClose = null;
+          render();
+        }
+      }, 4000);
+      return;
+    }
+    armedClose = null;
+    const price = store.prices[position.symbol];
+    try {
+      if (!price)
+        throw new Error("No live price yet. Wait a moment and try again.");
+      const before = Math.abs(position.quantity);
+      const account = closePosition(
+        store.account,
+        position.symbol,
+        portion,
+        price,
+        Date.now(),
+      );
+      const trade = account.trades[0];
+      setAccount(account);
+      const left = before - trade.quantity;
+      showPositionStatus(
+        `${trade.side === "sell" ? "Sold" : "Bought back"} ${trade.quantity} ${position.symbol} at ${formatMoney(price)} (${formatSignedMoney(trade.realizedPnl ?? 0)}).` +
+          (left > 0 ? ` ${left} left.` : " Position closed."),
+        direction(trade.realizedPnl ?? 0),
+      );
+    } catch (error) {
+      showPositionStatus((error as Error).message, "error");
+      render();
+    }
+  }
+
+  function actionButton(
+    label: string,
+    title: string,
+    onClick: () => void,
+    armed = false,
+  ) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = armed ? "ghost-button armed" : "ghost-button";
+    button.textContent = label;
+    button.title = title;
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      onClick();
+    });
+    return button;
+  }
+
+  function positionActions(position: Position) {
+    const long = position.quantity > 0;
+    const verb = long ? "Sell" : "Buy back";
+    const actions = document.createElement("div");
+    actions.className = "position-actions";
+    const allArmed = armedClose === `all:${position.symbol}`;
+    const halfArmed = armedClose === `half:${position.symbol}`;
+    actions.append(
+      actionButton(
+        "Edit",
+        `Change the stop and target, or the shares, for ${position.symbol}`,
+        () => void openPosition(position, true),
+      ),
+      actionButton(
+        halfArmed ? "Confirm ½" : "Close ½",
+        `${verb} half of your ${position.symbol} at the market price`,
+        () => closeAtMarket(position, "half"),
+        halfArmed,
+      ),
+      actionButton(
+        allArmed ? "Confirm" : "Close",
+        `${verb} all ${Math.abs(position.quantity)} ${position.symbol} at the market price`,
+        () => closeAtMarket(position, "all"),
+        allArmed,
+      ),
+    );
+    const td = document.createElement("td");
+    td.append(actions);
+    return td;
+  }
 
   const planCell = (price: number | undefined, tone: string) =>
     price === undefined ? cell("—", "muted") : cell(formatMoney(price), tone);
@@ -247,11 +370,8 @@ export function createTradePage(
         const pnl = unrealizedPnl(position, price);
         const row = document.createElement("tr");
         row.className = "clickable";
-        row.title = `Show ${position.symbol} on the chart`;
-        row.addEventListener(
-          "click",
-          () => void loadView(position.symbol, timeframe),
-        );
+        row.title = `Show ${position.symbol} on the chart with your shares filled in`;
+        row.addEventListener("click", () => void openPosition(position, false));
         row.append(
           cell(position.symbol, "symbol"),
           cell(
@@ -274,6 +394,7 @@ export function createTradePage(
             `${formatSignedMoney(pnl)} (${formatPercent(pnl / (position.averageCost * Math.abs(position.quantity)))})`,
             direction(pnl),
           ),
+          positionActions(position),
         );
         return row;
       }),
