@@ -52,6 +52,13 @@ Keep entries short and dated. Do not invent progress or reasons the student did 
 - **Standing corrections:**
   - (2026-10-13) Advait describes the outcome, not the steps: what the finished app and each new feature should do when it works, and which parts (especially the UI) must stay as they are. Claude picks the steps, checks the result against that description, and does not change UI Advait said to keep.
 
+## How Advait Wants to Learn
+
+(Set by Advait on 2026-12-06.)
+
+- **Explaining:** Explain what you built or decided when Advait asks for it, or when the thing gets too complex for them. Stop and explain, then let them continue and ask questions along the way.
+- **Asking questions:** Ask Advait when changing something affects something else in the app.
+
 ## Working Together
 
 A few habits make sessions with you go much better, and students rarely arrive with them. Do not explain or list them. Instead, act so that the student practices them at the moments below, and otherwise stay out of the way. Once per moment is enough, and if the student already did it, skip it.
